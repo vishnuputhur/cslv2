@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-21G1BS7S3S"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-21G1BS7S3S');
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>CSL Calculations - Profile Arc Length</title>
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #1E3A5F;
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: #F5E6C4;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .top-img {
+            width: 100%;
+            max-height: 200px;
+            object-fit: cover;
+            cursor: pointer;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 99;
+        }
+
+        .sub-title {
+            font-size: 20px;
+            margin-top: 62px;
+            font-weight: bold;
+            font-family: 'Times New Roman', serif;
+            color: #ffffff;
+            padding: 0 12px;
+        }
+
+        .container {
+            background-color: #F5E6C4;
+            color: #1E3A5F;
+            width: 90%;
+            max-width: 450px;
+            padding: 18px;
+            margin: 14px auto 16px;
+            border-radius: 10px;
+            box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+            text-align: left;
+        }
+
+        .watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-35deg);
+            font-size: 5.5rem;
+            font-weight: 800;
+            color: rgba(30, 58, 95, 0.045);
+            z-index: 1;
+            pointer-events: none;
+            user-select: none;
+            letter-spacing: 5px;
+            white-space: nowrap;
+        }
+
+        .page-note {
+            text-align: center;
+            margin: 0 0 12px;
+            font-size: 0.78rem;
+            color: #8B1E3F;
+            font-weight: 600;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Schematic SVG Box */
+        .schematic-container {
+            width: 100%;
+            margin-bottom: 14px;
+            background-color: #FAF8E3;
+            border: 2px solid #1E3A5F;
+            border-radius: 8px;
+            padding: 8px 8px 6px;
+            box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.12);
+            position: relative;
+            z-index: 2;
+        }
+
+        .schematic-container svg {
+            display: block;
+            width: 100%;
+            height: auto;
+            max-height: 200px;
+        }
+
+        .legend-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px 12px;
+            padding: 6px 4px 2px;
+            border-top: 1px solid rgba(30, 58, 95, 0.2);
+            margin-top: 4px;
+            font-size: 0.7rem;
+            color: #1E3A5F;
+            font-weight: 600;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .swatch {
+            display: inline-block;
+            width: 15px;
+            height: 0;
+            border-top: 2px solid #1E3A5F;
+        }
+        .swatch.neutral { border-top: 2px dashed #8B1E3F; }
+        .swatch.chord { border-top: 2px dashed #1E6B52; }
+        .swatch.rise { border-top: 2px solid #B45309; }
+
+        /* Form Elements */
+        .form-section {
+            position: relative;
+            z-index: 2;
+        }
+
+        .mode-label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #1E3A5F;
+            margin: 0 0 5px;
+        }
+
+        .segmented {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+            background: #E8D5AD;
+            border: 1.5px solid #1E3A5F;
+            padding: 3px;
+            border-radius: 7px;
+            margin-bottom: 12px;
+        }
+
+        .segmented button {
+            all: unset;
+            box-sizing: border-box;
+            text-align: center;
+            padding: 7px 3px;
+            border-radius: 5px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: #1E3A5F;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease;
+            min-height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .segmented button.active {
+            background-color: #1E3A5F;
+            color: #F5E6C4;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group.full-width {
+            grid-column: span 2;
+        }
+
+        label {
+            margin: 2px 0 4px;
+            font-weight: bold;
+            color: #1E3A5F;
+            font-size: 0.8rem;
+        }
+
+        .label-hint {
+            font-weight: normal;
+            color: #526780;
+            font-size: 0.72rem;
+        }
+
+        input, select {
+            width: 100%;
+            min-height: 42px;
+            padding: 8px 10px;
+            font-size: 15px;
+            border: 2px solid #1E3A5F;
+            border-radius: 5px;
+            background: #FAF8E3;
+            color: #1E3A5F;
+            font-family: inherit;
+        }
+
+        input {
+            text-align: center;
+        }
+
+        select {
+            text-align: left;
+            font-size: 14px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #8B1E3F;
+            box-shadow: 0 0 0 3px rgba(139, 30, 63, 0.16);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Collapsible Workshop Options */
+        details.workshop-opts {
+            background: #FAF8E3;
+            border: 1.5px solid #1E3A5F;
+            border-radius: 7px;
+            padding: 7px 10px;
+            margin-bottom: 14px;
+        }
+
+        details.workshop-opts summary {
+            font-size: 0.82rem;
+            font-weight: bold;
+            color: #1E3A5F;
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 2px;
+        }
+
+        details.workshop-opts summary::-webkit-details-marker {
+            display: none;
+        }
+
+        details.workshop-opts summary::after {
+            content: "+";
+            font-size: 1.15rem;
+            color: #8B1E3F;
+            font-weight: bold;
+        }
+
+        details.workshop-opts[open] summary::after {
+            content: "−";
+        }
+
+        details.workshop-opts .input-grid {
+            margin-top: 10px;
+            margin-bottom: 2px;
+        }
+
+        /* Action Buttons matching Salary Calculator */
+        .btn-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        .btn {
+            flex: 1;
+            min-height: 44px;
+            padding: 10px 8px;
+            font-size: 15px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+            color: #ffffff;
+            box-shadow: 3px 3px 6px rgba(0, 0, 0, 0.35);
+            font-family: inherit;
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+            box-shadow: 1px 1px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .calculate-btn {
+            background-color: #1E3A5F;
+            flex: 1.4;
+        }
+
+        .clear-btn {
+            background-color: #8B1E3F;
+            flex: 1;
+        }
+
+        /* Error & Advisory */
+        .error-message {
+            color: #8B1E3F;
+            background-color: #FAF8E3;
+            border: 1.5px solid #8B1E3F;
+            padding: 9px 10px;
+            border-radius: 6px;
+            margin-top: 12px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-align: center;
+            display: none;
+        }
+
+        .disclaimer {
+            font-size: 0.78em;
+            font-style: italic;
+            color: #8B1E3F;
+            margin: 8px 0 0;
+            line-height: 1.38;
+        }
+
+        .advisory-box {
+            display: none;
+            margin-top: 10px;
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-size: 0.77rem;
+            line-height: 1.4;
+            color: #8B1E3F;
+            background-color: #FFF4EC;
+            border: 1px solid #C98A63;
+            font-weight: 600;
+        }
+
+        /* Results */
+        .result-box {
+            margin-top: 16px;
+            display: none;
+            position: relative;
+            z-index: 2;
+            scroll-margin-top: 80px;
+        }
+
+        .result-card {
+            background: #FAF8E3;
+            border: 1.5px solid #1E3A5F;
+            padding: 12px;
+            border-radius: 8px;
+            box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.15);
+            margin-bottom: 10px;
+        }
+
+        .result-card-title {
+            font-size: 0.73rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #8B1E3F;
+            margin-bottom: 6px;
+            border-bottom: 1px solid rgba(30, 58, 95, 0.2);
+            padding-bottom: 4px;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            gap: 8px;
+        }
+
+        .result-row:not(:last-child) {
+            border-bottom: 1px dashed rgba(30, 58, 95, 0.22);
+        }
+
+        .result-label {
+            color: #1E3A5F;
+            font-weight: 600;
+            font-size: 0.84rem;
+        }
+
+        .result-value {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #1E3A5F;
+            font-variant-numeric: tabular-nums;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .highlight .result-value {
+            color: #8B1E3F;
+            font-size: 1.18rem;
+        }
+
+        .cut-highlight .result-value {
+            color: #1E6B52;
+            font-size: 1.1rem;
+        }
+
+        .mini-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 7px;
+            margin-top: 6px;
+        }
+
+        .mini-stat {
+            background: #F5E6C4;
+            border: 1px solid rgba(30, 58, 95, 0.35);
+            border-radius: 6px;
+            padding: 7px 8px;
+        }
+
+        .mini-stat .k {
+            display: block;
+            font-size: 0.7rem;
+            color: #1E3A5F;
+            opacity: 0.85;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .mini-stat .v {
+            font-size: 0.94rem;
+            font-weight: bold;
+            color: #1E3A5F;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .copy-btn {
+            width: 100%;
+            min-height: 42px;
+            padding: 9px;
+            background: #1E3A5F;
+            color: #F5E6C4;
+            border: none;
+            border-radius: 5px;
+            font-size: 0.88rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.25);
+            font-family: inherit;
+        }
+
+        .copy-btn.copied {
+            background: #1E6B52;
+            color: #ffffff;
+        }
+
+        /* History */
+        .history-section {
+            margin-top: 14px;
+            border-top: 1.5px solid rgba(30, 58, 95, 0.25);
+            padding-top: 10px;
+            position: relative;
+            z-index: 2;
+            display: none;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .history-header span {
+            font-size: 0.74rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #1E3A5F;
+        }
+
+        .history-clear {
+            background: none;
+            border: none;
+            color: #8B1E3F;
+            font-size: 0.75rem;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 2px 4px;
+            font-family: inherit;
+        }
+
+        .history-item {
+            width: 100%;
+            text-align: left;
+            background: #FAF8E3;
+            border: 1px solid rgba(30, 58, 95, 0.45);
+            border-radius: 6px;
+            padding: 8px 10px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.78rem;
+            color: #1E3A5F;
+            font-family: inherit;
+        }
+
+        .history-item strong {
+            color: #8B1E3F;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .bottom-padding {
+            height: 76px;
+            flex-shrink: 0;
+        }
+
+        .footer {
+            font-size: 15px;
+            font-weight: normal;
+            padding: 16px 10px;
+            padding-bottom: max(16px, env(safe-area-inset-bottom));
+            background-color: #0F2A45;
+            color: #F5E6C4;
+            width: 100%;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            text-align: center;
+        }
+
+        @media (max-width: 360px) {
+            .container {
+                width: 94%;
+                padding: 14px;
+            }
+            .input-grid, .mini-grid {
+                grid-template-columns: 1fr;
+            }
+            .input-group.full-width {
+                grid-column: span 1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <a href="index.html">
+        <img src="https://i.ibb.co/BYPxNBB/Screenshot-20250529-141452-CSL-Calculations.jpg" alt="Top Image" class="top-img" id="topBanner">
+    </a>
+
+    <div class="sub-title" id="subTitle">Profile Arc Length</div>
+
+    <div class="container">
+        <div class="watermark">CSL_HSD</div>
+
+        <p class="page-note">Hull Fabrication &amp; Bending Calculator (mm)</p>
+
+        <div class="schematic-container">
+            <svg id="arcSvg" viewBox="0 0 340 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Arc bending diagram">
+                <defs>
+                    <linearGradient id="profileFill" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#C8D6E5"/>
+                        <stop offset="100%" stop-color="#E4ECF4"/>
+                    </linearGradient>
+                    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#1E3A5F" />
+                    </marker>
+                </defs>
+                <g id="svgLayer"></g>
+            </svg>
+            <div class="legend-row">
+                <span class="legend-item"><span class="swatch"></span>Inside / Outside</span>
+                <span class="legend-item"><span class="swatch neutral"></span>Neutral Axis (L<sub>n</sub>)</span>
+                <span class="legend-item"><span class="swatch chord"></span>Chord (C<sub>i</sub>)</span>
+                <span class="legend-item"><span class="swatch rise"></span>Rise (H<sub>i</sub>)</span>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <span class="mode-label">Given Radius Reference:</span>
+            <div class="segmented" id="refToggle" role="group" aria-label="Radius Reference">
+                <button type="button" data-val="inside" class="active">Inside (Rᵢ)</button>
+                <button type="button" data-val="outside">Outside (Rₒ)</button>
+                <button type="button" data-val="neutral">Neutral (Rₙ)</button>
+            </div>
+
+            <span class="mode-label">Arc Input Method:</span>
+            <div class="segmented" id="arcToggle" role="group" aria-label="Arc Input Method">
+                <button type="button" data-val="angle" class="active">Angle (A°)</button>
+                <button type="button" data-val="chord">Chord (C)</button>
+                <button type="button" data-val="arcLen">Arc Len (L)</button>
+            </div>
+
+            <div class="input-grid">
+                <div class="input-group">
+                    <label for="radius"><span id="radiusLabel">Inside Radius Rᵢ</span> <span class="label-hint">(mm)</span></label>
+                    <input type="number" id="radius" placeholder="e.g. 1200" step="any" inputmode="decimal">
+                </div>
+
+                <div class="input-group">
+                    <label for="thickness">Thickness / Depth T <span class="label-hint">(mm)</span></label>
+                    <input type="number" id="thickness" placeholder="0 if ignored" step="any" inputmode="decimal">
+                </div>
+
+                <div class="input-group full-width">
+                    <label for="arcValue" id="arcValueLabel">Included Angle A (°)</label>
+                    <input type="number" id="arcValue" placeholder="e.g. 60 (max 360)" step="any" inputmode="decimal">
+                </div>
+
+                <div class="input-group full-width">
+                    <label for="naPreset">Neutral Axis Rule <span class="label-hint">(Plate / Profile)</span></label>
+                    <select id="naPreset">
+                        <option value="0.50">Plate / Flat Bar — Mid-thickness (K = 0.50)</option>
+                        <option value="0.44">Tight Cold Bend Plate (est. K = 0.44)</option>
+                        <option value="customK">Custom K-Factor (0 – 1)</option>
+                        <option value="offset">Custom Offset e (HP Bulb / Angle / T-Bar)</option>
+                    </select>
+                </div>
+
+                <div class="input-group full-width hidden" id="customKGroup">
+                    <label for="kFactor">Custom K-Factor <span class="label-hint">(yₙ = K × T)</span></label>
+                    <input type="number" id="kFactor" value="0.50" step="0.01" inputmode="decimal">
+                </div>
+
+                <div class="input-group full-width hidden" id="offsetGroup">
+                    <label for="naOffset">Centroid Offset from Inside Edge, e <span class="label-hint">(mm)</span></label>
+                    <input type="number" id="naOffset" placeholder="Distance from inside edge to CG" step="any" inputmode="decimal">
+                </div>
+            </div>
+
+            <details class="workshop-opts">
+                <summary>Workshop Options (Allowance, Gauge, Weight)</summary>
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label for="endAllowance">End Allowance / Green <span class="label-hint">(mm/end)</span></label>
+                        <input type="number" id="endAllowance" placeholder="0" step="any" inputmode="decimal">
+                    </div>
+                    <div class="input-group">
+                        <label for="gaugeLen">Straightedge Gauge <span class="label-hint">(mm)</span></label>
+                        <input type="number" id="gaugeLen" value="1000" step="any" inputmode="decimal">
+                    </div>
+                    <div class="input-group">
+                        <label for="plateWidth">Plate Width B <span class="label-hint">(mm, flat only)</span></label>
+                        <input type="number" id="plateWidth" placeholder="Optional" step="any" inputmode="decimal">
+                    </div>
+                    <div class="input-group">
+                        <label for="qty">Quantity <span class="label-hint">(Nos.)</span></label>
+                        <input type="number" id="qty" value="1" min="1" step="1" inputmode="numeric">
+                    </div>
+                </div>
+            </details>
+
+            <div class="btn-row">
+                <button type="button" class="btn calculate-btn" id="calcBtn">CALCULATE</button>
+                <button type="button" class="btn clear-btn" id="resetBtn">CLEAR ALL</button>
+            </div>
+
+            <div id="errorMessage" class="error-message"></div>
+        </div>
+
+        <div class="result-box" id="resultBox">
+            <div class="result-card">
+                <div class="result-card-title">Arc &amp; Cutting Lengths</div>
+                <div class="result-row highlight">
+                    <span class="result-label">Neutral Arc Length (Lₙ):</span>
+                    <span class="result-value" id="neutralOutput">0.0 mm</span>
+                </div>
+                <div class="result-row cut-highlight hidden" id="grossCutRow">
+                    <span class="result-label" id="grossCutLabel">Gross Cut Length (+2×Green):</span>
+                    <span class="result-value" id="grossCutOutput">0.0 mm</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Inside Arc Length (Lᵢ):</span>
+                    <span class="result-value" id="insideOutput">0.0 mm</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Outside Arc Length (Lₒ):</span>
+                    <span class="result-value" id="outsideOutput">0.0 mm</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Radii (Rᵢ / Rₙ / Rₒ):</span>
+                    <span class="result-value" id="radiiOutput" style="font-size:0.84rem;">—</span>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <div class="result-card-title">Bending Fit-Up &amp; Template Check</div>
+                <div class="mini-grid">
+                    <div class="mini-stat">
+                        <span class="k">Included Angle (A)</span>
+                        <span class="v" id="angleOutput">—</span>
+                    </div>
+                    <div class="mini-stat">
+                        <span class="k">Bend Ratio (Rᵢ / T)</span>
+                        <span class="v" id="ratioOutput">—</span>
+                    </div>
+                    <div class="mini-stat">
+                        <span class="k">Inside Chord (Cᵢ)</span>
+                        <span class="v" id="chordInOutput">—</span>
+                    </div>
+                    <div class="mini-stat">
+                        <span class="k">Inside Rise / Versine (Hᵢ)</span>
+                        <span class="v" id="riseInOutput">—</span>
+                    </div>
+                    <div class="mini-stat">
+                        <span class="k">Outside Chord (Cₒ)</span>
+                        <span class="v" id="chordOutOutput">—</span>
+                    </div>
+                    <div class="mini-stat">
+                        <span class="k">Outside Rise (Hₒ)</span>
+                        <span class="v" id="riseOutOutput">—</span>
+                    </div>
+                    <div class="mini-stat">
+                        <span class="k" id="gaugeInLabel">Inside Offset @ 1000 mm</span>
+                        <span class="v" id="gaugeInOutput">—</span>
+                    </div>
+                    <div class="mini-stat">
+                        <span class="k" id="gaugeOutLabel">Outside Offset @ 1000 mm</span>
+                        <span class="v" id="gaugeOutOutput">—</span>
+                    </div>
+                </div>
+                <div class="advisory-box" id="advisoryBox"></div>
+                <p class="disclaimer">Actual cut length may vary slightly with material grade, rolling machine K-factor, and forming method.</p>
+            </div>
+
+            <div class="result-card hidden" id="batchCard">
+                <div class="result-card-title">Total &amp; Est. Weight (Steel ~7.85 g/cm³)</div>
+                <div class="result-row hidden" id="totalLenRow">
+                    <span class="result-label" id="totalLenLabel">Total Cut Length:</span>
+                    <span class="result-value" id="totalLenOutput">—</span>
+                </div>
+                <div class="result-row hidden" id="unitWtRow">
+                    <span class="result-label">Est. Unit Plate Weight:</span>
+                    <span class="result-value" id="unitWtOutput">—</span>
+                </div>
+                <div class="result-row hidden" id="totalWtRow">
+                    <span class="result-label">Est. Total Weight:</span>
+                    <span class="result-value" id="totalWtOutput">—</span>
+                </div>
+            </div>
+
+            <button type="button" class="copy-btn" id="copyBtn">Copy Results for Job Card / WhatsApp</button>
+        </div>
+
+        <div class="history-section" id="historySection">
+            <div class="history-header">
+                <span>Recent Calculations</span>
+                <button type="button" class="history-clear" id="clearHistoryBtn">Clear</button>
+            </div>
+            <div id="historyList"></div>
+        </div>
+    </div>
+
+    <div class="bottom-padding"></div>
+
+    <div class="footer">Powered by VT@Soft © 2027 | Version 1</div>
+
+    <script>
+    (function () {
+        const HISTORY_KEY = 'csl_arc_history_v1';
+        let refType = 'inside';
+        let arcMode = 'angle';
+        let lastSummary = '';
+
+        const el = (id) => document.getElementById(id);
+
+        // Keep subtitle clear of the fixed top banner image on all screen widths
+        function syncBannerOffset() {
+            const img = el('topBanner');
+            const title = el('subTitle');
+            if (img && title && img.offsetHeight > 50) {
+                title.style.marginTop = (img.offsetHeight + 10) + 'px';
+            }
+        }
+        el('topBanner').addEventListener('load', syncBannerOffset);
+        window.addEventListener('resize', syncBannerOffset);
+        syncBannerOffset();
+
+        function safeGetHistory() {
+            try {
+                const raw = localStorage.getItem(HISTORY_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function safeSaveHistory(list) {
+            try {
+                localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 5)));
+            } catch (e) {
+                // Storage unavailable in restricted WebView
+            }
+        }
+
+        function setRefType(val) {
+            refType = val;
+            document.querySelectorAll('#refToggle button').forEach((b) => {
+                b.classList.toggle('active', b.dataset.val === val);
+            });
+            const map = {
+                inside: 'Inside Radius Rᵢ',
+                outside: 'Outside Radius Rₒ',
+                neutral: 'Neutral Radius Rₙ'
+            };
+            el('radiusLabel').textContent = map[val];
+            updateArcLabel();
+        }
+
+        function setArcMode(val) {
+            arcMode = val;
+            document.querySelectorAll('#arcToggle button').forEach((b) => {
+                b.classList.toggle('active', b.dataset.val === val);
+            });
+            updateArcLabel();
+        }
+
+        function updateArcLabel() {
+            const refShort = refType === 'inside' ? 'Rᵢ' : refType === 'outside' ? 'Rₒ' : 'Rₙ';
+            if (arcMode === 'angle') {
+                el('arcValueLabel').textContent = 'Included Angle A (°)';
+                el('arcValue').placeholder = 'e.g. 60 (max 360)';
+            } else if (arcMode === 'chord') {
+                el('arcValueLabel').textContent = `Chord Length on ${refShort} (mm, ≤ 180°)`;
+                el('arcValue').placeholder = 'Straight distance between ends';
+            } else {
+                el('arcValueLabel').textContent = `Known Arc Length on ${refShort} (mm)`;
+                el('arcValue').placeholder = 'Measured length along curve';
+            }
+        }
+
+        function updateNaFields() {
+            const v = el('naPreset').value;
+            el('customKGroup').classList.toggle('hidden', v !== 'customK');
+            el('offsetGroup').classList.toggle('hidden', v !== 'offset');
+        }
+
+        function showError(msg) {
+            el('errorMessage').textContent = msg;
+            el('errorMessage').style.display = 'block';
+            el('resultBox').style.display = 'none';
+        }
+
+        function hideError() {
+            el('errorMessage').style.display = 'none';
+        }
+
+        // Dynamic SVG schematic matching CSL Calculations navy/burgundy palette
+        function drawSchematic(Ri, Ro, T, kRatio, angleDeg) {
+            const layer = el('svgLayer');
+            const cx = 170;
+            const left = 26, right = 314, top = 28, bottom = 196;
+            const W = right - left;
+            const H = bottom - top;
+
+            const A = Math.min(360, Math.max(2, angleDeg));
+            const halfRad = (A * Math.PI) / 360;
+            const parts = [];
+
+            let roPx, cy;
+            if (A >= 359.99) {
+                roPx = Math.min(W / 2, H / 2);
+                cy = top + H / 2;
+            } else if (A <= 180) {
+                const bboxW = Math.max(0.7, 2 * Math.sin(halfRad));
+                roPx = Math.min(W / bboxW, H);
+                cy = (top + bottom + roPx) / 2;
+            } else {
+                const bboxH = 1 - Math.cos(halfRad);
+                roPx = Math.min(W / 2, H / bboxH);
+                cy = (top + bottom) / 2 + roPx * (1 + Math.cos(halfRad)) / 2;
+            }
+
+            let tPx = 0;
+            if (T > 0) {
+                if (Ri <= 0) {
+                    tPx = roPx;
+                } else {
+                    const rawT = roPx * (T / Math.max(Ro, 1e-6));
+                    tPx = Math.min(roPx * 0.34, Math.max(9, Math.min(26, rawT)));
+                }
+            }
+            const riPx = Math.max(0, roPx - tPx);
+            const rnPx = riPx + tPx * Math.min(1, Math.max(0, kRatio));
+
+            const pt = (r, rad) => [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+            const f = (n) => n.toFixed(1);
+
+            if (A >= 359.99) {
+                if (T > 0) {
+                    const ringPath = [
+                        `M ${f(cx - roPx)} ${f(cy)}`,
+                        `A ${f(roPx)} ${f(roPx)} 0 1 0 ${f(cx + roPx)} ${f(cy)}`,
+                        `A ${f(roPx)} ${f(roPx)} 0 1 0 ${f(cx - roPx)} ${f(cy)} Z`,
+                        riPx > 0 ? `M ${f(cx - riPx)} ${f(cy)} A ${f(riPx)} ${f(riPx)} 0 1 1 ${f(cx + riPx)} ${f(cy)} A ${f(riPx)} ${f(riPx)} 0 1 1 ${f(cx - riPx)} ${f(cy)} Z` : ''
+                    ].join(' ');
+                    parts.push(`<path d="${ringPath}" fill="url(#profileFill)" fill-rule="evenodd" stroke="#1E3A5F" stroke-width="2" />`);
+                    parts.push(`<circle cx="${cx}" cy="${f(cy)}" r="${f(rnPx)}" fill="none" stroke="#8B1E3F" stroke-width="2" stroke-dasharray="6,4" />`);
+                } else {
+                    parts.push(`<circle cx="${cx}" cy="${f(cy)}" r="${f(roPx)}" fill="none" stroke="#8B1E3F" stroke-width="2.5" />`);
+                }
+                parts.push(`<circle cx="${cx}" cy="${f(cy)}" r="3" fill="#1E3A5F" />`);
+                if (riPx > 14) {
+                    const [rx, ry] = pt(riPx, -Math.PI * 0.72);
+                    parts.push(`<line x1="${cx}" y1="${f(cy)}" x2="${f(rx)}" y2="${f(ry)}" stroke="#1E3A5F" stroke-width="1.5" marker-end="url(#arrow)" />`);
+                    parts.push(`<text x="${f((cx + rx) / 2 - 10)}" y="${f((cy + ry) / 2)}" font-family="sans-serif" font-size="12" font-weight="bold" fill="#1E3A5F" text-anchor="end">R</text>`);
+                }
+                parts.push(`<text x="${cx}" y="${f(cy + 18)}" font-family="sans-serif" font-size="12" font-weight="bold" fill="#1E3A5F" text-anchor="middle">360° Ring</text>`);
+            } else {
+                const th1 = -Math.PI / 2 - halfRad;
+                const th2 = -Math.PI / 2 + halfRad;
+                const large = A > 180 ? 1 : 0;
+
+                const [ox1, oy1] = pt(roPx, th1);
+                const [ox2, oy2] = pt(roPx, th2);
+                const [ix1, iy1] = pt(riPx, th1);
+                const [ix2, iy2] = pt(riPx, th2);
+                const [nx1, ny1] = pt(rnPx, th1);
+                const [nx2, ny2] = pt(rnPx, th2);
+
+                parts.push(`<line x1="${cx}" y1="${f(cy)}" x2="${f(ox1)}" y2="${f(oy1)}" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="4,4" />`);
+                parts.push(`<line x1="${cx}" y1="${f(cy)}" x2="${f(ox2)}" y2="${f(oy2)}" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="4,4" />`);
+
+                if (T > 0) {
+                    const dBody = riPx > 0
+                        ? `M ${f(ix1)} ${f(iy1)} A ${f(riPx)} ${f(riPx)} 0 ${large} 1 ${f(ix2)} ${f(iy2)} L ${f(ox2)} ${f(oy2)} A ${f(roPx)} ${f(roPx)} 0 ${large} 0 ${f(ox1)} ${f(oy1)} Z`
+                        : `M ${cx} ${f(cy)} L ${f(ox2)} ${f(oy2)} A ${f(roPx)} ${f(roPx)} 0 ${large} 0 ${f(ox1)} ${f(oy1)} Z`;
+                    parts.push(`<path d="${dBody}" fill="url(#profileFill)" stroke="#1E3A5F" stroke-width="2" />`);
+                    parts.push(`<path d="M ${f(nx1)} ${f(ny1)} A ${f(rnPx)} ${f(rnPx)} 0 ${large} 1 ${f(nx2)} ${f(ny2)}" fill="none" stroke="#8B1E3F" stroke-width="2" stroke-dasharray="6,4" />`);
+                } else {
+                    parts.push(`<path d="M ${f(ox1)} ${f(oy1)} A ${f(roPx)} ${f(roPx)} 0 ${large} 1 ${f(ox2)} ${f(oy2)}" fill="none" stroke="#8B1E3F" stroke-width="2.5" />`);
+                }
+
+                if (riPx > 18 && A < 355) {
+                    parts.push(`<line x1="${f(ix1)}" y1="${f(iy1)}" x2="${f(ix2)}" y2="${f(iy2)}" stroke="#1E6B52" stroke-width="1.6" stroke-dasharray="4,3" />`);
+                    const crownY = cy - riPx;
+                    const risePx = iy1 - crownY;
+                    if (risePx >= 8) {
+                        parts.push(`<line x1="${cx}" y1="${f(iy1)}" x2="${cx}" y2="${f(crownY)}" stroke="#B45309" stroke-width="1.9" />`);
+                        parts.push(`<text x="${cx + 5}" y="${f((iy1 + crownY) / 2 + 4)}" font-family="sans-serif" font-size="11" font-weight="bold" fill="#B45309">H</text>`);
+                    }
+                    const cLabelX = cx + Math.min((ix2 - cx) * 0.45, 42);
+                    const cLabelY = Math.min(208, iy1 + 12);
+                    parts.push(`<text x="${f(cLabelX)}" y="${f(cLabelY)}" font-family="sans-serif" font-size="11" font-weight="bold" fill="#1E6B52" text-anchor="middle">C</text>`);
+                }
+
+                if (riPx > 24) {
+                    const aR = Math.min(28, Math.max(16, riPx * 0.28));
+                    const [ax1, ay1] = pt(aR, th1);
+                    const [ax2, ay2] = pt(aR, th2);
+                    parts.push(`<path d="M ${f(ax1)} ${f(ay1)} A ${f(aR)} ${f(aR)} 0 ${large} 1 ${f(ax2)} ${f(ay2)}" fill="none" stroke="#526780" stroke-width="1.4" />`);
+                    const aTxtY = A > 200 ? cy + aR + 12 : cy - aR - 5;
+                    parts.push(`<text x="${cx}" y="${f(aTxtY)}" font-family="sans-serif" font-size="11" font-weight="bold" fill="#1E3A5F" text-anchor="middle">${A >= 10 ? A.toFixed(0) : A.toFixed(1)}°</text>`);
+                }
+
+                if (riPx > 14) {
+                    const rAng = -Math.PI / 2 - Math.min(halfRad * 0.56, 0.62);
+                    const [rx, ry] = pt(riPx, rAng);
+                    parts.push(`<line x1="${cx}" y1="${f(cy)}" x2="${f(rx)}" y2="${f(ry)}" stroke="#1E3A5F" stroke-width="1.5" marker-end="url(#arrow)" />`);
+                    parts.push(`<text x="${f((cx + rx) / 2 - 7)}" y="${f((cy + ry) / 2 + 2)}" font-family="sans-serif" font-size="12" font-weight="bold" fill="#1E3A5F" text-anchor="end">R</text>`);
+                }
+
+                parts.push(`<circle cx="${cx}" cy="${f(cy)}" r="3" fill="#1E3A5F" />`);
+
+                if (tPx >= 8) {
+                    const tx = cx + 10;
+                    const yOut = cy - roPx;
+                    const yIn = cy - riPx;
+                    parts.push(`<line x1="${tx}" y1="${f(yOut)}" x2="${tx + 12}" y2="${f(yOut)}" stroke="#526780" stroke-width="1" />`);
+                    parts.push(`<line x1="${tx}" y1="${f(yIn)}" x2="${tx + 12}" y2="${f(yIn)}" stroke="#526780" stroke-width="1" />`);
+                    parts.push(`<line x1="${tx + 7}" y1="${f(yOut)}" x2="${tx + 7}" y2="${f(yIn)}" stroke="#1E3A5F" stroke-width="1.3" />`);
+                    parts.push(`<text x="${tx + 14}" y="${f((yOut + yIn) / 2 + 4)}" font-family="sans-serif" font-size="11" font-weight="bold" fill="#1E3A5F">T</text>`);
+                }
+            }
+
+            layer.innerHTML = parts.join('');
+        }
+
+        function calculate(saveToHistory = true) {
+            hideError();
+
+            const rRaw = el('radius').value.trim();
+            const tRaw = el('thickness').value.trim();
+            const arcRaw = el('arcValue').value.trim();
+
+            const R = parseFloat(rRaw);
+            const T = tRaw === '' ? 0 : parseFloat(tRaw);
+            const arcVal = parseFloat(arcRaw);
+
+            if (isNaN(R) || R < 0) {
+                showError('Please enter a valid Radius (≥ 0 mm).');
+                return;
+            }
+            if (isNaN(T) || T < 0) {
+                showError('Please enter a valid Thickness / Depth (≥ 0 mm).');
+                return;
+            }
+            if (isNaN(arcVal) || arcVal <= 0) {
+                showError('Please enter a valid positive value for Angle, Chord, or Arc Length.');
+                return;
+            }
+
+            const preset = el('naPreset').value;
+            let yn = 0;
+            let kLabel = '';
+            if (preset === 'offset') {
+                const e = parseFloat(el('naOffset').value);
+                if (isNaN(e) || e < 0) {
+                    showError('Please enter a valid Centroid Offset e (≥ 0 mm).');
+                    return;
+                }
+                if (T > 0 && e > T) {
+                    showError('Centroid Offset (e) cannot exceed Thickness / Depth (T).');
+                    return;
+                }
+                yn = e;
+                kLabel = `e=${e}mm`;
+            } else {
+                const k = preset === 'customK' ? parseFloat(el('kFactor').value) : parseFloat(preset);
+                if (isNaN(k) || k < 0 || k > 1) {
+                    showError('K-Factor must be between 0 and 1.');
+                    return;
+                }
+                yn = k * T;
+                kLabel = `K=${k.toFixed(2)}`;
+            }
+
+            let Ri, Rn, Ro;
+            if (refType === 'inside') {
+                Ri = R;
+                Rn = Ri + yn;
+                Ro = Ri + T;
+            } else if (refType === 'outside') {
+                Ro = R;
+                Ri = Ro - T;
+                if (Ri < -1e-9) {
+                    showError('Outside Radius (Rₒ) must be greater than or equal to Thickness (T).');
+                    return;
+                }
+                Ri = Math.max(0, Ri);
+                Rn = Ri + yn;
+            } else {
+                Rn = R;
+                Ri = Rn - yn;
+                if (Ri < -1e-9) {
+                    showError('Neutral Radius (Rₙ) must be greater than or equal to the offset from inside edge.');
+                    return;
+                }
+                Ri = Math.max(0, Ri);
+                Ro = Ri + T;
+            }
+
+            let angleDeg, angleRad;
+            if (arcMode === 'angle') {
+                angleDeg = arcVal;
+                if (angleDeg > 360) {
+                    showError('Angle cannot exceed 360°.');
+                    return;
+                }
+                angleRad = (angleDeg * Math.PI) / 180;
+            } else if (arcMode === 'chord') {
+                if (R <= 0) {
+                    showError('Selected reference radius must be > 0 to calculate from Chord.');
+                    return;
+                }
+                if (arcVal > 2 * R + 1e-6) {
+                    showError(`Chord cannot exceed diameter (${(2 * R).toFixed(1)} mm) for the selected radius.`);
+                    return;
+                }
+                const ratio = Math.min(1, arcVal / (2 * R));
+                angleRad = 2 * Math.asin(ratio);
+                angleDeg = (angleRad * 180) / Math.PI;
+            } else {
+                if (R <= 0) {
+                    showError('Selected reference radius must be > 0 to calculate from Arc Length.');
+                    return;
+                }
+                angleRad = arcVal / R;
+                angleDeg = (angleRad * 180) / Math.PI;
+                if (angleDeg > 360.001) {
+                    showError(`Arc length exceeds full 360° circumference (${(2 * Math.PI * R).toFixed(1)} mm).`);
+                    return;
+                }
+                angleDeg = Math.min(360, angleDeg);
+            }
+
+            const allowRaw = el('endAllowance').value.trim();
+            const endAllow = allowRaw === '' ? 0 : Math.max(0, parseFloat(allowRaw) || 0);
+            const gaugeRaw = el('gaugeLen').value.trim();
+            const gaugeLen = gaugeRaw === '' ? 1000 : Math.max(0, parseFloat(gaugeRaw) || 0);
+            const widthRaw = el('plateWidth').value.trim();
+            const plateWidth = widthRaw === '' ? 0 : Math.max(0, parseFloat(widthRaw) || 0);
+            const qty = Math.max(1, parseInt(el('qty').value, 10) || 1);
+
+            const neutralArc = angleRad * Rn;
+            const insideArc = angleRad * Ri;
+            const outsideArc = angleRad * Ro;
+            const grossCut = neutralArc + 2 * endAllow;
+
+            const isFullCircle = angleDeg >= 359.99;
+            const chordIn = isFullCircle ? 0 : 2 * Ri * Math.sin(angleRad / 2);
+            const riseIn = isFullCircle ? 0 : Ri * (1 - Math.cos(angleRad / 2));
+            const chordOut = isFullCircle ? 0 : 2 * Ro * Math.sin(angleRad / 2);
+            const riseOut = isFullCircle ? 0 : Ro * (1 - Math.cos(angleRad / 2));
+
+            const maxSpanIn = angleDeg >= 180 ? 2 * Ri : chordIn;
+            const maxSpanOut = angleDeg >= 180 ? 2 * Ro : chordOut;
+
+            const fmtGauge = (rad, maxSpan) => {
+                if (gaugeLen <= 0) return '—';
+                if (rad <= 0) return 'N/A';
+                if (gaugeLen > maxSpan + 1e-6) return 'Arc < Gauge';
+                const half = Math.min(gaugeLen / 2, rad);
+                const h = rad - Math.sqrt(Math.max(0, rad * rad - half * half));
+                return `${h.toFixed(1)} mm`;
+            };
+            const gInText = fmtGauge(Ri, maxSpanIn);
+            const gOutText = fmtGauge(Ro, maxSpanOut);
+
+            el('neutralOutput').textContent = `${neutralArc.toFixed(1)} mm`;
+            el('insideOutput').textContent = `${insideArc.toFixed(1)} mm`;
+            el('outsideOutput').textContent = `${outsideArc.toFixed(1)} mm`;
+            el('radiiOutput').textContent = `${Ri.toFixed(0)} / ${Rn.toFixed(1)} / ${Ro.toFixed(0)} mm`;
+
+            const showGross = endAllow > 0;
+            el('grossCutRow').classList.toggle('hidden', !showGross);
+            if (showGross) {
+                el('grossCutLabel').textContent = `Gross Cut (+2×${endAllow.toFixed(0)} mm):`;
+                el('grossCutOutput').textContent = `${grossCut.toFixed(1)} mm`;
+            }
+
+            el('angleOutput').textContent = `${angleDeg.toFixed(2)}°`;
+            const rtRatio = T > 0 ? Ri / T : null;
+            el('ratioOutput').textContent = rtRatio !== null ? `${rtRatio.toFixed(2)}` : '—';
+            el('chordInOutput').textContent = isFullCircle ? 'Full Ring' : `${chordIn.toFixed(1)} mm`;
+            el('riseInOutput').textContent = isFullCircle ? 'Full Ring' : `${riseIn.toFixed(1)} mm`;
+            el('chordOutOutput').textContent = isFullCircle ? 'Full Ring' : `${chordOut.toFixed(1)} mm`;
+            el('riseOutOutput').textContent = isFullCircle ? 'Full Ring' : `${riseOut.toFixed(1)} mm`;
+
+            const gLbl = gaugeLen > 0 ? `${gaugeLen.toFixed(0)} mm` : '—';
+            el('gaugeInLabel').textContent = `Inside Offset @ ${gLbl}`;
+            el('gaugeOutLabel').textContent = `Outside Offset @ ${gLbl}`;
+            el('gaugeInOutput').textContent = gInText;
+            el('gaugeOutOutput').textContent = gOutText;
+
+            if (rtRatio !== null && rtRatio < 3) {
+                el('advisoryBox').textContent = `Tight bend (Rᵢ/T = ${rtRatio.toFixed(2)} < 3): check steel grade, cold-forming limits/class rules, and verify K-factor.`;
+                el('advisoryBox').style.display = 'block';
+            } else {
+                el('advisoryBox').style.display = 'none';
+            }
+
+            const showWeight = plateWidth > 0 && T > 0;
+            const showTotalLen = qty > 1;
+            const lengthBasis = showGross ? grossCut : neutralArc;
+            const basisName = showGross ? 'Gross Cut' : 'Neutral Arc';
+            el('batchCard').classList.toggle('hidden', !(showWeight || showTotalLen));
+            el('totalLenRow').classList.toggle('hidden', !showTotalLen);
+            el('unitWtRow').classList.toggle('hidden', !showWeight);
+            el('totalWtRow').classList.toggle('hidden', !(showWeight && qty > 1));
+
+            let unitWtKg = 0;
+            if (showTotalLen) {
+                el('totalLenLabel').textContent = `Total ${basisName} (×${qty}):`;
+                el('totalLenOutput').textContent = `${(lengthBasis * qty).toFixed(1)} mm`;
+            }
+            if (showWeight) {
+                unitWtKg = (lengthBasis * plateWidth * T * 7.85) / 1e6;
+                el('unitWtOutput').textContent = `~${unitWtKg.toFixed(1)} kg`;
+                if (qty > 1) {
+                    el('totalWtOutput').textContent = `~${(unitWtKg * qty).toFixed(1)} kg`;
+                }
+            }
+
+            const lines = [
+                'CSL Calculations — Profile Arc Length',
+                `Radii (Ri / Rn / Ro): ${Ri.toFixed(1)} / ${Rn.toFixed(1)} / ${Ro.toFixed(1)} mm | T: ${T} mm | ${kLabel}`,
+                `Angle: ${angleDeg.toFixed(2)}°`,
+                `Neutral Arc (Ln): ${neutralArc.toFixed(1)} mm`,
+                `Inside Arc (Li): ${insideArc.toFixed(1)} mm`,
+                `Outside Arc (Lo): ${outsideArc.toFixed(1)} mm`
+            ];
+            if (showGross) lines.push(`Gross Cut (+2x${endAllow} mm): ${grossCut.toFixed(1)} mm`);
+            if (!isFullCircle) {
+                lines.push(`Inside Chord / Rise: ${chordIn.toFixed(1)} / ${riseIn.toFixed(1)} mm`);
+                lines.push(`Outside Chord / Rise: ${chordOut.toFixed(1)} / ${riseOut.toFixed(1)} mm`);
+            }
+            if (gaugeLen > 0) lines.push(`Gauge Offset @ ${gaugeLen.toFixed(0)} mm — In: ${gInText}, Out: ${gOutText}`);
+            if (showTotalLen) lines.push(`Total ${basisName} (x${qty}): ${(lengthBasis * qty).toFixed(1)} mm`);
+            if (showWeight) lines.push(`Est. Plate Weight (~7.85 g/cm³): ${unitWtKg.toFixed(1)} kg/pc${qty > 1 ? ` (${(unitWtKg * qty).toFixed(1)} kg total)` : ''}`);
+            lastSummary = lines.join('\n');
+
+            el('resultBox').style.display = 'block';
+            drawSchematic(Ri, Ro, T, T > 0 ? yn / T : 0, angleDeg);
+            el('resultBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            if (saveToHistory) {
+                const hist = safeGetHistory();
+                const entry = {
+                    label: `R${R} T${T} ${angleDeg.toFixed(1)}°`,
+                    ln: `${neutralArc.toFixed(1)} mm`,
+                    state: {
+                        refType, arcMode,
+                        rRaw, tRaw, arcRaw,
+                        naPreset: preset,
+                        kFactor: el('kFactor').value,
+                        naOffset: el('naOffset').value,
+                        endAllowance: allowRaw,
+                        gaugeLen: gaugeRaw,
+                        plateWidth: widthRaw,
+                        qty: el('qty').value
+                    }
+                };
+                const filtered = hist.filter((h) => h.label !== entry.label || h.ln !== entry.ln);
+                filtered.unshift(entry);
+                safeSaveHistory(filtered);
+                renderHistory();
+            }
+        }
+
+        function renderHistory() {
+            const hist = safeGetHistory();
+            const section = el('historySection');
+            const list = el('historyList');
+            if (hist.length === 0) {
+                section.style.display = 'none';
+                list.innerHTML = '';
+                return;
+            }
+            section.style.display = 'block';
+            list.innerHTML = '';
+            hist.forEach((item) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'history-item';
+                const left = document.createElement('span');
+                left.textContent = item.label;
+                const right = document.createElement('strong');
+                right.textContent = `Lₙ ${item.ln}`;
+                btn.appendChild(left);
+                btn.appendChild(right);
+                btn.addEventListener('click', () => {
+                    const s = item.state;
+                    setRefType(s.refType);
+                    setArcMode(s.arcMode);
+                    el('radius').value = s.rRaw;
+                    el('thickness').value = s.tRaw;
+                    el('arcValue').value = s.arcRaw;
+                    el('naPreset').value = s.naPreset;
+                    updateNaFields();
+                    el('kFactor').value = s.kFactor;
+                    el('naOffset').value = s.naOffset;
+                    el('endAllowance').value = s.endAllowance;
+                    el('gaugeLen').value = s.gaugeLen;
+                    el('plateWidth').value = s.plateWidth;
+                    el('qty').value = s.qty;
+                    calculate(false);
+                });
+                list.appendChild(btn);
+            });
+        }
+
+        function copyText(text) {
+            const done = () => {
+                const b = el('copyBtn');
+                b.textContent = 'Copied!';
+                b.classList.add('copied');
+                setTimeout(() => {
+                    b.textContent = 'Copy Results for Job Card / WhatsApp';
+                    b.classList.remove('copied');
+                }, 1600);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+            } else {
+                fallbackCopy(text, done);
+            }
+        }
+
+        function fallbackCopy(text, cb) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            try {
+                document.execCommand('copy');
+                cb();
+            } catch (e) {
+                // ignore
+            }
+            document.body.removeChild(ta);
+        }
+
+        document.querySelectorAll('#refToggle button').forEach((b) => {
+            b.addEventListener('click', () => setRefType(b.dataset.val));
+        });
+        document.querySelectorAll('#arcToggle button').forEach((b) => {
+            b.addEventListener('click', () => setArcMode(b.dataset.val));
+        });
+        el('naPreset').addEventListener('change', updateNaFields);
+        el('calcBtn').addEventListener('click', () => calculate(true));
+        el('resetBtn').addEventListener('click', () => {
+            ['radius', 'thickness', 'arcValue', 'naOffset', 'endAllowance', 'plateWidth'].forEach((id) => {
+                el(id).value = '';
+            });
+            el('kFactor').value = '0.50';
+            el('gaugeLen').value = '1000';
+            el('qty').value = '1';
+            el('naPreset').value = '0.50';
+            updateNaFields();
+            hideError();
+            el('resultBox').style.display = 'none';
+            drawSchematic(90, 110, 20, 0.5, 120);
+        });
+        el('copyBtn').addEventListener('click', () => {
+            if (lastSummary) copyText(lastSummary);
+        });
+        el('clearHistoryBtn').addEventListener('click', () => {
+            safeSaveHistory([]);
+            renderHistory();
+        });
+        document.querySelectorAll('input').forEach((inp) => {
+            inp.addEventListener('input', hideError);
+            inp.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') calculate(true);
+            });
+        });
+
+        drawSchematic(90, 110, 20, 0.5, 120);
+        renderHistory();
+    })();
+    </script>
+</body>
+</html>
