@@ -11,7 +11,8 @@
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>CSL Calculations - QC Book Viewer</title>
+    <meta name="theme-color" content="#ffffff">
+    <title>CSL Calculations - QC Standards</title>
 
     <!-- PDF.js & StPageFlip CDN -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -20,144 +21,214 @@
     <style>
         *, *::before, *::after {
             box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        body {
-            background-color: #1E3A5F;
-            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            color: #F5E6C4;
+        html, body {
             margin: 0;
             padding: 0;
+            width: 100%;
+            height: 100%;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            background-color: #ffffff;
+            color: #1E3A5F;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Poppins', sans-serif;
+        }
+
+        .app-shell {
             display: flex;
             flex-direction: column;
-            min-height: 100vh;
-            text-align: center;
+            width: 100%;
+            height: 100%;
+            background-color: #ffffff;
+            position: relative;
+        }
+
+        /* Top Banner (existing CSL Calculations banner) */
+        .banner-link {
+            display: block;
+            flex: 0 0 auto;
+            width: 100%;
+            background: #0F2A45;
+            line-height: 0;
         }
 
         .top-img {
             width: 100%;
-            max-height: 200px;
+            max-height: 82px;
+            height: auto;
             object-fit: cover;
-            cursor: pointer;
-            position: fixed;
-            top: 0;
-            left: 0;
-            z-index: 99;
+            object-position: center;
+            display: block;
         }
 
-        .sub-title {
-            font-size: 20px;
-            margin-top: 62px;
-            font-weight: bold;
-            font-family: 'Times New Roman', serif;
-            color: #ffffff;
-            padding: 0 12px;
-        }
-
-        .container {
-            background-color: #F5E6C4;
-            color: #1E3A5F;
-            width: 94%;
-            max-width: 820px;
-            padding: 12px;
-            margin: 12px auto 14px;
-            border-radius: 10px;
-            box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.35);
-            text-align: left;
+        /* Compact Single-Row Toolbar on Pure White */
+        .toolbar {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 6px;
+            background-color: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
             position: relative;
+            z-index: 40;
         }
 
-        /* Top Search Bar */
-        .search-bar {
-            display: flex;
-            gap: 6px;
-            margin-bottom: 8px;
-        }
-
-        .search-bar input {
-            flex: 1;
+        .search-wrap {
+            flex: 1 1 auto;
             min-width: 0;
-            height: 40px;
-            padding: 6px 10px;
-            font-size: 14px;
-            border: 2px solid #1E3A5F;
-            border-radius: 6px;
-            background: #FAF8E3;
-            color: #1E3A5F;
-            font-family: inherit;
-        }
-
-        .search-bar input:focus {
-            outline: none;
-            border-color: #8B1E3F;
-        }
-
-        .btn-sm {
-            height: 40px;
-            padding: 0 12px;
-            border: none;
-            border-radius: 6px;
-            background-color: #1E3A5F;
-            color: #F5E6C4;
-            font-size: 13px;
-            font-weight: bold;
-            cursor: pointer;
-            white-space: nowrap;
-            font-family: inherit;
-        }
-
-        .btn-sm.burgundy {
-            background-color: #8B1E3F;
-            color: #ffffff;
-        }
-
-        .btn-sm:disabled {
-            opacity: 0.45;
-            cursor: default;
-        }
-
-        /* Status & Resume Banner */
-        .status-bar {
-            font-size: 12px;
-            font-weight: 600;
-            color: #1E3A5F;
-            background: #FAF8E3;
-            border: 1px solid rgba(30, 58, 95, 0.3);
-            border-radius: 6px;
-            padding: 6px 10px;
-            margin-bottom: 8px;
             display: flex;
-            justify-content: space-between;
+            align-items: center;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 7px;
+            background: #f8fafc;
+            overflow: hidden;
+            height: 36px;
+        }
+
+        .search-wrap:focus-within {
+            border-color: #1E3A5F;
+            background: #ffffff;
+        }
+
+        .search-wrap input {
+            flex: 1 1 auto;
+            min-width: 0;
+            height: 100%;
+            border: none;
+            background: transparent;
+            padding: 0 8px;
+            font-size: 13.5px;
+            color: #0f172a;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .search-go {
+            flex: 0 0 auto;
+            height: 100%;
+            padding: 0 11px;
+            border: none;
+            background: #8B1E3F;
+            color: #ffffff;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+
+        .search-go:disabled {
+            opacity: 0.5;
+        }
+
+        .tool-icon-btn {
+            flex: 0 0 auto;
+            width: 36px;
+            height: 36px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 7px;
+            background: #f8fafc;
+            color: #1E3A5F;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .tool-icon-btn:active {
+            background: #e2e8f0;
+        }
+
+        .tool-icon-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* More Options Popover Menu */
+        .more-menu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 2px);
+            right: 6px;
+            width: 245px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+            padding: 6px;
+            z-index: 80;
+            text-align: left;
+        }
+
+        .more-menu.open {
+            display: block;
+        }
+
+        .menu-meta {
+            padding: 7px 9px;
+            font-size: 11.5px;
+            color: #475569;
+            background: #f8fafc;
+            border-radius: 6px;
+            margin-bottom: 5px;
+            line-height: 1.35;
+            word-break: break-word;
+        }
+
+        .menu-action {
+            width: 100%;
+            display: flex;
             align-items: center;
             gap: 8px;
-            flex-wrap: wrap;
+            padding: 9px 10px;
+            border: none;
+            background: transparent;
+            color: #0f172a;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: left;
+            font-family: inherit;
         }
 
-        .status-bar .warn {
+        .menu-action:active,
+        .menu-action:hover {
+            background: #f1f5f9;
+        }
+
+        .menu-action.danger {
             color: #8B1E3F;
         }
 
-        .resume-link {
-            background: #8B1E3F;
-            color: #fff;
-            border: none;
-            border-radius: 4px;
-            padding: 4px 8px;
-            font-size: 11px;
-            font-weight: bold;
-            cursor: pointer;
+        .menu-action.hidden {
+            display: none;
         }
 
-        /* Search Results Panel */
+        #localPdfInput {
+            display: none;
+        }
+
+        /* Overlay Search Results Dropdown (zero layout shift!) */
         .search-results {
             display: none;
-            max-height: 220px;
+            position: absolute;
+            top: 100%;
+            left: 6px;
+            right: 6px;
+            max-height: min(55vh, 340px);
             overflow-y: auto;
-            background: #FAF8E3;
-            border: 2px solid #8B1E3F;
-            border-radius: 7px;
+            background: #ffffff;
+            border: 1.5px solid #8B1E3F;
+            border-radius: 9px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
             padding: 6px;
-            margin-bottom: 10px;
+            z-index: 70;
         }
 
         .sr-header {
@@ -165,25 +236,35 @@
             justify-content: space-between;
             align-items: center;
             font-size: 12px;
-            font-weight: bold;
+            font-weight: 700;
             color: #8B1E3F;
-            padding: 2px 4px 6px;
-            border-bottom: 1px solid rgba(30, 58, 95, 0.2);
-            margin-bottom: 4px;
+            padding: 3px 4px 6px;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 5px;
+        }
+
+        .sr-close {
+            background: none;
+            border: none;
+            color: #1E3A5F;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 2px 6px;
         }
 
         .sr-item {
             width: 100%;
             text-align: left;
-            background: #F5E6C4;
-            border: 1px solid rgba(30, 58, 95, 0.25);
-            border-radius: 5px;
-            padding: 7px 8px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 8px 9px;
             margin-bottom: 5px;
             cursor: pointer;
             font-family: inherit;
-            color: #1E3A5F;
-            font-size: 12px;
+            color: #1e293b;
+            font-size: 12.5px;
             line-height: 1.38;
         }
 
@@ -193,24 +274,24 @@
         }
 
         .sr-item mark {
-            background: #FDE047;
-            color: #0F172A;
+            background: #fde047;
+            color: #0f172a;
             padding: 0 2px;
             border-radius: 2px;
         }
 
-        /* Book Stage */
+        /* Book Stage — Seamless White Matching the PDF Page */
         .book-stage {
-            background: #0F2A45;
-            border: 2px solid #1E3A5F;
-            border-radius: 8px;
-            padding: 10px 6px;
-            min-height: 360px;
+            flex: 1 1 auto;
+            min-height: 0;
+            width: 100%;
+            background-color: #ffffff;
             display: flex;
             justify-content: center;
             align-items: center;
             position: relative;
             overflow: hidden;
+            padding: 2px 2px;
         }
 
         #flipbook {
@@ -221,7 +302,8 @@
             background-color: #ffffff;
             overflow: hidden;
             position: relative;
-            box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
         }
 
         .book-page img {
@@ -229,8 +311,9 @@
             height: 100%;
             object-fit: contain;
             display: block;
+            background: #ffffff;
             opacity: 0;
-            transition: opacity 0.2s ease;
+            transition: opacity 0.18s ease;
             user-select: none;
             -webkit-user-drag: none;
         }
@@ -246,15 +329,48 @@
             align-items: center;
             justify-content: center;
             font-size: 15px;
-            font-weight: bold;
-            color: #94A3B8;
-            background: #F8FAFC;
+            font-weight: 700;
+            color: #94a3b8;
+            background: #ffffff;
         }
 
+        /* Floating Non-Intrusive Status Toast */
+        .toast {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: calc(100% - 20px);
+            background: rgba(30, 58, 95, 0.92);
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 999px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.22);
+            z-index: 35;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.22s ease;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        .toast.warn {
+            background: rgba(139, 30, 63, 0.94);
+        }
+
+        /* Empty / First Load State */
         .empty-state {
             text-align: center;
-            color: #F5E6C4;
-            padding: 24px 14px;
+            color: #334155;
+            padding: 20px 16px;
+            max-width: 340px;
             font-size: 14px;
             line-height: 1.5;
         }
@@ -263,83 +379,186 @@
             margin: 0 0 12px;
         }
 
-        .file-label {
-            display: inline-block;
-            background: #8B1E3F;
-            color: #ffffff;
-            padding: 10px 16px;
-            border-radius: 6px;
-            font-weight: bold;
-            font-size: 14px;
-            cursor: pointer;
-            box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3);
-        }
-
-        #localPdfInput {
+        .progress-track {
+            width: 100%;
+            height: 7px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 8px 0 14px;
             display: none;
         }
 
-        /* Bottom Navigation Controls */
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #1E3A5F, #8B1E3F);
+            transition: width 0.15s ease;
+        }
+
+        .file-label {
+            display: inline-block;
+            background: #1E3A5F;
+            color: #ffffff;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 13.5px;
+            cursor: pointer;
+        }
+
+        /* Slim Single-Row Bottom Controls (Matches White PDF Theme) */
         .controls-bar {
-            display: grid;
-            grid-template-columns: auto 1fr auto auto;
-            gap: 6px;
+            flex: 0 0 auto;
+            display: flex;
             align-items: center;
-            margin-top: 10px;
+            justify-content: space-between;
+            gap: 5px;
+            padding: 5px 6px;
+            background-color: #ffffff;
+            border-top: 1px solid #e2e8f0;
+            position: relative;
+            z-index: 40;
+        }
+
+        .nav-btn {
+            flex: 0 0 auto;
+            height: 36px;
+            padding: 0 11px;
+            border: 1.5px solid #1E3A5F;
+            border-radius: 7px;
+            background: #1E3A5F;
+            color: #ffffff;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+
+        .nav-btn:active {
+            transform: scale(0.97);
+        }
+
+        .nav-btn.accent {
+            background: #8B1E3F;
+            border-color: #8B1E3F;
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.38;
+            cursor: default;
         }
 
         .page-jump {
+            flex: 1 1 auto;
+            min-width: 0;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 4px;
-            font-size: 13px;
-            font-weight: bold;
+            font-size: 12.5px;
+            font-weight: 700;
             color: #1E3A5F;
+            white-space: nowrap;
         }
 
         .page-jump input {
-            width: 54px;
-            height: 38px;
+            width: 48px;
+            height: 34px;
             text-align: center;
-            font-size: 14px;
-            font-weight: bold;
-            border: 2px solid #1E3A5F;
-            border-radius: 5px;
-            background: #FAF8E3;
-            color: #1E3A5F;
-            padding: 2px;
+            font-size: 13.5px;
+            font-weight: 700;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 6px;
+            background: #f8fafc;
+            color: #0f172a;
+            padding: 0 2px;
         }
 
-        .hint-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 8px;
-            font-size: 11px;
-            color: #526780;
-            gap: 8px;
-            flex-wrap: wrap;
+        .page-jump input:focus {
+            outline: none;
+            border-color: #1E3A5F;
+            background: #ffffff;
         }
 
-        .text-link {
-            background: none;
-            border: none;
-            color: #8B1E3F;
+        .exit-fs-btn {
+            display: none;
+        }
+
+        /* Minimal Footer Matching White Document Style */
+        .footer {
+            flex: 0 0 auto;
             font-size: 11.5px;
-            font-weight: bold;
-            text-decoration: underline;
-            cursor: pointer;
+            font-weight: 500;
+            padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+            background-color: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            color: #475569;
+            text-align: center;
+        }
+
+        /* Fullscreen Mode (Works in both Browsers & Android WebView!) */
+        body.is-fullscreen .banner-link,
+        body.is-fullscreen .toolbar,
+        body.is-fullscreen .footer {
+            display: none;
+        }
+
+        body.is-fullscreen .book-stage {
             padding: 0;
+        }
+
+        body.is-fullscreen .book-page {
+            border-color: #f1f5f9;
+        }
+
+        body.is-fullscreen .controls-bar {
+            padding: 5px 6px calc(5px + env(safe-area-inset-bottom));
+            background: rgba(255, 255, 255, 0.96);
+            box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.08);
+        }
+
+        body.is-fullscreen .exit-fs-btn {
+            display: inline-flex;
+        }
+
+        /* Floating Top-Right Exit Fullscreen Pill */
+        .fs-exit-fab {
+            display: none;
+            position: fixed;
+            top: max(8px, env(safe-area-inset-top));
+            right: 8px;
+            z-index: 95;
+            height: 32px;
+            padding: 0 11px;
+            border: 1px solid rgba(30, 58, 95, 0.25);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.92);
+            color: #1E3A5F;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.16);
+            align-items: center;
+            gap: 4px;
             font-family: inherit;
         }
 
-        /* HD Zoom Modal for Small Graphs */
+        body.is-fullscreen .fs-exit-fab {
+            display: inline-flex;
+        }
+
+        /* HD Vector Zoom Modal (Seamless White) */
         .zoom-modal {
             display: none;
             position: fixed;
             inset: 0;
-            background: #0F172A;
+            background: #ffffff;
             z-index: 200;
             flex-direction: column;
         }
@@ -349,619 +568,1020 @@
         }
 
         .zoom-toolbar {
+            flex: 0 0 auto;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 6px;
-            background: #0F2A45;
-            color: #F5E6C4;
-            padding: 8px 10px;
-            padding-top: max(8px, env(safe-area-inset-top));
-            border-bottom: 1px solid rgba(245, 230, 196, 0.25);
-            flex-wrap: wrap;
+            gap: 5px;
+            background: #f8fafc;
+            color: #1E3A5F;
+            padding: calc(7px + env(safe-area-inset-top)) 7px 7px;
+            border-bottom: 1px solid #e2e8f0;
+            flex-wrap: nowrap;
         }
 
         .zoom-group {
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: 4px;
         }
 
         .zoom-scale {
-            min-width: 44px;
+            min-width: 40px;
             text-align: center;
-            font-size: 12px;
-            font-weight: bold;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #1E3A5F;
         }
 
         .zoom-scroll {
-            flex: 1;
+            flex: 1 1 auto;
+            min-height: 0;
             overflow: auto;
             -webkit-overflow-scrolling: touch;
             display: flex;
-            justify-content: center;
+            justify-content: flex-start;
             align-items: flex-start;
-            padding: 10px;
-            background: #1E293B;
+            padding: 6px;
+            background: #f1f5f9;
         }
 
         #zoomCanvas {
+            margin: 0 auto;
             background: #ffffff;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 2px 12px rgba(15, 23, 42, 0.12);
             display: block;
+            touch-action: pan-x pan-y;
         }
 
-        .bottom-padding {
-            height: 76px;
-            flex-shrink: 0;
-        }
-
-        .footer {
-            font-size: 15px;
-            font-weight: normal;
-            padding: 16px 10px;
-            padding-bottom: max(16px, env(safe-area-inset-bottom));
-            background-color: #0F2A45;
-            color: #F5E6C4;
-            width: 100%;
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            z-index: 100;
-            text-align: center;
-        }
-
-        @media (max-width: 420px) {
-            .controls-bar {
-                grid-template-columns: auto 1fr auto;
+        @media (max-width: 360px) {
+            .nav-btn {
+                padding: 0 8px;
+                font-size: 12px;
             }
-            .zoom-trigger-btn {
-                grid-column: span 3;
-                width: 100%;
+            .page-jump input {
+                width: 42px;
             }
         }
     </style>
 </head>
 <body>
 
-    <a href="index.html">
-        <img src="https://i.ibb.co/BYPxNBB/Screenshot-20250529-141452-CSL-Calculations.jpg" alt="Top Image" class="top-img" id="topBanner">
+<div class="app-shell">
+    <!-- Banner linking back to Home -->
+    <a href="index.html" class="banner-link">
+        <img src="https://i.ibb.co/BYPxNBB/Screenshot-20250529-141452-CSL-Calculations.jpg" alt="CSL Calculations" class="top-img" id="topBanner">
     </a>
 
-    <div class="sub-title" id="subTitle">CSL QC Handbook</div>
-
-    <div class="container">
-        <!-- Search -->
-        <div class="search-bar">
-            <input type="search" id="searchInput" placeholder="Search word / code inside book..." enterkeyhint="search">
-            <button type="button" class="btn-sm burgundy" id="searchBtn">Search</button>
+    <!-- Compact White Search + Fullscreen + Menu Toolbar -->
+    <div class="toolbar">
+        <div class="search-wrap">
+            <input type="search" id="searchInput" placeholder="Search QC Standards..." enterkeyhint="search">
+            <button type="button" class="search-go" id="searchBtn">Search</button>
         </div>
 
-        <div class="status-bar" id="statusBar">
-            <span id="statusText">Loading QC book...</span>
-            <button type="button" class="resume-link" id="resumeBtn" style="display:none;"></button>
-        </div>
+        <button type="button" class="tool-icon-btn" id="fsBtn" title="Fullscreen" aria-label="Fullscreen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+            </svg>
+        </button>
 
-        <!-- Search Results -->
+        <button type="button" class="tool-icon-btn" id="moreBtn" title="PDF Options" aria-label="PDF Options">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>
+            </svg>
+        </button>
+
+        <!-- Dropdown Options Menu -->
+        <div class="more-menu" id="moreMenu">
+            <div class="menu-meta" id="storageInfo">Checking local memory...</div>
+            <button type="button" class="menu-action hidden" id="resumeBtn">📑 Resume Last Page</button>
+            <button type="button" class="menu-action" id="updatePdfBtn">↻ Update PDF from Server</button>
+            <label class="menu-action" for="localPdfInput">📂 Open Local PDF</label>
+            <button type="button" class="menu-action danger hidden" id="clearCacheBtn">🗑 Clear Saved Copy</button>
+        </div>
+        <input type="file" id="localPdfInput" accept="application/pdf">
+
+        <!-- Overlay Search Results -->
         <div class="search-results" id="searchResults">
             <div class="sr-header">
                 <span id="srTitle">Matches</span>
-                <button type="button" class="text-link" id="closeSearchBtn">Close</button>
+                <button type="button" class="sr-close" id="closeSearchBtn">Close ✕</button>
             </div>
             <div id="srList"></div>
         </div>
-
-        <!-- Flipbook Area -->
-        <div class="book-stage" id="bookStage">
-            <div class="empty-state" id="emptyState">
-                <p id="emptyMsg">Connecting to <strong>qc-book.pdf</strong>...</p>
-                <label class="file-label" for="localPdfInput">Select PDF from Phone / PC</label>
-            </div>
-            <div id="flipbook" style="display:none;"></div>
-        </div>
-
-        <!-- Page Navigation -->
-        <div class="controls-bar">
-            <button type="button" class="btn-sm" id="prevBtn" disabled>◀ Prev</button>
-            <div class="page-jump">
-                <span>Page</span>
-                <input type="number" id="pageInput" min="1" value="1" inputmode="numeric">
-                <span id="totalPagesLabel">/ —</span>
-            </div>
-            <button type="button" class="btn-sm" id="nextBtn" disabled>Next ▶</button>
-            <button type="button" class="btn-sm burgundy zoom-trigger-btn" id="openZoomBtn" disabled>🔍 Zoom / HD</button>
-        </div>
-
-        <div class="hint-row">
-            <span>Tip: Swipe corners to flip pages. Use Zoom / HD for small graphs.</span>
-            <label class="text-link" for="localPdfInput">Open another PDF</label>
-            <input type="file" id="localPdfInput" accept="application/pdf">
-        </div>
     </div>
 
-    <!-- High-Resolution Vector Zoom Modal -->
-    <div class="zoom-modal" id="zoomModal" role="dialog" aria-modal="true" aria-label="High Resolution Page Viewer">
-        <div class="zoom-toolbar">
-            <div class="zoom-group">
-                <button type="button" class="btn-sm" id="zPrevBtn">◀</button>
-                <span id="zPageInfo" style="font-size:12px;font-weight:bold;min-width:58px;text-align:center;">1 / 1</span>
-                <button type="button" class="btn-sm" id="zNextBtn">▶</button>
+    <!-- Maximum-Size Seamless White PDF Stage -->
+    <div class="book-stage" id="bookStage">
+        <div class="toast" id="toast"></div>
+
+        <div class="empty-state" id="emptyState">
+            <p id="emptyMsg">Loading <strong>qc-book.pdf</strong>...</p>
+            <div class="progress-track" id="progressTrack">
+                <div class="progress-fill" id="progressFill"></div>
             </div>
-            <div class="zoom-group">
-                <button type="button" class="btn-sm" id="zOutBtn">−</button>
-                <span class="zoom-scale" id="zScaleLabel">150%</span>
-                <button type="button" class="btn-sm" id="zInBtn">+</button>
-            </div>
-            <button type="button" class="btn-sm burgundy" id="zCloseBtn">Close ✕</button>
+            <label class="file-label" for="localPdfInput">Select PDF from Phone / PC</label>
         </div>
-        <div class="zoom-scroll" id="zoomScroll">
-            <canvas id="zoomCanvas"></canvas>
-        </div>
+
+        <div id="flipbook" style="display:none;"></div>
     </div>
 
-    <div class="bottom-padding"></div>
+    <!-- Single-Row Compact Navigation Bar -->
+    <div class="controls-bar">
+        <button type="button" class="nav-btn" id="prevBtn" disabled>◀ Prev</button>
 
+        <div class="page-jump">
+            <input type="number" id="pageInput" min="1" value="1" inputmode="numeric" aria-label="Page number">
+            <span id="totalPagesLabel">/ —</span>
+        </div>
+
+        <button type="button" class="nav-btn" id="nextBtn" disabled>Next ▶</button>
+        <button type="button" class="nav-btn accent" id="openZoomBtn" disabled title="Zoom HD">🔍 HD</button>
+    </div>
+
+    <!-- Slim Footer -->
     <div class="footer">Powered by VT@Soft © 2027 | Version 1</div>
+</div>
 
-    <script>
-    (function () {
-        // Place qc-book.pdf in the same folder as qc_book.html (or paste your Cloudflare R2 HTTPS URL here)
-        const PDF_URL = 'qc-book.pdf';
-        const LAST_PAGE_KEY = 'csl_qc_last_page_v1';
-        const MAX_CACHED_BLOBS = 18; // Keeps mobile RAM low for 125+ page PDFs
+<!-- Floating Exit Fullscreen Button -->
+<button type="button" class="fs-exit-fab" id="fsExitBtn">✕ Exit</button>
 
-        if (window.pdfjsLib) {
-            pdfjsLib.GlobalWorkerOptions.workerSrc =
-                'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+<!-- HD Vector Zoom Modal -->
+<div class="zoom-modal" id="zoomModal" role="dialog" aria-modal="true" aria-label="HD Zoom Viewer">
+    <div class="zoom-toolbar">
+        <div class="zoom-group">
+            <button type="button" class="nav-btn" id="zPrevBtn">◀</button>
+            <span id="zPageInfo" style="font-size:12px;font-weight:700;min-width:52px;text-align:center;">1/1</span>
+            <button type="button" class="nav-btn" id="zNextBtn">▶</button>
+        </div>
+        <div class="zoom-group">
+            <button type="button" class="nav-btn" id="zOutBtn">−</button>
+            <span class="zoom-scale" id="zScaleLabel">150%</span>
+            <button type="button" class="nav-btn" id="zInBtn">+</button>
+        </div>
+        <button type="button" class="nav-btn accent" id="zCloseBtn">✕</button>
+    </div>
+    <div class="zoom-scroll" id="zoomScroll">
+        <canvas id="zoomCanvas"></canvas>
+    </div>
+</div>
+
+<script>
+(function () {
+    const PDF_URL = 'qc-book.pdf';
+    const DB_NAME = 'csl_qc_pdf_db_v1';
+    const STORE_NAME = 'files';
+    const DB_KEY = 'qc_book';
+    const LAST_PAGE_KEY = 'csl_qc_last_page_v2';
+    const MAX_CACHED_BLOBS = 14;
+
+    if (window.pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+            'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const el = (id) => document.getElementById(id);
+
+    let pdfDoc = null;
+    let pageFlip = null;
+    let totalPages = 0;
+    let currentPage = 1;
+    let pageTexts = [];
+    let isIndexing = false;
+    let pageAspect = 0.707; // default A4 fallback, replaced by real page 1 ratio
+    let activeMeta = { name: PDF_URL, size: 0, stored: false };
+
+    // Navigation guard to prevent stale flip callbacks and fix StPageFlip v2.0.7 portrait Prev stall
+    let navToken = 0;
+    let isBtnNavigating = false;
+    let targetNavPage = 1;
+    let toastTimer = null;
+
+    const blobCache = new Map();
+    const renderingPages = new Set();
+
+    // Zoom modal state
+    let zoomScale = 1.5;
+    let activeZoomTask = null;
+
+    /* ---------------- UI Toast & Helpers ---------------- */
+    function showToast(msg, isWarn = false, persistMs = 2600) {
+        const t = el('toast');
+        t.textContent = msg;
+        t.classList.toggle('warn', isWarn);
+        t.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        if (persistMs > 0) {
+            toastTimer = setTimeout(() => t.classList.remove('show'), persistMs);
+        }
+    }
+
+    function hideToast() {
+        if (toastTimer) clearTimeout(toastTimer);
+        el('toast').classList.remove('show');
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, (c) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+    }
+
+    function fmtMB(bytes) {
+        if (!bytes) return '';
+        const mb = bytes / (1024 * 1024);
+        return mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`;
+    }
+
+    function saveLastPage(p) {
+        try { localStorage.setItem(LAST_PAGE_KEY, String(p)); } catch (e) {}
+    }
+
+    function getLastPage() {
+        try { return parseInt(localStorage.getItem(LAST_PAGE_KEY) || '0', 10); } catch (e) { return 0; }
+    }
+
+    function updateMenuMeta() {
+        const info = el('storageInfo');
+        const clearBtn = el('clearCacheBtn');
+        if (activeMeta.stored) {
+            info.textContent = `Saved offline: ${activeMeta.name}${activeMeta.size ? ' (' + fmtMB(activeMeta.size) + ')' : ''}`;
+            clearBtn.classList.remove('hidden');
+        } else {
+            info.textContent = `Not saved in device memory yet.`;
+            clearBtn.classList.add('hidden');
+        }
+    }
+
+    /* ---------------- IndexedDB Local Memory Storage ---------------- */
+    function openDB() {
+        return new Promise((resolve, reject) => {
+            if (!window.indexedDB) {
+                reject(new Error('IndexedDB unavailable'));
+                return;
+            }
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = (e) => {
+                const db = e.target.result;
+                if (!db.objectStoreNames.contains(STORE_NAME)) {
+                    db.createObjectStore(STORE_NAME, { keyPath: 'key' });
+                }
+            };
+            req.onsuccess = (e) => resolve(e.target.result);
+            req.onerror = (e) => reject(e.target.error);
+        });
+    }
+
+    async function idbGet(key) {
+        try {
+            const db = await openDB();
+            return await new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, 'readonly');
+                const req = tx.objectStore(STORE_NAME).get(key);
+                req.onsuccess = () => resolve(req.result || null);
+                req.onerror = () => reject(req.error);
+            });
+        } catch (e) {
+            return null;
+        }
+    }
+
+    async function idbPut(record) {
+        try {
+            const db = await openDB();
+            await new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                tx.objectStore(STORE_NAME).put(record);
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            });
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    async function idbDelete(key) {
+        try {
+            const db = await openDB();
+            await new Promise((resolve, reject) => {
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                tx.objectStore(STORE_NAME).delete(key);
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            });
+        } catch (e) {}
+    }
+
+    async function idbSaveTexts(texts) {
+        try {
+            const existing = await idbGet(DB_KEY);
+            if (!existing) return;
+            existing.pageTexts = texts;
+            await idbPut(existing);
+        } catch (e) {}
+    }
+
+    /* ---------------- Page Rendering & Blob Cache ---------------- */
+    function clearCaches() {
+        blobCache.forEach((url) => URL.revokeObjectURL(url));
+        blobCache.clear();
+        renderingPages.clear();
+        pageTexts = [];
+        isIndexing = false;
+    }
+
+    function applyBlobToDom(p, url) {
+        document.querySelectorAll(`img[data-p="${p}"]`).forEach((img) => {
+            if (img.getAttribute('src') !== url) {
+                img.src = url;
+            }
+            img.classList.add('loaded');
+        });
+        document.querySelectorAll(`.page-loader[data-p="${p}"]`).forEach((ld) => {
+            ld.style.display = 'none';
+        });
+    }
+
+    async function renderFlipPage(p) {
+        if (!pdfDoc || p < 1 || p > totalPages) return;
+
+        // Crucial: if cached already, still re-bind onto any DOM clones StPageFlip created!
+        if (blobCache.has(p)) {
+            applyBlobToDom(p, blobCache.get(p));
+            return;
+        }
+        if (renderingPages.has(p)) return;
+
+        renderingPages.add(p);
+        try {
+            const page = await pdfDoc.getPage(p);
+            const baseVp = page.getViewport({ scale: 1 });
+            // Crisp render scale for readable small QC tables on mobile
+            const targetPxW = Math.min(1500, Math.max(1050, Math.round(window.innerWidth * Math.min(window.devicePixelRatio || 1.5, 2.2))));
+            const scale = Math.min(2.6, targetPxW / baseVp.width);
+            const vp = page.getViewport({ scale });
+
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(vp.width);
+            canvas.height = Math.round(vp.height);
+            const ctx = canvas.getContext('2d', { alpha: false });
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            await page.render({ canvasContext: ctx, viewport: vp }).promise;
+            page.cleanup();
+
+            const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.88));
+            canvas.width = 0;
+            canvas.height = 0;
+            if (!blob) return;
+
+            const url = URL.createObjectURL(blob);
+            blobCache.set(p, url);
+            applyBlobToDom(p, url);
+            evictDistantBlobs();
+        } catch (e) {
+            // ignore cancelled renders
+        } finally {
+            renderingPages.delete(p);
+        }
+    }
+
+    function evictDistantBlobs() {
+        if (blobCache.size <= MAX_CACHED_BLOBS) return;
+        const candidates = Array.from(blobCache.keys())
+            .filter((p) => Math.abs(p - currentPage) > 4)
+            .sort((a, b) => Math.abs(b - currentPage) - Math.abs(a - currentPage));
+
+        while (blobCache.size > MAX_CACHED_BLOBS && candidates.length > 0) {
+            const oldP = candidates.shift();
+            const url = blobCache.get(oldP);
+            document.querySelectorAll(`img[data-p="${oldP}"]`).forEach((img) => {
+                img.classList.remove('loaded');
+                img.removeAttribute('src');
+            });
+            document.querySelectorAll(`.page-loader[data-p="${oldP}"]`).forEach((ld) => {
+                ld.style.display = 'flex';
+            });
+            if (url) URL.revokeObjectURL(url);
+            blobCache.delete(oldP);
+        }
+    }
+
+    function scheduleVisibleRenders() {
+        [currentPage, currentPage - 1, currentPage + 1, currentPage - 2, currentPage + 2]
+            .forEach((p) => renderFlipPage(p));
+    }
+
+    /* ---------------- Flipbook Navigation (Fixes Prev Button!) ---------------- */
+    function safeGetFlipIndex() {
+        if (!pageFlip) return -1;
+        try {
+            return pageFlip.getCurrentPageIndex();
+        } catch (e) {
+            return -1;
+        }
+    }
+
+    function syncPageUI() {
+        el('pageInput').value = currentPage;
+        el('totalPagesLabel').textContent = `/ ${totalPages}`;
+        el('prevBtn').disabled = !pdfDoc || currentPage <= 1;
+        el('nextBtn').disabled = !pdfDoc || currentPage >= totalPages;
+        el('openZoomBtn').disabled = !pdfDoc;
+        el('zPageInfo').textContent = `${currentPage}/${totalPages}`;
+        el('zPrevBtn').disabled = !pdfDoc || currentPage <= 1;
+        el('zNextBtn').disabled = !pdfDoc || currentPage >= totalPages;
+        if (totalPages > 0) saveLastPage(currentPage);
+    }
+
+    function goToPage(pageNum, animate = false) {
+        if (!pdfDoc || !pageFlip) return;
+        const target = Math.max(1, Math.min(totalPages, pageNum));
+        const targetIdx = target - 1;
+        const myToken = ++navToken;
+
+        currentPage = target;
+        targetNavPage = target;
+        isBtnNavigating = animate;
+        syncPageUI();
+        scheduleVisibleRenders();
+
+        if (!animate) {
+            isBtnNavigating = false;
+            try { pageFlip.turnToPage(targetIdx); } catch (e) {}
+            return;
         }
 
-        const el = (id) => document.getElementById(id);
+        // Attempt smooth flip animation with guaranteed turnToPage fallback
+        try {
+            if (safeGetFlipIndex() !== targetIdx) {
+                pageFlip.flip(targetIdx, 'top');
+            }
+        } catch (e) {
+            isBtnNavigating = false;
+            try { pageFlip.turnToPage(targetIdx); } catch (_) {}
+            return;
+        }
 
-        // Banner spacing sync
-        function syncBannerOffset() {
-            const img = el('topBanner');
-            const title = el('subTitle');
-            if (img && title && img.offsetHeight > 50) {
-                title.style.marginTop = (img.offsetHeight + 10) + 'px';
+        // Fast watchdog: if StPageFlip v2.0.7 portrait ignores flipPrev/flip, jump immediately
+        setTimeout(() => {
+            if (myToken !== navToken || !pageFlip) return;
+            const idx = safeGetFlipIndex();
+            const state = typeof pageFlip.getState === 'function' ? pageFlip.getState() : '';
+            if (idx !== targetIdx && state !== 'flipping') {
+                isBtnNavigating = false;
+                try { pageFlip.turnToPage(targetIdx); } catch (e) {}
+                scheduleVisibleRenders();
+            }
+        }, 180);
+
+        // Final guarantee after animation settles
+        setTimeout(() => {
+            if (myToken !== navToken || !pageFlip) return;
+            isBtnNavigating = false;
+            if (safeGetFlipIndex() !== targetIdx) {
+                try { pageFlip.turnToPage(targetIdx); } catch (e) {}
+            }
+            scheduleVisibleRenders();
+        }, 700);
+    }
+
+    /* ---------------- Flipbook Build & Resize ---------------- */
+    function initFlipbookInstance(startPage = 1) {
+        const stage = el('bookStage');
+        const bookEl = el('flipbook');
+        if (pageFlip) {
+            try { pageFlip.destroy(); } catch (e) {}
+            pageFlip = null;
+        }
+
+        // Rebuild clean DOM pages
+        bookEl.innerHTML = '';
+        const frag = document.createDocumentFragment();
+        for (let i = 1; i <= totalPages; i++) {
+            const div = document.createElement('div');
+            div.className = 'book-page';
+            div.setAttribute('data-p', String(i));
+
+            const loader = document.createElement('div');
+            loader.className = 'page-loader';
+            loader.setAttribute('data-p', String(i));
+            loader.textContent = String(i);
+
+            const img = document.createElement('img');
+            img.setAttribute('data-p', String(i));
+            img.alt = `Page ${i}`;
+
+            if (blobCache.has(i)) {
+                img.src = blobCache.get(i);
+                img.classList.add('loaded');
+                loader.style.display = 'none';
+            }
+
+            div.appendChild(loader);
+            div.appendChild(img);
+            frag.appendChild(div);
+        }
+        bookEl.appendChild(frag);
+
+        // Fit page tightly inside available stage without wasting margin
+        const availW = Math.max(240, stage.clientWidth - 4);
+        const availH = Math.max(300, stage.clientHeight - 4);
+        const isLandscape = availW >= 720 && availW > availH * 1.1;
+
+        let pageW, pageH;
+        if (isLandscape) {
+            pageH = availH;
+            pageW = pageH * pageAspect;
+            if (pageW * 2 > availW) {
+                pageW = availW / 2;
+                pageH = pageW / pageAspect;
+            }
+        } else {
+            pageW = availW;
+            pageH = pageW / pageAspect;
+            if (pageH > availH) {
+                pageH = availH;
+                pageW = pageH * pageAspect;
             }
         }
-        el('topBanner').addEventListener('load', syncBannerOffset);
-        window.addEventListener('resize', syncBannerOffset);
-        syncBannerOffset();
 
-        let pdfDoc = null;
-        let pageFlip = null;
-        let totalPages = 0;
-        let currentPage = 1;
-        let pageTexts = []; // Cached extracted text per page for search
-        let isIndexing = false;
+        pageW = Math.max(200, Math.round(pageW));
+        pageH = Math.max(260, Math.round(pageH));
 
-        const blobCache = new Map(); // pageNum -> objectURL
-        const renderingPages = new Set();
+        bookEl.style.display = 'block';
+        pageFlip = new St.PageFlip(bookEl, {
+            width: pageW,
+            height: pageH,
+            size: 'stretch',
+            minWidth: 180,
+            maxWidth: 1400,
+            minHeight: 240,
+            maxHeight: 2000,
+            maxShadowOpacity: 0.25,
+            showCover: true,
+            usePortrait: true,
+            mobileScrollSupport: true,
+            disableFlipByClick: true
+        });
 
-        // Zoom modal state
-        let zoomScale = 1.5;
-        let activeZoomTask = null;
-
-        function setStatus(msg, isWarn = false) {
-            const s = el('statusText');
-            s.textContent = msg;
-            s.className = isWarn ? 'warn' : '';
-        }
-
-        function saveLastPage(p) {
-            try {
-                localStorage.setItem(LAST_PAGE_KEY, String(p));
-            } catch (e) {}
-        }
-
-        function getLastPage() {
-            try {
-                return parseInt(localStorage.getItem(LAST_PAGE_KEY) || '0', 10);
-            } catch (e) {
-                return 0;
-            }
-        }
-
-        function clearCaches() {
-            blobCache.forEach((url) => URL.revokeObjectURL(url));
-            blobCache.clear();
-            renderingPages.clear();
-            pageTexts = [];
-            isIndexing = false;
-        }
-
-        function escapeHtml(str) {
-            return str.replace(/[&<>"']/g, (c) => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-            }[c]));
-        }
-
-        function syncPageUI() {
-            el('pageInput').value = currentPage;
-            el('totalPagesLabel').textContent = `/ ${totalPages}`;
-            el('prevBtn').disabled = currentPage <= 1;
-            el('nextBtn').disabled = currentPage >= totalPages;
-            el('openZoomBtn').disabled = !pdfDoc;
-            el('zPageInfo').textContent = `${currentPage} / ${totalPages}`;
-            el('zPrevBtn').disabled = currentPage <= 1;
-            el('zNextBtn').disabled = currentPage >= totalPages;
-            if (totalPages > 0) saveLastPage(currentPage);
-        }
-
-        function goToPage(pageNum) {
-            if (!pdfDoc || !pageFlip) return;
-            const target = Math.max(1, Math.min(totalPages, pageNum));
-            currentPage = target;
-            try {
-                pageFlip.turnToPage(target - 1);
-            } catch (e) {}
+        pageFlip.loadFromHTML(bookEl.querySelectorAll('.book-page'));
+        pageFlip.on('flip', (e) => {
+            const flippedPage = e.data + 1;
+            if (isBtnNavigating && flippedPage !== targetNavPage) return;
+            isBtnNavigating = false;
+            currentPage = flippedPage;
             syncPageUI();
             scheduleVisibleRenders();
+        });
+
+        if (startPage > 1 && startPage <= totalPages) {
+            try { pageFlip.turnToPage(startPage - 1); } catch (e) {}
+            currentPage = startPage;
         }
+        el('pageInput').max = String(totalPages);
+        syncPageUI();
+        scheduleVisibleRenders();
+    }
 
-        // Render a single PDF page to a lightweight JPEG Blob for StPageFlip
-        async function renderFlipPage(p) {
-            if (!pdfDoc || p < 1 || p > totalPages) return;
-            if (blobCache.has(p) || renderingPages.has(p)) return;
-
-            renderingPages.add(p);
-            try {
-                const page = await pdfDoc.getPage(p);
-                const baseVp = page.getViewport({ scale: 1 });
-                const scale = Math.min(2.0, 900 / baseVp.width);
-                const vp = page.getViewport({ scale });
-
-                const canvas = document.createElement('canvas');
-                canvas.width = Math.round(vp.width);
-                canvas.height = Math.round(vp.height);
-                const ctx = canvas.getContext('2d', { alpha: false });
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-                await page.render({ canvasContext: ctx, viewport: vp }).promise;
-                page.cleanup();
-
-                const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
-                canvas.width = 0;
-                canvas.height = 0;
-                if (!blob) return;
-
-                const url = URL.createObjectURL(blob);
-                blobCache.set(p, url);
-
-                // Update BOTH original and any cloned portrait <img> elements in StPageFlip
-                document.querySelectorAll(`img[data-p="${p}"]`).forEach((img) => {
-                    img.src = url;
-                    img.classList.add('loaded');
-                });
-                document.querySelectorAll(`.page-loader[data-p="${p}"]`).forEach((ld) => {
-                    ld.style.display = 'none';
-                });
-
-                evictDistantBlobs();
-            } catch (e) {
-                // Ignore transient cancellation
-            } finally {
-                renderingPages.delete(p);
-            }
-        }
-
-        function evictDistantBlobs() {
-            if (blobCache.size <= MAX_CACHED_BLOBS) return;
-            const entries = Array.from(blobCache.keys())
-                .filter((p) => Math.abs(p - currentPage) > 3)
-                .sort((a, b) => Math.abs(b - currentPage) - Math.abs(a - currentPage));
-
-            while (blobCache.size > MAX_CACHED_BLOBS && entries.length > 0) {
-                const oldP = entries.shift();
-                const url = blobCache.get(oldP);
-                document.querySelectorAll(`img[data-p="${oldP}"]`).forEach((img) => {
-                    img.classList.remove('loaded');
-                    img.removeAttribute('src');
-                });
-                document.querySelectorAll(`.page-loader[data-p="${oldP}"]`).forEach((ld) => {
-                    ld.style.display = 'flex';
-                });
-                if (url) URL.revokeObjectURL(url);
-                blobCache.delete(oldP);
-            }
-        }
-
-        function scheduleVisibleRenders() {
-            const pages = [
-                currentPage,
-                currentPage + 1,
-                currentPage - 1,
-                currentPage + 2,
-                currentPage - 2
-            ];
-            pages.forEach((p) => renderFlipPage(p));
-        }
-
-        async function loadPdfDocument(source, displayName) {
-            if (!window.pdfjsLib || !window.St || !window.St.PageFlip) {
-                setStatus('PDF libraries failed to load. Check internet connection.', true);
-                return;
-            }
-
-            clearCaches();
-            el('searchResults').style.display = 'none';
-            el('resumeBtn').style.display = 'none';
-            el('emptyState').style.display = 'block';
-            el('emptyMsg').textContent = `Opening ${displayName}...`;
-            el('flipbook').style.display = 'none';
-            setStatus(`Loading ${displayName}...`);
-
-            if (pageFlip) {
-                try { pageFlip.destroy(); } catch (e) {}
-                pageFlip = null;
-            }
-
-            try {
-                const loadingTask = pdfjsLib.getDocument(source);
-                pdfDoc = await loadingTask.promise;
-                totalPages = pdfDoc.numPages;
-                currentPage = 1;
-
-                // Match book aspect ratio to Page 1 of the PDF
-                const firstPage = await pdfDoc.getPage(1);
-                const vp = firstPage.getViewport({ scale: 1 });
-                const ratio = vp.width / vp.height;
-                const baseW = 400;
-                const baseH = Math.round(baseW / ratio);
-
-                // Build page containers with <img> (never raw <canvas>, which blanks on StPageFlip clone)
-                const bookEl = el('flipbook');
-                bookEl.innerHTML = '';
-                const frag = document.createDocumentFragment();
-                for (let i = 1; i <= totalPages; i++) {
-                    const div = document.createElement('div');
-                    div.className = 'book-page';
-                    div.setAttribute('data-p', String(i));
-
-                    const loader = document.createElement('div');
-                    loader.className = 'page-loader';
-                    loader.setAttribute('data-p', String(i));
-                    loader.textContent = String(i);
-
-                    const img = document.createElement('img');
-                    img.setAttribute('data-p', String(i));
-                    img.alt = `Page ${i}`;
-
-                    div.appendChild(loader);
-                    div.appendChild(img);
-                    frag.appendChild(div);
-                }
-                bookEl.appendChild(frag);
-
-                el('emptyState').style.display = 'none';
-                bookEl.style.display = 'block';
-
-                pageFlip = new St.PageFlip(bookEl, {
-                    width: baseW,
-                    height: baseH,
-                    size: 'stretch',
-                    minWidth: 230,
-                    maxWidth: 460,
-                    minHeight: 300,
-                    maxHeight: 680,
-                    maxShadowOpacity: 0.45,
-                    showCover: true,
-                    usePortrait: true,
-                    mobileScrollSupport: true,
-                    disableFlipByClick: true
-                });
-
-                pageFlip.loadFromHTML(bookEl.querySelectorAll('.book-page'));
-                pageFlip.on('flip', (e) => {
-                    currentPage = e.data + 1;
-                    syncPageUI();
-                    scheduleVisibleRenders();
-                });
-
-                el('pageInput').max = String(totalPages);
-                syncPageUI();
-                scheduleVisibleRenders();
-                setStatus(`Ready • ${totalPages} pages (${displayName})`);
-
-                // Offer resume button if user previously read past page 1
-                const last = getLastPage();
-                if (last > 1 && last <= totalPages) {
-                    const rb = el('resumeBtn');
-                    rb.textContent = `Resume p.${last}`;
-                    rb.style.display = 'inline-block';
-                    rb.onclick = () => {
-                        goToPage(last);
-                        rb.style.display = 'none';
-                    };
-                }
-            } catch (err) {
-                pdfDoc = null;
-                totalPages = 0;
-                el('flipbook').style.display = 'none';
-                el('emptyState').style.display = 'block';
-                el('emptyMsg').innerHTML =
-                    `Could not load <strong>${escapeHtml(displayName)}</strong> yet.<br>Upload it next to this HTML file, or tap below to test a PDF from your device.`;
-                setStatus('PDF not found — select a local PDF to test.', true);
-                syncPageUI();
-            }
-        }
-
-        // Full-text Search across all pages
-        async function buildSearchIndexIfNeeded() {
-            if (!pdfDoc || pageTexts.length === totalPages || isIndexing) return;
-            isIndexing = true;
-            pageTexts = new Array(totalPages);
-            for (let i = 1; i <= totalPages; i++) {
-                try {
-                    const page = await pdfDoc.getPage(i);
-                    const content = await page.getTextContent();
-                    pageTexts[i - 1] = content.items.map((it) => it.str).join(' ').replace(/\s+/g, ' ').trim();
-                    page.cleanup();
-                } catch (e) {
-                    pageTexts[i - 1] = '';
-                }
-                if (i % 5 === 0 || i === totalPages) {
-                    setStatus(`Indexing text for search... ${i} / ${totalPages}`);
-                    await new Promise((r) => setTimeout(r, 0));
-                }
-            }
-            isIndexing = false;
-            setStatus(`Search index ready • ${totalPages} pages`);
-        }
-
-        async function runSearch() {
-            const query = el('searchInput').value.trim();
-            if (!pdfDoc) {
-                setStatus('Open a PDF first before searching.', true);
-                return;
-            }
-            if (query.length < 2) {
-                setStatus('Enter at least 2 characters to search.', true);
-                return;
-            }
-
-            el('searchBtn').disabled = true;
-            await buildSearchIndexIfNeeded();
-            el('searchBtn').disabled = false;
-
-            const qLower = query.toLowerCase();
-            const matches = [];
-            for (let i = 0; i < totalPages; i++) {
-                const txt = pageTexts[i] || '';
-                const idx = txt.toLowerCase().indexOf(qLower);
-                if (idx !== -1) {
-                    const start = Math.max(0, idx - 32);
-                    const end = Math.min(txt.length, idx + query.length + 52);
-                    let snippet = txt.slice(start, end);
-                    if (start > 0) snippet = '...' + snippet;
-                    if (end < txt.length) snippet = snippet + '...';
-                    matches.push({ page: i + 1, snippet });
-                }
-            }
-
-            const panel = el('searchResults');
-            const list = el('srList');
-            list.innerHTML = '';
-            el('srTitle').textContent = `${matches.length} page(s) found for "${query}"`;
-
-            if (matches.length === 0) {
-                const p = document.createElement('div');
-                p.style.cssText = 'font-size:12px;color:#526780;padding:6px;';
-                p.textContent = 'No matches found. Try a shorter keyword.';
-                list.appendChild(p);
-            } else {
-                const re = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'ig');
-                matches.forEach((m) => {
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = 'sr-item';
-                    const safeSnippet = escapeHtml(m.snippet).replace(re, '<mark>$1</mark>');
-                    btn.innerHTML = `<strong>Page ${m.page}:</strong> ${safeSnippet}`;
-                    btn.addEventListener('click', () => {
-                        goToPage(m.page);
-                        panel.style.display = 'none';
-                    });
-                    list.appendChild(btn);
-                });
-            }
-            panel.style.display = 'block';
-        }
-
-        // High-Res Vector Zoom Modal (keeps small graphs sharp)
-        async function renderZoomCanvas() {
+    let resizeTimer = null;
+    function scheduleFlipResize() {
+        if (!pdfDoc || el('zoomModal').classList.contains('open')) return;
+        if (resizeTimer) clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
             if (!pdfDoc) return;
-            if (activeZoomTask) {
-                try { activeZoomTask.cancel(); } catch (e) {}
-                activeZoomTask = null;
-            }
-            el('zScaleLabel').textContent = `${Math.round(zoomScale * 100)}%`;
-            el('zPageInfo').textContent = `${currentPage} / ${totalPages}`;
-            el('zPrevBtn').disabled = currentPage <= 1;
-            el('zNextBtn').disabled = currentPage >= totalPages;
+            initFlipbookInstance(currentPage);
+        }, 160);
+    }
+    window.addEventListener('resize', scheduleFlipResize);
 
-            const page = await pdfDoc.getPage(currentPage);
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            const containerW = Math.max(280, window.innerWidth - 24);
-            const baseVp = page.getViewport({ scale: 1 });
-            const cssScale = (containerW / baseVp.width) * zoomScale;
-            const cssVp = page.getViewport({ scale: cssScale });
-            const renderVp = page.getViewport({ scale: cssScale * dpr });
-
-            const canvas = el('zoomCanvas');
-            canvas.width = Math.round(renderVp.width);
-            canvas.height = Math.round(renderVp.height);
-            canvas.style.width = `${Math.round(cssVp.width)}px`;
-            canvas.style.height = `${Math.round(cssVp.height)}px`;
-
-            const ctx = canvas.getContext('2d');
-            activeZoomTask = page.render({ canvasContext: ctx, viewport: renderVp });
-            try {
-                await activeZoomTask.promise;
-            } catch (e) {}
-            activeZoomTask = null;
-            page.cleanup();
+    /* ---------------- Open PDF from ArrayBuffer ---------------- */
+    async function loadPdfFromBuffer(rawBuffer, displayName, cachedTexts = null, fromLocalDB = false) {
+        if (!window.pdfjsLib || !window.St || !window.St.PageFlip) {
+            showToast('PDF library failed to load. Check internet.', true, 0);
+            el('emptyMsg').textContent = 'PDF viewer libraries failed to load. Check your internet connection.';
+            return false;
         }
 
-        // Bindings
-        el('prevBtn').addEventListener('click', () => {
-            if (pageFlip) pageFlip.flipPrev();
-        });
-        el('nextBtn').addEventListener('click', () => {
-            if (pageFlip) pageFlip.flipNext();
-        });
-        el('pageInput').addEventListener('change', () => {
-            const p = parseInt(el('pageInput').value, 10);
-            if (!isNaN(p)) goToPage(p);
-        });
-        el('searchBtn').addEventListener('click', runSearch);
-        el('searchInput').addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') runSearch();
-        });
-        el('closeSearchBtn').addEventListener('click', () => {
-            el('searchResults').style.display = 'none';
-        });
+        clearCaches();
+        el('searchResults').style.display = 'none';
+        el('resumeBtn').classList.add('hidden');
+        el('emptyState').style.display = 'block';
+        el('progressTrack').style.display = 'none';
+        el('emptyMsg').textContent = `Opening ${displayName}...`;
+        el('flipbook').style.display = 'none';
 
-        el('openZoomBtn').addEventListener('click', () => {
-            el('zoomModal').classList.add('open');
-            renderZoomCanvas();
-        });
-        el('zCloseBtn').addEventListener('click', () => {
-            el('zoomModal').classList.remove('open');
-        });
-        el('zInBtn').addEventListener('click', () => {
-            zoomScale = Math.min(3.5, +(zoomScale + 0.35).toFixed(2));
-            renderZoomCanvas();
-        });
-        el('zOutBtn').addEventListener('click', () => {
-            zoomScale = Math.max(1.0, +(zoomScale - 0.35).toFixed(2));
-            renderZoomCanvas();
-        });
-        el('zPrevBtn').addEventListener('click', () => {
-            if (currentPage > 1) {
-                goToPage(currentPage - 1);
-                renderZoomCanvas();
+        try {
+            // Always pass a cloned Uint8Array so rawBuffer never gets detached
+            const pdfBytes = new Uint8Array(rawBuffer.slice(0));
+            pdfDoc = await pdfjsLib.getDocument({ data: pdfBytes }).promise;
+            totalPages = pdfDoc.numPages;
+            currentPage = 1;
+
+            if (Array.isArray(cachedTexts) && cachedTexts.length === totalPages) {
+                pageTexts = cachedTexts;
             }
-        });
-        el('zNextBtn').addEventListener('click', () => {
-            if (currentPage < totalPages) {
-                goToPage(currentPage + 1);
-                renderZoomCanvas();
+
+            const firstPage = await pdfDoc.getPage(1);
+            const vp = firstPage.getViewport({ scale: 1 });
+            pageAspect = vp.width / vp.height;
+
+            el('emptyState').style.display = 'none';
+            initFlipbookInstance(1);
+
+            const last = getLastPage();
+            if (last > 1 && last <= totalPages) {
+                const rb = el('resumeBtn');
+                rb.textContent = `📑 Resume Last Page (p.${last})`;
+                rb.classList.remove('hidden');
+                rb.onclick = () => {
+                    el('moreMenu').classList.remove('open');
+                    goToPage(last, false);
+                    rb.classList.add('hidden');
+                };
             }
-        });
 
-        // Test any local PDF from phone / PC immediately without uploading
-        el('localPdfInput').addEventListener('change', async (e) => {
-            const file = e.target.files && e.target.files[0];
-            if (!file) return;
-            const data = await file.arrayBuffer();
-            loadPdfDocument({ data }, file.name);
-        });
+            showToast(fromLocalDB ? `Offline • ${totalPages} pages` : `Saved offline • ${totalPages} pages`, false, 2300);
+            return true;
+        } catch (err) {
+            pdfDoc = null;
+            totalPages = 0;
+            el('flipbook').style.display = 'none';
+            el('emptyState').style.display = 'block';
+            el('emptyMsg').innerHTML =
+                `Could not open <strong>${escapeHtml(displayName)}</strong>. Tap below to select a PDF from your device.`;
+            syncPageUI();
+            return false;
+        }
+    }
 
-        // Auto-load hosted PDF on startup
-        loadPdfDocument({ url: PDF_URL, rangeChunkSize: 65536 * 4 }, PDF_URL);
-    })();
-    </script>
+    /* ---------------- Download Once + Save to IndexedDB ---------------- */
+    async function downloadAndCachePdf(url, forceFresh = false) {
+        el('emptyState').style.display = 'block';
+        el('flipbook').style.display = 'none';
+        el('emptyMsg').innerHTML = forceFresh
+            ? `Updating <strong>${escapeHtml(url)}</strong>...`
+            : `Downloading <strong>${escapeHtml(url)}</strong> for offline use...`;
+        el('progressTrack').style.display = 'block';
+        el('progressFill').style.width = '0%';
+        showToast(forceFresh ? 'Checking latest PDF...' : 'Downloading PDF once...', false, 0);
+
+        try {
+            const res = await fetch(url, forceFresh ? { cache: 'no-store' } : {});
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+            const contentLength = parseInt(res.headers.get('content-length') || '0', 10);
+            let rawBuffer;
+
+            if (res.body && res.body.getReader && contentLength > 0) {
+                const reader = res.body.getReader();
+                const chunks = [];
+                let received = 0;
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    chunks.push(value);
+                    received += value.length;
+                    const pct = Math.min(100, Math.round((received / contentLength) * 100));
+                    el('progressFill').style.width = `${pct}%`;
+                    el('emptyMsg').innerHTML = `Downloading <strong>${escapeHtml(url)}</strong>... ${pct}% (${fmtMB(received)})`;
+                }
+                const combined = new Uint8Array(received);
+                let pos = 0;
+                for (const c of chunks) {
+                    combined.set(c, pos);
+                    pos += c.length;
+                }
+                rawBuffer = combined.buffer;
+            } else {
+                rawBuffer = await res.arrayBuffer();
+                el('progressFill').style.width = '100%';
+            }
+
+            const saved = await idbPut({
+                key: DB_KEY,
+                name: url,
+                size: rawBuffer.byteLength,
+                bytes: rawBuffer.slice(0),
+                pageTexts: null,
+                savedAt: Date.now()
+            });
+            activeMeta = { name: url, size: rawBuffer.byteLength, stored: saved };
+            updateMenuMeta();
+
+            await loadPdfFromBuffer(rawBuffer, url, null, false);
+        } catch (err) {
+            hideToast();
+            el('progressTrack').style.display = 'none';
+            el('emptyState').style.display = 'block';
+            el('emptyMsg').innerHTML =
+                `Could not download <strong>${escapeHtml(url)}</strong>.<br>Check your internet connection or select the PDF manually.`;
+            showToast('Download failed — offline?', true, 3200);
+        }
+    }
+
+    /* ---------------- Full-Text Search (Caches Index in IndexedDB!) ---------------- */
+    async function buildSearchIndexIfNeeded() {
+        if (!pdfDoc || pageTexts.length === totalPages || isIndexing) return;
+        isIndexing = true;
+        pageTexts = new Array(totalPages);
+        for (let i = 1; i <= totalPages; i++) {
+            try {
+                const page = await pdfDoc.getPage(i);
+                const content = await page.getTextContent();
+                pageTexts[i - 1] = content.items.map((it) => it.str).join(' ').replace(/\s+/g, ' ').trim();
+                page.cleanup();
+            } catch (e) {
+                pageTexts[i - 1] = '';
+            }
+            if (i % 5 === 0 || i === totalPages) {
+                showToast(`Indexing search... ${i}/${totalPages}`, false, 0);
+                await new Promise((r) => setTimeout(r, 0));
+            }
+        }
+        isIndexing = false;
+        hideToast();
+        // Save text index into IndexedDB for instant 0s future searches
+        await idbSaveTexts(pageTexts);
+    }
+
+    async function runSearch() {
+        const query = el('searchInput').value.trim();
+        el('moreMenu').classList.remove('open');
+        if (!pdfDoc) {
+            showToast('Open a PDF first.', true);
+            return;
+        }
+        if (query.length < 2) {
+            showToast('Enter at least 2 characters.', true);
+            return;
+        }
+
+        el('searchBtn').disabled = true;
+        await buildSearchIndexIfNeeded();
+        el('searchBtn').disabled = false;
+
+        const qLower = query.toLowerCase();
+        const matches = [];
+        for (let i = 0; i < totalPages; i++) {
+            const txt = pageTexts[i] || '';
+            const idx = txt.toLowerCase().indexOf(qLower);
+            if (idx !== -1) {
+                const start = Math.max(0, idx - 32);
+                const end = Math.min(txt.length, idx + query.length + 52);
+                let snippet = txt.slice(start, end);
+                if (start > 0) snippet = '...' + snippet;
+                if (end < txt.length) snippet = snippet + '...';
+                matches.push({ page: i + 1, snippet });
+            }
+        }
+
+        const panel = el('searchResults');
+        const list = el('srList');
+        list.innerHTML = '';
+        el('srTitle').textContent = `${matches.length} page(s) for "${query}"`;
+
+        if (matches.length === 0) {
+            const d = document.createElement('div');
+            d.style.cssText = 'font-size:12.5px;color:#475569;padding:8px;';
+            d.textContent = 'No matches found. Try a shorter keyword.';
+            list.appendChild(d);
+        } else {
+            const re = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'ig');
+            matches.forEach((m) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'sr-item';
+                const safeSnippet = escapeHtml(m.snippet).replace(re, '<mark>$1</mark>');
+                btn.innerHTML = `<strong>P.${m.page}:</strong> ${safeSnippet}`;
+                btn.addEventListener('click', () => {
+                    goToPage(m.page, false);
+                    panel.style.display = 'none';
+                });
+                list.appendChild(btn);
+            });
+        }
+        panel.style.display = 'block';
+    }
+
+    /* ---------------- Fullscreen Toggle (Browser + Android WebView Safe) ---------------- */
+    function isFull() {
+        return document.body.classList.contains('is-fullscreen');
+    }
+
+    function applyFullscreenUI(active) {
+        document.body.classList.toggle('is-fullscreen', active);
+        el('moreMenu').classList.remove('open');
+        el('searchResults').style.display = 'none';
+        scheduleFlipResize();
+    }
+
+    function toggleFullscreen(forceState) {
+        const next = typeof forceState === 'boolean' ? forceState : !isFull();
+        if (next) {
+            const root = document.documentElement;
+            const req = root.requestFullscreen || root.webkitRequestFullscreen;
+            if (req) {
+                try {
+                    const p = req.call(root);
+                    if (p && p.catch) p.catch(() => {});
+                } catch (e) {}
+            }
+            applyFullscreenUI(true);
+        } else {
+            const exit = document.exitFullscreen || document.webkitExitFullscreen;
+            if (document.fullscreenElement || document.webkitFullscreenElement) {
+                if (exit) {
+                    try {
+                        const p = exit.call(document);
+                        if (p && p.catch) p.catch(() => {});
+                    } catch (e) {}
+                }
+            }
+            applyFullscreenUI(false);
+        }
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+        if (!document.fullscreenElement && isFull()) {
+            applyFullscreenUI(false);
+        }
+    });
+    document.addEventListener('webkitfullscreenchange', () => {
+        if (!document.webkitFullscreenElement && isFull()) {
+            applyFullscreenUI(false);
+        }
+    });
+
+    /* ---------------- HD Vector Zoom Modal ---------------- */
+    async function renderZoomCanvas() {
+        if (!pdfDoc) return;
+        if (activeZoomTask) {
+            try { activeZoomTask.cancel(); } catch (e) {}
+            activeZoomTask = null;
+        }
+        el('zScaleLabel').textContent = `${Math.round(zoomScale * 100)}%`;
+        el('zPageInfo').textContent = `${currentPage}/${totalPages}`;
+        el('zPrevBtn').disabled = currentPage <= 1;
+        el('zNextBtn').disabled = currentPage >= totalPages;
+
+        const page = await pdfDoc.getPage(currentPage);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const containerW = Math.max(280, window.innerWidth - 12);
+        const baseVp = page.getViewport({ scale: 1 });
+        const cssScale = (containerW / baseVp.width) * zoomScale;
+        const cssVp = page.getViewport({ scale: cssScale });
+        const renderVp = page.getViewport({ scale: cssScale * dpr });
+
+        const canvas = el('zoomCanvas');
+        canvas.width = Math.round(renderVp.width);
+        canvas.height = Math.round(renderVp.height);
+        canvas.style.width = `${Math.round(cssVp.width)}px`;
+        canvas.style.height = `${Math.round(cssVp.height)}px`;
+
+        const ctx = canvas.getContext('2d');
+        activeZoomTask = page.render({ canvasContext: ctx, viewport: renderVp });
+        try { await activeZoomTask.promise; } catch (e) {}
+        activeZoomTask = null;
+        page.cleanup();
+    }
+
+    /* ---------------- Event Bindings ---------------- */
+    el('prevBtn').addEventListener('click', () => {
+        if (pdfDoc && currentPage > 1) goToPage(currentPage - 1, true);
+    });
+    el('nextBtn').addEventListener('click', () => {
+        if (pdfDoc && currentPage < totalPages) goToPage(currentPage + 1, true);
+    });
+    el('pageInput').addEventListener('change', () => {
+        const p = parseInt(el('pageInput').value, 10);
+        if (!isNaN(p)) goToPage(p, false);
+    });
+    el('searchBtn').addEventListener('click', runSearch);
+    el('searchInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') runSearch();
+    });
+    el('closeSearchBtn').addEventListener('click', () => {
+        el('searchResults').style.display = 'none';
+    });
+
+    // Fullscreen
+    el('fsBtn').addEventListener('click', () => toggleFullscreen());
+    el('fsExitBtn').addEventListener('click', () => toggleFullscreen(false));
+
+    // More Menu Popover
+    el('moreBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        el('searchResults').style.display = 'none';
+        el('moreMenu').classList.toggle('open');
+    });
+    document.addEventListener('click', (e) => {
+        if (!el('moreMenu').contains(e.target) && e.target !== el('moreBtn')) {
+            el('moreMenu').classList.remove('open');
+        }
+    });
+
+    el('updatePdfBtn').addEventListener('click', () => {
+        el('moreMenu').classList.remove('open');
+        downloadAndCachePdf(PDF_URL, true);
+    });
+
+    el('clearCacheBtn').addEventListener('click', async () => {
+        el('moreMenu').classList.remove('open');
+        await idbDelete(DB_KEY);
+        activeMeta = { name: PDF_URL, size: 0, stored: false };
+        updateMenuMeta();
+        showToast('Saved copy cleared.', false, 2000);
+    });
+
+    el('localPdfInput').addEventListener('change', async (e) => {
+        el('moreMenu').classList.remove('open');
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const rawBuffer = await file.arrayBuffer();
+        const saved = await idbPut({
+            key: DB_KEY,
+            name: file.name,
+            size: rawBuffer.byteLength,
+            bytes: rawBuffer.slice(0),
+            pageTexts: null,
+            savedAt: Date.now()
+        });
+        activeMeta = { name: file.name, size: rawBuffer.byteLength, stored: saved };
+        updateMenuMeta();
+        await loadPdfFromBuffer(rawBuffer, file.name, null, false);
+        e.target.value = '';
+    });
+
+    // Zoom Modal
+    el('openZoomBtn').addEventListener('click', () => {
+        el('zoomModal').classList.add('open');
+        renderZoomCanvas();
+    });
+    el('zCloseBtn').addEventListener('click', () => {
+        el('zoomModal').classList.remove('open');
+        scheduleFlipResize();
+    });
+    el('zInBtn').addEventListener('click', () => {
+        zoomScale = Math.min(4.0, +(zoomScale + 0.4).toFixed(2));
+        renderZoomCanvas();
+    });
+    el('zOutBtn').addEventListener('click', () => {
+        zoomScale = Math.max(1.0, +(zoomScale - 0.4).toFixed(2));
+        renderZoomCanvas();
+    });
+    el('zPrevBtn').addEventListener('click', () => {
+        if (currentPage > 1) {
+            goToPage(currentPage - 1, false);
+            renderZoomCanvas();
+        }
+    });
+    el('zNextBtn').addEventListener('click', () => {
+        if (currentPage < totalPages) {
+            goToPage(currentPage + 1, false);
+            renderZoomCanvas();
+        }
+    });
+
+    // Double-tap on Zoom canvas toggles 100% <-> 220%
+    let lastTap = 0;
+    el('zoomCanvas').addEventListener('touchend', () => {
+        const now = Date.now();
+        if (now - lastTap < 300) {
+            zoomScale = zoomScale > 1.8 ? 1.0 : 2.2;
+            renderZoomCanvas();
+        }
+        lastTap = now;
+    });
+
+    /* ---------------- Startup: Local Memory First, Then Server ---------------- */
+    async function boot() {
+        const cached = await idbGet(DB_KEY);
+        if (cached && cached.bytes && cached.bytes.byteLength > 0) {
+            activeMeta = {
+                name: cached.name || PDF_URL,
+                size: cached.size || cached.bytes.byteLength,
+                stored: true
+            };
+            updateMenuMeta();
+            const ok = await loadPdfFromBuffer(
+                cached.bytes,
+                activeMeta.name,
+                cached.pageTexts || null,
+                true
+            );
+            if (ok) return;
+        }
+        updateMenuMeta();
+        await downloadAndCachePdf(PDF_URL, false);
+    }
+
+    boot();
+})();
+</script>
+
 </body>
 </html>
