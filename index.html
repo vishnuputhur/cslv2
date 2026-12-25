@@ -1041,6 +1041,22 @@
             transform: scale(0.95);
         }
 
+        .qc-box {
+            --accent: #1e3a5f;
+            --heading-color: #1e3a5f;
+            --icon-bg: linear-gradient(135deg, #2b548a, #1e3a5f);
+            --btn-bg: linear-gradient(135deg, #1e3a5f, #0f2a45);
+            animation-delay: 0.05s;
+        }
+
+        .arc-box {
+            --accent: #0284c7;
+            --heading-color: #075985;
+            --icon-bg: linear-gradient(135deg, #0ea5e9, #0369a1);
+            --btn-bg: linear-gradient(135deg, #0284c7, #075985);
+            animation-delay: 0.08s;
+        }
+
         .bonus-box {
             --accent: #dfb14d;
             --heading-color: #6b4300;
@@ -1409,6 +1425,11 @@
                 EMI Calculator
             </a>
 
+<a href="qcbook.html">
+                <span class="drawer-ico sky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+                QC Standards
+            </a>
+
 <a href="arc.html">
                 <span class="drawer-ico violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
                Arc Lenth Calculator 
@@ -1505,10 +1526,10 @@
             <div class="marquee-wrapper">
                 <div class="marquee-track">
                     <div class="marquee-content">
-                        • June Diary • DA 59.1 • Bonus Calculator Added • New Tax Calculation • Blood Donation •
+                        • QC Standards Added • Arc Length Calculator Added • June Diary • DA 59.1 • Bonus Calculator Added • New Tax Calculation • Blood Donation •
                     </div>
                     <div class="marquee-content" aria-hidden="true">
-                        • DA 59.1 • New Bonus Calculator Added • New Tax Calculation • Blood Donation •
+                        • QC Standards Added • Arc Length Calculator Added • DA 59.1 • New Bonus Calculator Added • New Tax Calculation • Blood Donation •
                     </div>
                 </div>
             </div>
@@ -1602,7 +1623,31 @@
             </a>
         </div>
 
-        <!-- Feature Cards (All 7 Original Cards & Exact Content Preserved) -->
+        <!-- Feature Cards (QC Standards & Arc Length Added + All 7 Original Cards Preserved) -->
+        <div class="tool-card qc-box">
+            <div class="card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 8h7M9 12h5"/></svg>
+            </div>
+            <div class="card-body">
+                <h2>QC Standards</h2>
+                <p>View and search the CSL QC handbook in book format with zoom support for graphs and standards.</p>
+                <a href="qcbook.html">QC Standards →</a>
+            </div>
+            <svg class="card-flake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><path d="m20 16-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"/></svg>
+        </div>
+
+        <div class="tool-card arc-box">
+            <div class="card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18a9 9 0 0 1 18 0"/><path d="M6 18a6 6 0 0 1 12 0"/><path d="M12 9v9" stroke-dasharray="2 2"/></svg>
+            </div>
+            <div class="card-body">
+                <h2>Profile Arc Length</h2>
+                <p>Calculate neutral, inside &amp; outside arc lengths, chord, rise, and bending values for profiles.</p>
+                <a href="arc.html">Calculate Arc →</a>
+            </div>
+            <svg class="card-flake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><path d="m20 16-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"/></svg>
+        </div>
+
         <div class="tool-card bonus-box">
             <div class="card-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
