@@ -14,9 +14,7 @@
     <meta name="theme-color" content="#ffffff">
     <title>CSL Calculations - QC Standards</title>
 
-    <!-- PDF.js & StPageFlip CDN -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
 
     <style>
         *, *::before, *::after {
@@ -29,24 +27,28 @@
             padding: 0;
             width: 100%;
             height: 100%;
-            height: 100vh;
-            height: 100dvh;
             overflow: hidden;
             background-color: #ffffff;
             color: #1E3A5F;
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Poppins', sans-serif;
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
         }
 
+        /* Locked to exact viewport so controls never get pushed off-screen */
         .app-shell {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
             display: flex;
             flex-direction: column;
-            width: 100%;
-            height: 100%;
             background-color: #ffffff;
-            position: relative;
+            overflow: hidden;
         }
 
-        /* Top Banner (existing CSL Calculations banner) */
+        /* Slim Top Banner */
         .banner-link {
             display: block;
             flex: 0 0 auto;
@@ -57,20 +59,20 @@
 
         .top-img {
             width: 100%;
-            max-height: 82px;
+            max-height: 76px;
             height: auto;
             object-fit: cover;
             object-position: center;
             display: block;
         }
 
-        /* Compact Single-Row Toolbar on Pure White */
+        /* Compact Single-Row Toolbar */
         .toolbar {
             flex: 0 0 auto;
             display: flex;
             align-items: center;
             gap: 5px;
-            padding: 6px 6px;
+            padding: 5px 6px;
             background-color: #ffffff;
             border-bottom: 1px solid #e2e8f0;
             position: relative;
@@ -149,13 +151,13 @@
             height: 18px;
         }
 
-        /* More Options Popover Menu */
+        /* More Options Dropdown */
         .more-menu {
             display: none;
             position: absolute;
             top: calc(100% + 2px);
             right: 6px;
-            width: 245px;
+            width: 225px;
             background: #ffffff;
             border: 1px solid #cbd5e1;
             border-radius: 10px;
@@ -177,7 +179,6 @@
             border-radius: 6px;
             margin-bottom: 5px;
             line-height: 1.35;
-            word-break: break-word;
         }
 
         .menu-action {
@@ -210,11 +211,7 @@
             display: none;
         }
 
-        #localPdfInput {
-            display: none;
-        }
-
-        /* Overlay Search Results Dropdown (zero layout shift!) */
+        /* Search Results Overlay */
         .search-results {
             display: none;
             position: absolute;
@@ -280,7 +277,7 @@
             border-radius: 2px;
         }
 
-        /* Book Stage — Seamless White Matching the PDF Page */
+        /* Seamless Full-Screen White Book Stage */
         .book-stage {
             flex: 1 1 auto;
             min-height: 0;
@@ -291,70 +288,201 @@
             align-items: center;
             position: relative;
             overflow: hidden;
-            padding: 2px 2px;
+            padding: 0;
         }
 
-        #flipbook {
-            margin: 0 auto;
-        }
-
-        .book-page {
-            background-color: #ffffff;
+        /* Book Viewport & Frame */
+        .book-viewport {
+            width: 100%;
+            height: 100%;
+            display: none;
+            justify-content: center;
+            align-items: center;
             overflow: hidden;
-            position: relative;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+            touch-action: pan-y;
         }
 
-        .book-page img {
+        .book-frame {
+            position: relative;
+            background: #ffffff;
+            overflow: hidden;
+            perspective: 1600px;
+            box-shadow: 0 2px 14px rgba(15, 23, 42, 0.08);
+        }
+
+        /* Subtle book spine shadow on left edge in single-page mode */
+        .book-frame.single::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 10px;
+            background: linear-gradient(90deg, rgba(15, 23, 42, 0.065), rgba(15, 23, 42, 0));
+            pointer-events: none;
+            z-index: 6;
+        }
+
+        /* Base Layer & Spreads */
+        .base-layer {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: stretch;
+            justify-content: center;
+            background: #ffffff;
+            z-index: 1;
+        }
+
+        .page-slot {
+            flex: 1 1 0;
+            min-width: 0;
+            position: relative;
+            background: #ffffff;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .book-frame.spread .page-slot.left-slot {
+            border-right: 1px solid #e2e8f0;
+        }
+
+        .book-frame.spread .page-slot.left-slot::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            right: 0;
+            width: 14px;
+            background: linear-gradient(270deg, rgba(15, 23, 42, 0.08), rgba(15, 23, 42, 0));
+            pointer-events: none;
+        }
+
+        .book-frame.spread .page-slot.right-slot::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 14px;
+            background: linear-gradient(90deg, rgba(15, 23, 42, 0.08), rgba(15, 23, 42, 0));
+            pointer-events: none;
+        }
+
+        .page-img {
             width: 100%;
             height: 100%;
             object-fit: contain;
             display: block;
             background: #ffffff;
-            opacity: 0;
-            transition: opacity 0.18s ease;
             user-select: none;
             -webkit-user-drag: none;
+            opacity: 0;
+            transition: opacity 0.16s ease;
         }
 
-        .book-page img.loaded {
+        .page-img.loaded {
             opacity: 1;
         }
 
-        .page-loader {
+        .page-ph {
             position: absolute;
             inset: 0;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 700;
             color: #94a3b8;
             background: #ffffff;
+            pointer-events: none;
         }
 
-        /* Floating Non-Intrusive Status Toast */
+        /* 3D Page-Turn Overlay Leaf */
+        .turn-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 4;
+            overflow: hidden;
+        }
+
+        .turn-under-shadow {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(15, 23, 42, 0.16), rgba(15, 23, 42, 0) 55%);
+            opacity: 0;
+            transition: opacity 0.34s ease;
+        }
+
+        .turn-leaf {
+            position: absolute;
+            inset: 0;
+            background: #ffffff;
+            transform-origin: left center;
+            transform-style: preserve-3d;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            will-change: transform, opacity;
+            box-shadow: 6px 0 22px rgba(15, 23, 42, 0.18);
+            overflow: hidden;
+        }
+
+        .turn-leaf img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            background: #ffffff;
+        }
+
+        .turn-shade {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(270deg, rgba(15, 23, 42, 0.24), rgba(15, 23, 42, 0.04) 45%, rgba(15, 23, 42, 0));
+            opacity: 0;
+            transition: opacity 0.34s ease;
+        }
+
+        /* Transparent Bottom Watermark */
+        .vt-watermark {
+            position: absolute;
+            bottom: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            pointer-events: none;
+            user-select: none;
+            font-size: 12.5px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            color: rgba(30, 58, 95, 0.22);
+            white-space: nowrap;
+        }
+
+        /* Subtle Toast */
         .toast {
             position: absolute;
             top: 8px;
             left: 50%;
             transform: translateX(-50%);
             max-width: calc(100% - 20px);
-            background: rgba(30, 58, 95, 0.92);
+            background: rgba(30, 58, 95, 0.90);
             color: #ffffff;
             font-size: 12px;
             font-weight: 600;
             padding: 6px 12px;
             border-radius: 999px;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.22);
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.20);
             z-index: 35;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.22s ease;
+            transition: opacity 0.2s ease;
         }
 
         .toast.show {
@@ -365,27 +493,38 @@
             background: rgba(139, 30, 63, 0.94);
         }
 
-        /* Empty / First Load State */
+        /* Clean Book Loading State */
         .empty-state {
             text-align: center;
-            color: #334155;
-            padding: 20px 16px;
-            max-width: 340px;
-            font-size: 14px;
+            color: #1E3A5F;
+            padding: 20px 18px;
+            max-width: 300px;
+            font-size: 14.5px;
+            font-weight: 600;
             line-height: 1.5;
         }
 
-        .empty-state p {
-            margin: 0 0 12px;
+        .spinner {
+            width: 30px;
+            height: 30px;
+            margin: 0 auto 12px;
+            border: 3px solid #e2e8f0;
+            border-top-color: #1E3A5F;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
         }
 
         .progress-track {
             width: 100%;
-            height: 7px;
+            height: 6px;
             background: #e2e8f0;
             border-radius: 999px;
             overflow: hidden;
-            margin: 8px 0 14px;
+            margin: 10px 0 0;
             display: none;
         }
 
@@ -396,25 +535,28 @@
             transition: width 0.15s ease;
         }
 
-        .file-label {
-            display: inline-block;
+        .retry-btn {
+            display: none;
+            margin-top: 14px;
+            padding: 9px 18px;
+            border: none;
+            border-radius: 8px;
             background: #1E3A5F;
             color: #ffffff;
-            padding: 10px 16px;
-            border-radius: 8px;
-            font-weight: 700;
             font-size: 13.5px;
+            font-weight: 700;
             cursor: pointer;
+            font-family: inherit;
         }
 
-        /* Slim Single-Row Bottom Controls (Matches White PDF Theme) */
+        /* Compact Locked Bottom Controls Bar */
         .controls-bar {
             flex: 0 0 auto;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 5px;
-            padding: 5px 6px;
+            padding: 5px 6px calc(5px + env(safe-area-inset-bottom));
             background-color: #ffffff;
             border-top: 1px solid #e2e8f0;
             position: relative;
@@ -435,13 +577,13 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 4px;
+            gap: 3px;
             font-family: inherit;
             white-space: nowrap;
         }
 
         .nav-btn:active {
-            transform: scale(0.97);
+            transform: scale(0.96);
         }
 
         .nav-btn.accent {
@@ -450,7 +592,7 @@
         }
 
         .nav-btn:disabled {
-            opacity: 0.38;
+            opacity: 0.36;
             cursor: default;
         }
 
@@ -468,7 +610,7 @@
         }
 
         .page-jump input {
-            width: 48px;
+            width: 46px;
             height: 34px;
             text-align: center;
             font-size: 13.5px;
@@ -486,48 +628,12 @@
             background: #ffffff;
         }
 
-        .exit-fs-btn {
-            display: none;
-        }
-
-        /* Minimal Footer Matching White Document Style */
-        .footer {
-            flex: 0 0 auto;
-            font-size: 11.5px;
-            font-weight: 500;
-            padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
-            background-color: #f8fafc;
-            border-top: 1px solid #e2e8f0;
-            color: #475569;
-            text-align: center;
-        }
-
-        /* Fullscreen Mode (Works in both Browsers & Android WebView!) */
+        /* Fullscreen Mode */
         body.is-fullscreen .banner-link,
-        body.is-fullscreen .toolbar,
-        body.is-fullscreen .footer {
+        body.is-fullscreen .toolbar {
             display: none;
         }
 
-        body.is-fullscreen .book-stage {
-            padding: 0;
-        }
-
-        body.is-fullscreen .book-page {
-            border-color: #f1f5f9;
-        }
-
-        body.is-fullscreen .controls-bar {
-            padding: 5px 6px calc(5px + env(safe-area-inset-bottom));
-            background: rgba(255, 255, 255, 0.96);
-            box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.08);
-        }
-
-        body.is-fullscreen .exit-fs-btn {
-            display: inline-flex;
-        }
-
-        /* Floating Top-Right Exit Fullscreen Pill */
         .fs-exit-fab {
             display: none;
             position: fixed;
@@ -553,7 +659,7 @@
             display: inline-flex;
         }
 
-        /* HD Vector Zoom Modal (Seamless White) */
+        /* HD Zoom Modal */
         .zoom-modal {
             display: none;
             position: fixed;
@@ -577,7 +683,6 @@
             color: #1E3A5F;
             padding: calc(7px + env(safe-area-inset-top)) 7px 7px;
             border-bottom: 1px solid #e2e8f0;
-            flex-wrap: nowrap;
         }
 
         .zoom-group {
@@ -602,7 +707,7 @@
             display: flex;
             justify-content: flex-start;
             align-items: flex-start;
-            padding: 6px;
+            padding: 4px;
             background: #f1f5f9;
         }
 
@@ -614,13 +719,13 @@
             touch-action: pan-x pan-y;
         }
 
-        @media (max-width: 360px) {
+        @media (max-width: 350px) {
             .nav-btn {
                 padding: 0 8px;
                 font-size: 12px;
             }
             .page-jump input {
-                width: 42px;
+                width: 40px;
             }
         }
     </style>
@@ -628,12 +733,12 @@
 <body>
 
 <div class="app-shell">
-    <!-- Banner linking back to Home -->
+    <!-- Top Banner -->
     <a href="index.html" class="banner-link">
         <img src="https://i.ibb.co/BYPxNBB/Screenshot-20250529-141452-CSL-Calculations.jpg" alt="CSL Calculations" class="top-img" id="topBanner">
     </a>
 
-    <!-- Compact White Search + Fullscreen + Menu Toolbar -->
+    <!-- Compact Search + Fullscreen + Options Toolbar -->
     <div class="toolbar">
         <div class="search-wrap">
             <input type="search" id="searchInput" placeholder="Search QC Standards..." enterkeyhint="search">
@@ -646,21 +751,19 @@
             </svg>
         </button>
 
-        <button type="button" class="tool-icon-btn" id="moreBtn" title="PDF Options" aria-label="PDF Options">
+        <button type="button" class="tool-icon-btn" id="moreBtn" title="Options" aria-label="Book options">
             <svg viewBox="0 0 24 24" fill="currentColor">
                 <circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>
             </svg>
         </button>
 
-        <!-- Dropdown Options Menu -->
+        <!-- Popover Options (no local file picker, no file details) -->
         <div class="more-menu" id="moreMenu">
-            <div class="menu-meta" id="storageInfo">Checking local memory...</div>
+            <div class="menu-meta" id="storageInfo">Checking offline copy...</div>
             <button type="button" class="menu-action hidden" id="resumeBtn">📑 Resume Last Page</button>
-            <button type="button" class="menu-action" id="updatePdfBtn">↻ Update PDF from Server</button>
-            <label class="menu-action" for="localPdfInput">📂 Open Local PDF</label>
-            <button type="button" class="menu-action danger hidden" id="clearCacheBtn">🗑 Clear Saved Copy</button>
+            <button type="button" class="menu-action" id="updateBtn">↻ Check for Updates</button>
+            <button type="button" class="menu-action danger hidden" id="clearCacheBtn">🗑 Clear Offline Copy</button>
         </div>
-        <input type="file" id="localPdfInput" accept="application/pdf">
 
         <!-- Overlay Search Results -->
         <div class="search-results" id="searchResults">
@@ -672,22 +775,31 @@
         </div>
     </div>
 
-    <!-- Maximum-Size Seamless White PDF Stage -->
+    <!-- Full-Screen Seamless White Book Stage -->
     <div class="book-stage" id="bookStage">
         <div class="toast" id="toast"></div>
 
         <div class="empty-state" id="emptyState">
-            <p id="emptyMsg">Loading <strong>qc-book.pdf</strong>...</p>
+            <div class="spinner" id="spinner"></div>
+            <div id="emptyMsg">Book loading...</div>
             <div class="progress-track" id="progressTrack">
                 <div class="progress-fill" id="progressFill"></div>
             </div>
-            <label class="file-label" for="localPdfInput">Select PDF from Phone / PC</label>
+            <button type="button" class="retry-btn" id="retryBtn">Retry</button>
         </div>
 
-        <div id="flipbook" style="display:none;"></div>
+        <div class="book-viewport" id="bookViewport">
+            <div class="book-frame single" id="bookFrame">
+                <div class="base-layer" id="baseLayer"></div>
+                <div class="turn-layer" id="turnLayer"></div>
+            </div>
+        </div>
+
+        <!-- Transparent Bottom Watermark -->
+        <div class="vt-watermark" aria-hidden="true">vtsoft 2027</div>
     </div>
 
-    <!-- Single-Row Compact Navigation Bar -->
+    <!-- Locked Single-Row Navigation Bar -->
     <div class="controls-bar">
         <button type="button" class="nav-btn" id="prevBtn" disabled>◀ Prev</button>
 
@@ -699,12 +811,9 @@
         <button type="button" class="nav-btn" id="nextBtn" disabled>Next ▶</button>
         <button type="button" class="nav-btn accent" id="openZoomBtn" disabled title="Zoom HD">🔍 HD</button>
     </div>
-
-    <!-- Slim Footer -->
-    <div class="footer">Powered by VT@Soft © 2027 | Version 1</div>
 </div>
 
-<!-- Floating Exit Fullscreen Button -->
+<!-- Floating Exit Fullscreen Pill -->
 <button type="button" class="fs-exit-fab" id="fsExitBtn">✕ Exit</button>
 
 <!-- HD Vector Zoom Modal -->
@@ -717,7 +826,7 @@
         </div>
         <div class="zoom-group">
             <button type="button" class="nav-btn" id="zOutBtn">−</button>
-            <span class="zoom-scale" id="zScaleLabel">150%</span>
+            <span class="zoom-scale" id="zScaleLabel">160%</span>
             <button type="button" class="nav-btn" id="zInBtn">+</button>
         </div>
         <button type="button" class="nav-btn accent" id="zCloseBtn">✕</button>
@@ -729,11 +838,11 @@
 
 <script>
 (function () {
-    const PDF_URL = 'qc-book.pdf';
-    const DB_NAME = 'csl_qc_pdf_db_v1';
-    const STORE_NAME = 'files';
-    const DB_KEY = 'qc_book';
-    const LAST_PAGE_KEY = 'csl_qc_last_page_v2';
+    const BOOK_URL = 'qc-book.pdf';
+    const DB_NAME = 'csl_qc_book_db_v1';
+    const STORE_NAME = 'books';
+    const DB_KEY = 'qc_standards_book';
+    const LAST_PAGE_KEY = 'csl_qc_last_page_v3';
     const MAX_CACHED_BLOBS = 14;
 
     if (window.pdfjsLib) {
@@ -743,38 +852,34 @@
 
     const el = (id) => document.getElementById(id);
 
-    let pdfDoc = null;
-    let pageFlip = null;
+    let bookDoc = null;
     let totalPages = 0;
     let currentPage = 1;
     let pageTexts = [];
     let isIndexing = false;
-    let pageAspect = 0.707; // default A4 fallback, replaced by real page 1 ratio
-    let activeMeta = { name: PDF_URL, size: 0, stored: false };
+    let pageAspect = 0.707;
+    let isSpread = false;
+    let storedOffline = false;
+    let storedBytesSize = 0;
 
-    // Navigation guard to prevent stale flip callbacks and fix StPageFlip v2.0.7 portrait Prev stall
-    let navToken = 0;
-    let isBtnNavigating = false;
-    let targetNavPage = 1;
+    let turnToken = 0;
+    let turnTimer = null;
     let toastTimer = null;
 
     const blobCache = new Map();
     const renderingPages = new Set();
 
-    // Zoom modal state
-    let zoomScale = 1.5;
+    let zoomScale = 1.6;
     let activeZoomTask = null;
 
-    /* ---------------- UI Toast & Helpers ---------------- */
-    function showToast(msg, isWarn = false, persistMs = 2600) {
+    /* ---------------- Helpers ---------------- */
+    function showToast(msg, isWarn = false, ms = 2200) {
         const t = el('toast');
         t.textContent = msg;
         t.classList.toggle('warn', isWarn);
         t.classList.add('show');
         if (toastTimer) clearTimeout(toastTimer);
-        if (persistMs > 0) {
-            toastTimer = setTimeout(() => t.classList.remove('show'), persistMs);
-        }
+        if (ms > 0) toastTimer = setTimeout(() => t.classList.remove('show'), ms);
     }
 
     function hideToast() {
@@ -788,7 +893,7 @@
         }[c]));
     }
 
-    function fmtMB(bytes) {
+    function fmtSize(bytes) {
         if (!bytes) return '';
         const mb = bytes / (1024 * 1024);
         return mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`;
@@ -802,23 +907,23 @@
         try { return parseInt(localStorage.getItem(LAST_PAGE_KEY) || '0', 10); } catch (e) { return 0; }
     }
 
-    function updateMenuMeta() {
+    function updateStorageUI() {
         const info = el('storageInfo');
         const clearBtn = el('clearCacheBtn');
-        if (activeMeta.stored) {
-            info.textContent = `Saved offline: ${activeMeta.name}${activeMeta.size ? ' (' + fmtMB(activeMeta.size) + ')' : ''}`;
+        if (storedOffline) {
+            info.textContent = `Saved offline${storedBytesSize ? ' • ' + fmtSize(storedBytesSize) : ''}`;
             clearBtn.classList.remove('hidden');
         } else {
-            info.textContent = `Not saved in device memory yet.`;
+            info.textContent = 'Not saved offline yet';
             clearBtn.classList.add('hidden');
         }
     }
 
-    /* ---------------- IndexedDB Local Memory Storage ---------------- */
+    /* ---------------- IndexedDB Local Memory ---------------- */
     function openDB() {
         return new Promise((resolve, reject) => {
             if (!window.indexedDB) {
-                reject(new Error('IndexedDB unavailable'));
+                reject(new Error('Storage unavailable'));
                 return;
             }
             const req = indexedDB.open(DB_NAME, 1);
@@ -875,15 +980,67 @@
     }
 
     async function idbSaveTexts(texts) {
-        try {
-            const existing = await idbGet(DB_KEY);
-            if (!existing) return;
-            existing.pageTexts = texts;
-            await idbPut(existing);
-        } catch (e) {}
+        const existing = await idbGet(DB_KEY);
+        if (!existing) return;
+        existing.pageTexts = texts;
+        await idbPut(existing);
     }
 
-    /* ---------------- Page Rendering & Blob Cache ---------------- */
+    /* ---------------- Responsive Full-Screen Frame Layout ---------------- */
+    function computeSpreadMode(stageW, stageH) {
+        return stageW >= 780 && stageW > stageH * 1.15;
+    }
+
+    function getDisplayPages(p) {
+        if (!isSpread || p === 1) return [p];
+        const left = p % 2 === 0 ? p : p - 1;
+        const right = left + 1;
+        return right <= totalPages ? [left, right] : [left];
+    }
+
+    function layoutBookFrame() {
+        if (!bookDoc) return;
+        const stage = el('bookStage');
+        const frame = el('bookFrame');
+        const stageW = Math.max(240, stage.clientWidth);
+        const stageH = Math.max(260, stage.clientHeight);
+
+        const prevSpread = isSpread;
+        isSpread = computeSpreadMode(stageW, stageH);
+
+        const showing = getDisplayPages(currentPage);
+        const isTwo = showing.length === 2;
+
+        frame.classList.toggle('spread', isTwo);
+        frame.classList.toggle('single', !isTwo);
+
+        let frameW, frameH;
+        if (isTwo) {
+            const combinedAspect = pageAspect * 2;
+            frameW = stageW;
+            frameH = frameW / combinedAspect;
+            if (frameH > stageH) {
+                frameH = stageH;
+                frameW = frameH * combinedAspect;
+            }
+        } else {
+            frameW = stageW;
+            frameH = frameW / pageAspect;
+            if (frameH > stageH) {
+                frameH = stageH;
+                frameW = frameH * pageAspect;
+            }
+        }
+
+        frame.style.width = `${Math.round(frameW)}px`;
+        frame.style.height = `${Math.round(frameH)}px`;
+
+        if (prevSpread !== isSpread) {
+            paintBasePages(currentPage);
+        }
+    }
+
+    /* ---------------- Rendering & Blob Cache ---------------- */
     function clearCaches() {
         blobCache.forEach((url) => URL.revokeObjectURL(url));
         blobCache.clear();
@@ -892,35 +1049,33 @@
         isIndexing = false;
     }
 
-    function applyBlobToDom(p, url) {
-        document.querySelectorAll(`img[data-p="${p}"]`).forEach((img) => {
-            if (img.getAttribute('src') !== url) {
-                img.src = url;
-            }
+    function applyBlobIfVisible(p, url) {
+        document.querySelectorAll(`#baseLayer img[data-p="${p}"]`).forEach((img) => {
+            if (img.getAttribute('src') !== url) img.src = url;
             img.classList.add('loaded');
         });
-        document.querySelectorAll(`.page-loader[data-p="${p}"]`).forEach((ld) => {
-            ld.style.display = 'none';
+        document.querySelectorAll(`#baseLayer .page-ph[data-p="${p}"]`).forEach((ph) => {
+            ph.style.display = 'none';
         });
     }
 
-    async function renderFlipPage(p) {
-        if (!pdfDoc || p < 1 || p > totalPages) return;
-
-        // Crucial: if cached already, still re-bind onto any DOM clones StPageFlip created!
+    async function renderPageBlob(p) {
+        if (!bookDoc || p < 1 || p > totalPages) return null;
         if (blobCache.has(p)) {
-            applyBlobToDom(p, blobCache.get(p));
-            return;
+            const cachedUrl = blobCache.get(p);
+            applyBlobIfVisible(p, cachedUrl);
+            return cachedUrl;
         }
-        if (renderingPages.has(p)) return;
+        if (renderingPages.has(p)) return null;
 
         renderingPages.add(p);
         try {
-            const page = await pdfDoc.getPage(p);
+            const page = await bookDoc.getPage(p);
             const baseVp = page.getViewport({ scale: 1 });
-            // Crisp render scale for readable small QC tables on mobile
-            const targetPxW = Math.min(1500, Math.max(1050, Math.round(window.innerWidth * Math.min(window.devicePixelRatio || 1.5, 2.2))));
-            const scale = Math.min(2.6, targetPxW / baseVp.width);
+            const dpr = Math.min(window.devicePixelRatio || 1.5, 2.5);
+            const viewW = isSpread ? Math.max(360, window.innerWidth / 2) : window.innerWidth;
+            const targetW = Math.min(1800, Math.max(1100, Math.round(viewW * dpr)));
+            const scale = Math.min(2.8, targetW / baseVp.width);
             const vp = page.getViewport({ scale });
 
             const canvas = document.createElement('canvas');
@@ -933,17 +1088,18 @@
             await page.render({ canvasContext: ctx, viewport: vp }).promise;
             page.cleanup();
 
-            const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.88));
+            const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.90));
             canvas.width = 0;
             canvas.height = 0;
-            if (!blob) return;
+            if (!blob) return null;
 
             const url = URL.createObjectURL(blob);
             blobCache.set(p, url);
-            applyBlobToDom(p, url);
+            applyBlobIfVisible(p, url);
             evictDistantBlobs();
+            return url;
         } catch (e) {
-            // ignore cancelled renders
+            return null;
         } finally {
             renderingPages.delete(p);
         }
@@ -958,244 +1114,246 @@
         while (blobCache.size > MAX_CACHED_BLOBS && candidates.length > 0) {
             const oldP = candidates.shift();
             const url = blobCache.get(oldP);
-            document.querySelectorAll(`img[data-p="${oldP}"]`).forEach((img) => {
-                img.classList.remove('loaded');
-                img.removeAttribute('src');
-            });
-            document.querySelectorAll(`.page-loader[data-p="${oldP}"]`).forEach((ld) => {
-                ld.style.display = 'flex';
-            });
             if (url) URL.revokeObjectURL(url);
             blobCache.delete(oldP);
         }
     }
 
-    function scheduleVisibleRenders() {
-        [currentPage, currentPage - 1, currentPage + 1, currentPage - 2, currentPage + 2]
-            .forEach((p) => renderFlipPage(p));
+    function prefetchAround(p) {
+        [p, p + 1, p - 1, p + 2, p - 2].forEach((n) => renderPageBlob(n));
     }
 
-    /* ---------------- Flipbook Navigation (Fixes Prev Button!) ---------------- */
-    function safeGetFlipIndex() {
-        if (!pageFlip) return -1;
-        try {
-            return pageFlip.getCurrentPageIndex();
-        } catch (e) {
-            return -1;
+    /* ---------------- DOM Page Painter & Smooth 3D Book Turn ---------------- */
+    function buildSlot(p, extraClass = '') {
+        const slot = document.createElement('div');
+        slot.className = `page-slot ${extraClass}`.trim();
+
+        const ph = document.createElement('div');
+        ph.className = 'page-ph';
+        ph.setAttribute('data-p', String(p));
+        ph.textContent = String(p);
+
+        const img = document.createElement('img');
+        img.className = 'page-img';
+        img.setAttribute('data-p', String(p));
+        img.alt = `Page ${p}`;
+
+        if (blobCache.has(p)) {
+            img.src = blobCache.get(p);
+            img.classList.add('loaded');
+            ph.style.display = 'none';
+        }
+
+        slot.appendChild(ph);
+        slot.appendChild(img);
+        return slot;
+    }
+
+    function paintBasePages(p) {
+        const base = el('baseLayer');
+        const frame = el('bookFrame');
+        const pages = getDisplayPages(p);
+        const isTwo = pages.length === 2;
+
+        frame.classList.toggle('spread', isTwo);
+        frame.classList.toggle('single', !isTwo);
+
+        base.innerHTML = '';
+        if (isTwo) {
+            base.appendChild(buildSlot(pages[0], 'left-slot'));
+            base.appendChild(buildSlot(pages[1], 'right-slot'));
+        } else {
+            base.appendChild(buildSlot(pages[0]));
         }
     }
 
-    function syncPageUI() {
+    function cancelActiveTurn() {
+        turnToken++;
+        if (turnTimer) {
+            clearTimeout(turnTimer);
+            turnTimer = null;
+        }
+        el('turnLayer').innerHTML = '';
+    }
+
+    function syncUI() {
         el('pageInput').value = currentPage;
         el('totalPagesLabel').textContent = `/ ${totalPages}`;
-        el('prevBtn').disabled = !pdfDoc || currentPage <= 1;
-        el('nextBtn').disabled = !pdfDoc || currentPage >= totalPages;
-        el('openZoomBtn').disabled = !pdfDoc;
+        el('prevBtn').disabled = !bookDoc || currentPage <= 1;
+        el('nextBtn').disabled = !bookDoc || currentPage >= totalPages;
+        el('openZoomBtn').disabled = !bookDoc;
         el('zPageInfo').textContent = `${currentPage}/${totalPages}`;
-        el('zPrevBtn').disabled = !pdfDoc || currentPage <= 1;
-        el('zNextBtn').disabled = !pdfDoc || currentPage >= totalPages;
+        el('zPrevBtn').disabled = !bookDoc || currentPage <= 1;
+        el('zNextBtn').disabled = !bookDoc || currentPage >= totalPages;
         if (totalPages > 0) saveLastPage(currentPage);
     }
 
-    function goToPage(pageNum, animate = false) {
-        if (!pdfDoc || !pageFlip) return;
-        const target = Math.max(1, Math.min(totalPages, pageNum));
-        const targetIdx = target - 1;
-        const myToken = ++navToken;
+    function goToPage(targetRaw, animate = true) {
+        if (!bookDoc) return;
+        const target = Math.max(1, Math.min(totalPages, targetRaw));
+        const oldPage = currentPage;
+        if (target === oldPage && el('baseLayer').children.length > 0) return;
+
+        cancelActiveTurn();
+        const myToken = turnToken;
+        const direction = target > oldPage ? 'next' : 'prev';
+
+        const oldUrl = blobCache.get(oldPage) || null;
+        const newUrl = blobCache.get(target) || null;
 
         currentPage = target;
-        targetNavPage = target;
-        isBtnNavigating = animate;
-        syncPageUI();
-        scheduleVisibleRenders();
+        syncUI();
 
-        if (!animate) {
-            isBtnNavigating = false;
-            try { pageFlip.turnToPage(targetIdx); } catch (e) {}
-            return;
-        }
+        // Single-page realistic 3D book page curl animation
+        const canAnimateSingle = animate && !isSpread && Math.abs(target - oldPage) === 1;
 
-        // Attempt smooth flip animation with guaranteed turnToPage fallback
-        try {
-            if (safeGetFlipIndex() !== targetIdx) {
-                pageFlip.flip(targetIdx, 'top');
-            }
-        } catch (e) {
-            isBtnNavigating = false;
-            try { pageFlip.turnToPage(targetIdx); } catch (_) {}
-            return;
-        }
+        if (canAnimateSingle && direction === 'next' && oldUrl) {
+            paintBasePages(target);
+            layoutBookFrame();
 
-        // Fast watchdog: if StPageFlip v2.0.7 portrait ignores flipPrev/flip, jump immediately
-        setTimeout(() => {
-            if (myToken !== navToken || !pageFlip) return;
-            const idx = safeGetFlipIndex();
-            const state = typeof pageFlip.getState === 'function' ? pageFlip.getState() : '';
-            if (idx !== targetIdx && state !== 'flipping') {
-                isBtnNavigating = false;
-                try { pageFlip.turnToPage(targetIdx); } catch (e) {}
-                scheduleVisibleRenders();
-            }
-        }, 180);
+            const turn = el('turnLayer');
+            const under = document.createElement('div');
+            under.className = 'turn-under-shadow';
+            under.style.opacity = '1';
 
-        // Final guarantee after animation settles
-        setTimeout(() => {
-            if (myToken !== navToken || !pageFlip) return;
-            isBtnNavigating = false;
-            if (safeGetFlipIndex() !== targetIdx) {
-                try { pageFlip.turnToPage(targetIdx); } catch (e) {}
-            }
-            scheduleVisibleRenders();
-        }, 700);
-    }
-
-    /* ---------------- Flipbook Build & Resize ---------------- */
-    function initFlipbookInstance(startPage = 1) {
-        const stage = el('bookStage');
-        const bookEl = el('flipbook');
-        if (pageFlip) {
-            try { pageFlip.destroy(); } catch (e) {}
-            pageFlip = null;
-        }
-
-        // Rebuild clean DOM pages
-        bookEl.innerHTML = '';
-        const frag = document.createDocumentFragment();
-        for (let i = 1; i <= totalPages; i++) {
-            const div = document.createElement('div');
-            div.className = 'book-page';
-            div.setAttribute('data-p', String(i));
-
-            const loader = document.createElement('div');
-            loader.className = 'page-loader';
-            loader.setAttribute('data-p', String(i));
-            loader.textContent = String(i);
-
+            const leaf = document.createElement('div');
+            leaf.className = 'turn-leaf';
+            leaf.style.transform = 'rotateY(0deg)';
+            leaf.style.opacity = '1';
             const img = document.createElement('img');
-            img.setAttribute('data-p', String(i));
-            img.alt = `Page ${i}`;
+            img.src = oldUrl;
+            const shade = document.createElement('div');
+            shade.className = 'turn-shade';
+            leaf.appendChild(img);
+            leaf.appendChild(shade);
 
-            if (blobCache.has(i)) {
-                img.src = blobCache.get(i);
-                img.classList.add('loaded');
-                loader.style.display = 'none';
-            }
+            turn.appendChild(under);
+            turn.appendChild(leaf);
 
-            div.appendChild(loader);
-            div.appendChild(img);
-            frag.appendChild(div);
-        }
-        bookEl.appendChild(frag);
+            leaf.getBoundingClientRect();
+            requestAnimationFrame(() => {
+                if (myToken !== turnToken) return;
+                leaf.style.transition = 'transform 0.34s cubic-bezier(0.32, 0.72, 0.25, 1), opacity 0.34s ease';
+                leaf.style.transform = 'rotateY(-92deg)';
+                leaf.style.opacity = '0.6';
+                shade.style.opacity = '1';
+                under.style.opacity = '0';
+            });
 
-        // Fit page tightly inside available stage without wasting margin
-        const availW = Math.max(240, stage.clientWidth - 4);
-        const availH = Math.max(300, stage.clientHeight - 4);
-        const isLandscape = availW >= 720 && availW > availH * 1.1;
+            turnTimer = setTimeout(() => {
+                if (myToken === turnToken) el('turnLayer').innerHTML = '';
+            }, 370);
+        } else if (canAnimateSingle && direction === 'prev' && newUrl) {
+            // Keep old page underneath while previous page folds smoothly back from left spine
+            const turn = el('turnLayer');
+            const under = document.createElement('div');
+            under.className = 'turn-under-shadow';
+            under.style.opacity = '0';
 
-        let pageW, pageH;
-        if (isLandscape) {
-            pageH = availH;
-            pageW = pageH * pageAspect;
-            if (pageW * 2 > availW) {
-                pageW = availW / 2;
-                pageH = pageW / pageAspect;
-            }
+            const leaf = document.createElement('div');
+            leaf.className = 'turn-leaf';
+            leaf.style.transform = 'rotateY(-92deg)';
+            leaf.style.opacity = '0.7';
+            const img = document.createElement('img');
+            img.src = newUrl;
+            const shade = document.createElement('div');
+            shade.className = 'turn-shade';
+            shade.style.opacity = '1';
+            leaf.appendChild(img);
+            leaf.appendChild(shade);
+
+            turn.appendChild(under);
+            turn.appendChild(leaf);
+
+            leaf.getBoundingClientRect();
+            requestAnimationFrame(() => {
+                if (myToken !== turnToken) return;
+                leaf.style.transition = 'transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.34s ease';
+                leaf.style.transform = 'rotateY(0deg)';
+                leaf.style.opacity = '1';
+                shade.style.opacity = '0';
+            });
+
+            turnTimer = setTimeout(() => {
+                if (myToken !== turnToken) return;
+                paintBasePages(target);
+                layoutBookFrame();
+                el('turnLayer').innerHTML = '';
+            }, 360);
         } else {
-            pageW = availW;
-            pageH = pageW / pageAspect;
-            if (pageH > availH) {
-                pageH = availH;
-                pageW = pageH * pageAspect;
-            }
+            paintBasePages(target);
+            layoutBookFrame();
         }
 
-        pageW = Math.max(200, Math.round(pageW));
-        pageH = Math.max(260, Math.round(pageH));
+        prefetchAround(target);
+    }
 
-        bookEl.style.display = 'block';
-        pageFlip = new St.PageFlip(bookEl, {
-            width: pageW,
-            height: pageH,
-            size: 'stretch',
-            minWidth: 180,
-            maxWidth: 1400,
-            minHeight: 240,
-            maxHeight: 2000,
-            maxShadowOpacity: 0.25,
-            showCover: true,
-            usePortrait: true,
-            mobileScrollSupport: true,
-            disableFlipByClick: true
-        });
-
-        pageFlip.loadFromHTML(bookEl.querySelectorAll('.book-page'));
-        pageFlip.on('flip', (e) => {
-            const flippedPage = e.data + 1;
-            if (isBtnNavigating && flippedPage !== targetNavPage) return;
-            isBtnNavigating = false;
-            currentPage = flippedPage;
-            syncPageUI();
-            scheduleVisibleRenders();
-        });
-
-        if (startPage > 1 && startPage <= totalPages) {
-            try { pageFlip.turnToPage(startPage - 1); } catch (e) {}
-            currentPage = startPage;
+    function stepPage(delta) {
+        if (!bookDoc) return;
+        if (!isSpread) {
+            goToPage(currentPage + delta, true);
+            return;
         }
-        el('pageInput').max = String(totalPages);
-        syncPageUI();
-        scheduleVisibleRenders();
+        const showing = getDisplayPages(currentPage);
+        if (delta > 0) {
+            const nextP = showing[showing.length - 1] + 1;
+            if (nextP <= totalPages) goToPage(nextP, false);
+        } else {
+            const prevP = showing[0] - 1;
+            if (prevP >= 1) goToPage(prevP, false);
+        }
     }
 
-    let resizeTimer = null;
-    function scheduleFlipResize() {
-        if (!pdfDoc || el('zoomModal').classList.contains('open')) return;
-        if (resizeTimer) clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(() => {
-            if (!pdfDoc) return;
-            initFlipbookInstance(currentPage);
-        }, 160);
+    /* ---------------- Open Book Data ---------------- */
+    function showLoadingUI(msg, showSpinner = true, showRetry = false) {
+        el('bookViewport').style.display = 'none';
+        el('emptyState').style.display = 'block';
+        el('spinner').style.display = showSpinner ? 'block' : 'none';
+        el('emptyMsg').textContent = msg;
+        el('retryBtn').style.display = showRetry ? 'inline-block' : 'none';
     }
-    window.addEventListener('resize', scheduleFlipResize);
 
-    /* ---------------- Open PDF from ArrayBuffer ---------------- */
-    async function loadPdfFromBuffer(rawBuffer, displayName, cachedTexts = null, fromLocalDB = false) {
-        if (!window.pdfjsLib || !window.St || !window.St.PageFlip) {
-            showToast('PDF library failed to load. Check internet.', true, 0);
-            el('emptyMsg').textContent = 'PDF viewer libraries failed to load. Check your internet connection.';
+    async function openFromBuffer(rawBuffer, cachedTexts = null) {
+        if (!window.pdfjsLib) {
+            el('progressTrack').style.display = 'none';
+            showLoadingUI('Unable to load book. Check internet connection.', false, true);
             return false;
         }
 
         clearCaches();
+        cancelActiveTurn();
         el('searchResults').style.display = 'none';
         el('resumeBtn').classList.add('hidden');
-        el('emptyState').style.display = 'block';
         el('progressTrack').style.display = 'none';
-        el('emptyMsg').textContent = `Opening ${displayName}...`;
-        el('flipbook').style.display = 'none';
+        showLoadingUI('Book loading...', true, false);
 
         try {
-            // Always pass a cloned Uint8Array so rawBuffer never gets detached
-            const pdfBytes = new Uint8Array(rawBuffer.slice(0));
-            pdfDoc = await pdfjsLib.getDocument({ data: pdfBytes }).promise;
-            totalPages = pdfDoc.numPages;
+            const bytes = new Uint8Array(rawBuffer.slice(0));
+            bookDoc = await pdfjsLib.getDocument({ data: bytes }).promise;
+            totalPages = bookDoc.numPages;
             currentPage = 1;
 
             if (Array.isArray(cachedTexts) && cachedTexts.length === totalPages) {
                 pageTexts = cachedTexts;
             }
 
-            const firstPage = await pdfDoc.getPage(1);
+            const firstPage = await bookDoc.getPage(1);
             const vp = firstPage.getViewport({ scale: 1 });
             pageAspect = vp.width / vp.height;
 
             el('emptyState').style.display = 'none';
-            initFlipbookInstance(1);
+            el('bookViewport').style.display = 'flex';
+            el('pageInput').max = String(totalPages);
+
+            paintBasePages(1);
+            layoutBookFrame();
+            syncUI();
+            prefetchAround(1);
 
             const last = getLastPage();
             if (last > 1 && last <= totalPages) {
                 const rb = el('resumeBtn');
-                rb.textContent = `📑 Resume Last Page (p.${last})`;
+                rb.textContent = `📑 Resume Page ${last}`;
                 rb.classList.remove('hidden');
                 rb.onclick = () => {
                     el('moreMenu').classList.remove('open');
@@ -1203,40 +1361,29 @@
                     rb.classList.add('hidden');
                 };
             }
-
-            showToast(fromLocalDB ? `Offline • ${totalPages} pages` : `Saved offline • ${totalPages} pages`, false, 2300);
             return true;
-        } catch (err) {
-            pdfDoc = null;
+        } catch (e) {
+            bookDoc = null;
             totalPages = 0;
-            el('flipbook').style.display = 'none';
-            el('emptyState').style.display = 'block';
-            el('emptyMsg').innerHTML =
-                `Could not open <strong>${escapeHtml(displayName)}</strong>. Tap below to select a PDF from your device.`;
-            syncPageUI();
+            showLoadingUI('Unable to open book. Please retry.', false, true);
+            syncUI();
             return false;
         }
     }
 
-    /* ---------------- Download Once + Save to IndexedDB ---------------- */
-    async function downloadAndCachePdf(url, forceFresh = false) {
-        el('emptyState').style.display = 'block';
-        el('flipbook').style.display = 'none';
-        el('emptyMsg').innerHTML = forceFresh
-            ? `Updating <strong>${escapeHtml(url)}</strong>...`
-            : `Downloading <strong>${escapeHtml(url)}</strong> for offline use...`;
+    async function fetchAndSaveBook(forceFresh = false) {
         el('progressTrack').style.display = 'block';
         el('progressFill').style.width = '0%';
-        showToast(forceFresh ? 'Checking latest PDF...' : 'Downloading PDF once...', false, 0);
+        showLoadingUI('Book loading...', true, false);
 
         try {
-            const res = await fetch(url, forceFresh ? { cache: 'no-store' } : {});
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const res = await fetch(BOOK_URL, forceFresh ? { cache: 'no-store' } : {});
+            if (!res.ok) throw new Error('HTTP ' + res.status);
 
-            const contentLength = parseInt(res.headers.get('content-length') || '0', 10);
+            const total = parseInt(res.headers.get('content-length') || '0', 10);
             let rawBuffer;
 
-            if (res.body && res.body.getReader && contentLength > 0) {
+            if (res.body && res.body.getReader && total > 0) {
                 const reader = res.body.getReader();
                 const chunks = [];
                 let received = 0;
@@ -1245,52 +1392,48 @@
                     if (done) break;
                     chunks.push(value);
                     received += value.length;
-                    const pct = Math.min(100, Math.round((received / contentLength) * 100));
+                    const pct = Math.min(100, Math.round((received / total) * 100));
                     el('progressFill').style.width = `${pct}%`;
-                    el('emptyMsg').innerHTML = `Downloading <strong>${escapeHtml(url)}</strong>... ${pct}% (${fmtMB(received)})`;
+                    el('emptyMsg').textContent = `Book loading... ${pct}%`;
                 }
-                const combined = new Uint8Array(received);
-                let pos = 0;
+                const merged = new Uint8Array(received);
+                let offset = 0;
                 for (const c of chunks) {
-                    combined.set(c, pos);
-                    pos += c.length;
+                    merged.set(c, offset);
+                    offset += c.length;
                 }
-                rawBuffer = combined.buffer;
+                rawBuffer = merged.buffer;
             } else {
                 rawBuffer = await res.arrayBuffer();
                 el('progressFill').style.width = '100%';
             }
 
-            const saved = await idbPut({
+            storedOffline = await idbPut({
                 key: DB_KEY,
-                name: url,
                 size: rawBuffer.byteLength,
                 bytes: rawBuffer.slice(0),
                 pageTexts: null,
                 savedAt: Date.now()
             });
-            activeMeta = { name: url, size: rawBuffer.byteLength, stored: saved };
-            updateMenuMeta();
+            storedBytesSize = rawBuffer.byteLength;
+            updateStorageUI();
 
-            await loadPdfFromBuffer(rawBuffer, url, null, false);
-        } catch (err) {
-            hideToast();
+            const ok = await openFromBuffer(rawBuffer, null);
+            if (ok && forceFresh) showToast('Book updated');
+        } catch (e) {
             el('progressTrack').style.display = 'none';
-            el('emptyState').style.display = 'block';
-            el('emptyMsg').innerHTML =
-                `Could not download <strong>${escapeHtml(url)}</strong>.<br>Check your internet connection or select the PDF manually.`;
-            showToast('Download failed — offline?', true, 3200);
+            showLoadingUI('Unable to load book. Check internet connection.', false, true);
         }
     }
 
-    /* ---------------- Full-Text Search (Caches Index in IndexedDB!) ---------------- */
-    async function buildSearchIndexIfNeeded() {
-        if (!pdfDoc || pageTexts.length === totalPages || isIndexing) return;
+    /* ---------------- Full-Text Search (Cached Offline) ---------------- */
+    async function ensureSearchIndex() {
+        if (!bookDoc || pageTexts.length === totalPages || isIndexing) return;
         isIndexing = true;
         pageTexts = new Array(totalPages);
         for (let i = 1; i <= totalPages; i++) {
             try {
-                const page = await pdfDoc.getPage(i);
+                const page = await bookDoc.getPage(i);
                 const content = await page.getTextContent();
                 pageTexts[i - 1] = content.items.map((it) => it.str).join(' ').replace(/\s+/g, ' ').trim();
                 page.cleanup();
@@ -1298,21 +1441,20 @@
                 pageTexts[i - 1] = '';
             }
             if (i % 5 === 0 || i === totalPages) {
-                showToast(`Indexing search... ${i}/${totalPages}`, false, 0);
+                showToast(`Preparing search... ${i}/${totalPages}`, false, 0);
                 await new Promise((r) => setTimeout(r, 0));
             }
         }
         isIndexing = false;
         hideToast();
-        // Save text index into IndexedDB for instant 0s future searches
         await idbSaveTexts(pageTexts);
     }
 
     async function runSearch() {
         const query = el('searchInput').value.trim();
         el('moreMenu').classList.remove('open');
-        if (!pdfDoc) {
-            showToast('Open a PDF first.', true);
+        if (!bookDoc) {
+            showToast('Book loading...', true);
             return;
         }
         if (query.length < 2) {
@@ -1321,7 +1463,7 @@
         }
 
         el('searchBtn').disabled = true;
-        await buildSearchIndexIfNeeded();
+        await ensureSearchIndex();
         el('searchBtn').disabled = false;
 
         const qLower = query.toLowerCase();
@@ -1330,8 +1472,8 @@
             const txt = pageTexts[i] || '';
             const idx = txt.toLowerCase().indexOf(qLower);
             if (idx !== -1) {
-                const start = Math.max(0, idx - 32);
-                const end = Math.min(txt.length, idx + query.length + 52);
+                const start = Math.max(0, idx - 30);
+                const end = Math.min(txt.length, idx + query.length + 50);
                 let snippet = txt.slice(start, end);
                 if (start > 0) snippet = '...' + snippet;
                 if (end < txt.length) snippet = snippet + '...';
@@ -1347,7 +1489,7 @@
         if (matches.length === 0) {
             const d = document.createElement('div');
             d.style.cssText = 'font-size:12.5px;color:#475569;padding:8px;';
-            d.textContent = 'No matches found. Try a shorter keyword.';
+            d.textContent = 'No matches found.';
             list.appendChild(d);
         } else {
             const re = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'ig');
@@ -1355,8 +1497,7 @@
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'sr-item';
-                const safeSnippet = escapeHtml(m.snippet).replace(re, '<mark>$1</mark>');
-                btn.innerHTML = `<strong>P.${m.page}:</strong> ${safeSnippet}`;
+                btn.innerHTML = `<strong>P.${m.page}:</strong> ${escapeHtml(m.snippet).replace(re, '<mark>$1</mark>')}`;
                 btn.addEventListener('click', () => {
                     goToPage(m.page, false);
                     panel.style.display = 'none';
@@ -1367,20 +1508,16 @@
         panel.style.display = 'block';
     }
 
-    /* ---------------- Fullscreen Toggle (Browser + Android WebView Safe) ---------------- */
-    function isFull() {
-        return document.body.classList.contains('is-fullscreen');
-    }
-
+    /* ---------------- Fullscreen Toggle ---------------- */
     function applyFullscreenUI(active) {
         document.body.classList.toggle('is-fullscreen', active);
         el('moreMenu').classList.remove('open');
         el('searchResults').style.display = 'none';
-        scheduleFlipResize();
+        setTimeout(() => layoutBookFrame(), 80);
     }
 
-    function toggleFullscreen(forceState) {
-        const next = typeof forceState === 'boolean' ? forceState : !isFull();
+    function toggleFullscreen(force) {
+        const next = typeof force === 'boolean' ? force : !document.body.classList.contains('is-fullscreen');
         if (next) {
             const root = document.documentElement;
             const req = root.requestFullscreen || root.webkitRequestFullscreen;
@@ -1406,19 +1543,19 @@
     }
 
     document.addEventListener('fullscreenchange', () => {
-        if (!document.fullscreenElement && isFull()) {
+        if (!document.fullscreenElement && document.body.classList.contains('is-fullscreen')) {
             applyFullscreenUI(false);
         }
     });
     document.addEventListener('webkitfullscreenchange', () => {
-        if (!document.webkitFullscreenElement && isFull()) {
+        if (!document.webkitFullscreenElement && document.body.classList.contains('is-fullscreen')) {
             applyFullscreenUI(false);
         }
     });
 
-    /* ---------------- HD Vector Zoom Modal ---------------- */
+    /* ---------------- HD Zoom Modal ---------------- */
     async function renderZoomCanvas() {
-        if (!pdfDoc) return;
+        if (!bookDoc) return;
         if (activeZoomTask) {
             try { activeZoomTask.cancel(); } catch (e) {}
             activeZoomTask = null;
@@ -1428,9 +1565,9 @@
         el('zPrevBtn').disabled = currentPage <= 1;
         el('zNextBtn').disabled = currentPage >= totalPages;
 
-        const page = await pdfDoc.getPage(currentPage);
+        const page = await bookDoc.getPage(currentPage);
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const containerW = Math.max(280, window.innerWidth - 12);
+        const containerW = Math.max(280, window.innerWidth - 8);
         const baseVp = page.getViewport({ scale: 1 });
         const cssScale = (containerW / baseVp.width) * zoomScale;
         const cssVp = page.getViewport({ scale: cssScale });
@@ -1449,13 +1586,50 @@
         page.cleanup();
     }
 
-    /* ---------------- Event Bindings ---------------- */
-    el('prevBtn').addEventListener('click', () => {
-        if (pdfDoc && currentPage > 1) goToPage(currentPage - 1, true);
-    });
-    el('nextBtn').addEventListener('click', () => {
-        if (pdfDoc && currentPage < totalPages) goToPage(currentPage + 1, true);
-    });
+    function openZoom(initialScale = 1.6) {
+        if (!bookDoc) return;
+        zoomScale = initialScale;
+        el('zoomModal').classList.add('open');
+        renderZoomCanvas();
+    }
+
+    /* ---------------- Touch Swipe & Double-Tap ---------------- */
+    let touchStartX = 0, touchStartY = 0, touchStartTime = 0, lastTapTime = 0;
+    const viewportEl = el('bookViewport');
+
+    viewportEl.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        touchStartTime = Date.now();
+    }, { passive: true });
+
+    viewportEl.addEventListener('touchend', (e) => {
+        if (!bookDoc || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        const dt = Date.now() - touchStartTime;
+
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.3 && dt < 650) {
+            if (dx < 0) stepPage(1);
+            else stepPage(-1);
+            return;
+        }
+
+        if (Math.abs(dx) < 12 && Math.abs(dy) < 12 && dt < 260) {
+            const now = Date.now();
+            if (now - lastTapTime < 300) {
+                openZoom(1.8);
+                lastTapTime = 0;
+            } else {
+                lastTapTime = now;
+            }
+        }
+    }, { passive: true });
+
+    /* ---------------- Bindings ---------------- */
+    el('prevBtn').addEventListener('click', () => stepPage(-1));
+    el('nextBtn').addEventListener('click', () => stepPage(1));
     el('pageInput').addEventListener('change', () => {
         const p = parseInt(el('pageInput').value, 10);
         if (!isNaN(p)) goToPage(p, false);
@@ -1468,11 +1642,9 @@
         el('searchResults').style.display = 'none';
     });
 
-    // Fullscreen
     el('fsBtn').addEventListener('click', () => toggleFullscreen());
     el('fsExitBtn').addEventListener('click', () => toggleFullscreen(false));
 
-    // More Menu Popover
     el('moreBtn').addEventListener('click', (e) => {
         e.stopPropagation();
         el('searchResults').style.display = 'none';
@@ -1484,46 +1656,24 @@
         }
     });
 
-    el('updatePdfBtn').addEventListener('click', () => {
+    el('updateBtn').addEventListener('click', () => {
         el('moreMenu').classList.remove('open');
-        downloadAndCachePdf(PDF_URL, true);
+        fetchAndSaveBook(true);
     });
-
     el('clearCacheBtn').addEventListener('click', async () => {
         el('moreMenu').classList.remove('open');
         await idbDelete(DB_KEY);
-        activeMeta = { name: PDF_URL, size: 0, stored: false };
-        updateMenuMeta();
-        showToast('Saved copy cleared.', false, 2000);
+        storedOffline = false;
+        storedBytesSize = 0;
+        updateStorageUI();
+        showToast('Offline copy cleared');
     });
+    el('retryBtn').addEventListener('click', () => fetchAndSaveBook(true));
 
-    el('localPdfInput').addEventListener('change', async (e) => {
-        el('moreMenu').classList.remove('open');
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const rawBuffer = await file.arrayBuffer();
-        const saved = await idbPut({
-            key: DB_KEY,
-            name: file.name,
-            size: rawBuffer.byteLength,
-            bytes: rawBuffer.slice(0),
-            pageTexts: null,
-            savedAt: Date.now()
-        });
-        activeMeta = { name: file.name, size: rawBuffer.byteLength, stored: saved };
-        updateMenuMeta();
-        await loadPdfFromBuffer(rawBuffer, file.name, null, false);
-        e.target.value = '';
-    });
-
-    // Zoom Modal
-    el('openZoomBtn').addEventListener('click', () => {
-        el('zoomModal').classList.add('open');
-        renderZoomCanvas();
-    });
+    el('openZoomBtn').addEventListener('click', () => openZoom(1.6));
     el('zCloseBtn').addEventListener('click', () => {
         el('zoomModal').classList.remove('open');
-        scheduleFlipResize();
+        layoutBookFrame();
     });
     el('zInBtn').addEventListener('click', () => {
         zoomScale = Math.min(4.0, +(zoomScale + 0.4).toFixed(2));
@@ -1546,37 +1696,32 @@
         }
     });
 
-    // Double-tap on Zoom canvas toggles 100% <-> 220%
-    let lastTap = 0;
+    let zLastTap = 0;
     el('zoomCanvas').addEventListener('touchend', () => {
         const now = Date.now();
-        if (now - lastTap < 300) {
-            zoomScale = zoomScale > 1.8 ? 1.0 : 2.2;
+        if (now - zLastTap < 300) {
+            zoomScale = zoomScale > 1.7 ? 1.0 : 2.1;
             renderZoomCanvas();
         }
-        lastTap = now;
+        zLastTap = now;
     });
 
-    /* ---------------- Startup: Local Memory First, Then Server ---------------- */
+    window.addEventListener('resize', () => layoutBookFrame());
+    window.addEventListener('orientationchange', () => setTimeout(() => layoutBookFrame(), 180));
+    el('topBanner').addEventListener('load', () => layoutBookFrame());
+
+    /* ---------------- Boot: Offline Copy First, Else Fetch Once ---------------- */
     async function boot() {
         const cached = await idbGet(DB_KEY);
         if (cached && cached.bytes && cached.bytes.byteLength > 0) {
-            activeMeta = {
-                name: cached.name || PDF_URL,
-                size: cached.size || cached.bytes.byteLength,
-                stored: true
-            };
-            updateMenuMeta();
-            const ok = await loadPdfFromBuffer(
-                cached.bytes,
-                activeMeta.name,
-                cached.pageTexts || null,
-                true
-            );
+            storedOffline = true;
+            storedBytesSize = cached.size || cached.bytes.byteLength;
+            updateStorageUI();
+            const ok = await openFromBuffer(cached.bytes, cached.pageTexts || null);
             if (ok) return;
         }
-        updateMenuMeta();
-        await downloadAndCachePdf(PDF_URL, false);
+        updateStorageUI();
+        await fetchAndSaveBook(false);
     }
 
     boot();
