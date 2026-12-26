@@ -129,7 +129,7 @@
         /* Main Content - Compact */
         .main-container {
             max-width: 1200px;
-            margin: 70px auto 50px;
+            margin: 70px auto 38px;
             padding: 0 20px;
         }
         
@@ -159,6 +159,70 @@
             padding: 15px;
             margin-bottom: 20px;
             box-shadow: var(--shadow-soft);
+        }
+
+        /* Search Box */
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .search-box input {
+            flex: 1;
+            min-width: 0;
+            padding: 7px 34px 7px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--primary-red);
+            box-shadow: 0 0 0 2px rgba(255, 59, 48, 0.12);
+        }
+
+        .clear-search-btn {
+            position: absolute;
+            right: 48px;
+            background: transparent;
+            border: none;
+            color: var(--text-light);
+            cursor: pointer;
+            padding: 4px 6px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .clear-search-btn:hover {
+            color: var(--primary-red);
+        }
+
+        .search-btn {
+            background: var(--primary-red);
+            color: white;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.2s, transform 0.2s;
+            font-size: 0.85rem;
+        }
+
+        .search-btn:hover {
+            background: var(--dark-red);
+            transform: scale(1.05);
         }
         
         .blood-groups {
@@ -286,7 +350,7 @@
         
         .days-left {
             position: absolute;
-            top: 40px; /* Changed from 15px to 40px to move down */
+            top: 40px;
             right: 15px;
             font-size: 0.7rem;
             color: #ff3b30;
@@ -332,7 +396,7 @@
         /* Add Button */
         .add-btn {
             position: fixed;
-            bottom: 60px;
+            bottom: 38px;
             right: 20px;
             width: 50px;
             height: 50px;
@@ -418,11 +482,12 @@
             background: rgba(255, 255, 255, 0.8);
             color: var(--text-light);
             text-align: center;
-            padding: 10px 0;
+            padding: 4px 0;
             position: fixed;
             bottom: 0;
             width: 100%;
-            font-size: 0.65rem;
+            font-size: 0.6rem;
+            line-height: 1.2;
             border-top: 1px solid rgba(0,0,0,0.1);
             backdrop-filter: blur(5px);
         }
@@ -508,6 +573,10 @@
             .slogan {
                 font-size: 0.55rem;
             }
+
+            .search-box input {
+                font-size: 0.8rem;
+            }
         }
     </style>
 </head>
@@ -543,8 +612,17 @@
             <span id="recentDonorsText">Thank you recent donors!</span>
         </div>
         
-        <!-- Filter -->
+        <!-- Filter & Search -->
         <section class="filter-section">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search by name, CSL code, mobile or blood group..." autocomplete="off">
+                <button type="button" id="clearSearchBtn" class="clear-search-btn hidden" title="Clear search" aria-label="Clear search">
+                    <i class="fas fa-times"></i>
+                </button>
+                <button type="button" id="searchBtn" class="search-btn" title="Search" aria-label="Search">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
             <div class="blood-groups">
                 <button class="blood-btn active" data-group="all">All</button>
                 <button class="blood-btn" data-group="A+">A+</button>
@@ -576,7 +654,7 @@
             <span class="footer-separator">|</span>
             <a href="https://vtsoft.netlify.app" target="_blank">VTSoft</a>
             <span class="footer-separator">|</span>
-            <span>2026</span>
+            <span>2027</span>
         </div>
     </footer>
     
@@ -756,14 +834,24 @@
         }
         
         // Show empty state
-        function showEmptyState() {
-            document.getElementById('donorList').innerHTML = `
-                <div class="empty-state">
-                    <i class="fas fa-user-slash" style="font-size:3rem;color:#ddd;margin-bottom:15px;"></i>
-                    <h3>No donors found</h3>
-                    <p>Be the first to add a donor!</p>
-                </div>
-            `;
+        function showEmptyState(isFiltered = false) {
+            if (isFiltered) {
+                document.getElementById('donorList').innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-search" style="font-size:3rem;color:#ddd;margin-bottom:15px;"></i>
+                        <h3>No matching donors found</h3>
+                        <p>Try a different name, CSL code, mobile number, or blood group.</p>
+                    </div>
+                `;
+            } else {
+                document.getElementById('donorList').innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-user-slash" style="font-size:3rem;color:#ddd;margin-bottom:15px;"></i>
+                        <h3>No donors found</h3>
+                        <p>Be the first to add a donor!</p>
+                    </div>
+                `;
+            }
         }
         
         // Initialize app
@@ -772,14 +860,18 @@
         // State
         let donors = [];
         let selectedGroup = 'all';
+        let searchQuery = '';
         let isAdmin = localStorage.getItem('cslAdmin') === 'true';
-        const ADMIN_PASS = "vishnu425";
+        const ADMIN_PASS = "4250";
         let currentAction = null;
         let donorToDelete = null;
         
         // DOM Elements
         const elems = {
             donorList: document.getElementById('donorList'),
+            searchInput: document.getElementById('searchInput'),
+            searchBtn: document.getElementById('searchBtn'),
+            clearSearchBtn: document.getElementById('clearSearchBtn'),
             addBtn: document.getElementById('addBtn'),
             loginBtn: document.getElementById('loginBtn'),
             logoutBtn: document.getElementById('logoutBtn'),
@@ -817,6 +909,34 @@
                 selectedGroup = btn.dataset.group;
                 renderDonors();
             });
+        });
+
+        // Search functionality
+        function applySearch(shouldBlur = false) {
+            searchQuery = elems.searchInput.value;
+            if (searchQuery.trim().length > 0) {
+                elems.clearSearchBtn.classList.remove('hidden');
+            } else {
+                elems.clearSearchBtn.classList.add('hidden');
+            }
+            renderDonors();
+            if (shouldBlur) {
+                elems.searchInput.blur();
+            }
+        }
+
+        elems.searchInput.addEventListener('input', () => applySearch(false));
+        elems.searchBtn.addEventListener('click', () => applySearch(true));
+        elems.searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                applySearch(true);
+            }
+        });
+        elems.clearSearchBtn.addEventListener('click', () => {
+            elems.searchInput.value = '';
+            applySearch(false);
+            elems.searchInput.focus();
         });
         
         // Add Button
@@ -992,7 +1112,6 @@
         
         // Function to copy mobile number to clipboard (improved version)
         function copyToClipboard(text) {
-            // Create a temporary textarea element
             const textarea = document.createElement('textarea');
             textarea.value = text;
             textarea.style.position = 'fixed';
@@ -1004,16 +1123,13 @@
                 textarea.select();
                 textarea.setSelectionRange(0, textarea.value.length);
                 
-                // Try using modern clipboard API first
                 if (navigator.clipboard && navigator.clipboard.writeText) {
                     navigator.clipboard.writeText(text).then(() => {
                         showConfirm('Mobile number copied to clipboard!');
-                    }).catch(err => {
-                        // Fallback to execCommand
+                    }).catch(() => {
                         fallbackCopy(text);
                     });
                 } else {
-                    // Fallback for older browsers
                     fallbackCopy(text);
                 }
             } catch (err) {
@@ -1039,17 +1155,26 @@
         }
         
         function renderDonors() {
-            const filtered = selectedGroup === 'all' ? donors : donors.filter(d => d.bloodGroup === selectedGroup);
-            const sorted = filtered.sort((a,b) => new Date(a.lastDonation || 0) - new Date(b.lastDonation || 0));
+            const query = searchQuery.trim().toLowerCase();
+            const filtered = donors.filter(d => {
+                const matchesGroup = selectedGroup === 'all' || d.bloodGroup === selectedGroup;
+                if (!matchesGroup) return false;
+                if (!query) return true;
+                return [d.name, d.cslCode, d.mobile1, d.mobile2, d.bloodGroup]
+                    .some(field => (field || '').toString().toLowerCase().includes(query));
+            });
+            const sorted = [...filtered].sort((a, b) => new Date(a.lastDonation || 0) - new Date(b.lastDonation || 0));
+            
+            updateRecentBanner();
+            updateDonorStats();
             
             if (sorted.length === 0) {
-                showEmptyState();
+                showEmptyState(donors.length > 0);
                 return;
             }
             
             let html = '<div class="donor-grid">';
             sorted.forEach(d => {
-                // Check if 90 days passed
                 const lastDate = d.lastDonation ? new Date(d.lastDonation) : new Date(0);
                 const daysSince = Math.floor((new Date() - lastDate) / (1000 * 60 * 60 * 24));
                 const canDonate = daysSince >= 90;
@@ -1099,8 +1224,6 @@
             });
             html += '</div>';
             elems.donorList.innerHTML = html;
-            updateRecentBanner();
-            updateDonorStats();
         }
         
         function updateDate(id) {
