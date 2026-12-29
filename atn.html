@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="manifest" href="manifest-atn.json?v=3.4">
+    <link rel="manifest" href="manifest-atn.json?v=3.5">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-21G1BS7S3S"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -11,7 +11,7 @@
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Attendance Register 2025-2026</title>
+    <title>Attendance Register 2025-2027</title>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -431,6 +431,13 @@
             color: var(--primary);
         }
 
+        .holiday-badge {
+            font-size: 12px;
+            color: var(--danger);
+            font-weight: 600;
+            margin-top: 3px;
+        }
+
         .message-buttons {
             display: flex;
             justify-content: flex-end;
@@ -513,7 +520,7 @@
         <img src="https://i.ibb.co/BYPxNBB/Screenshot-20250529-141452-CSL-Calculations.jpg" alt="Top Image" class="top-img">
     </a>
 
-    <div class="sub-title">Attendance Register 2025-2026</div>
+    <div class="sub-title">Attendance Register 2025-2027</div>
 
     <div class="container">
         <div class="tabs">
@@ -615,7 +622,7 @@
     </div>
 
     <div class="bottom-padding"></div>
-    <div class="footer">VT@Soft Systems © 2026 | Version 3.4</div>
+    <div class="footer">VT@Soft Systems © 2027 | Version 3.5</div>
 
     <script>
         // ======================= FIREBASE CONFIG =======================
@@ -664,6 +671,32 @@
             "2026-10-02": "Gandhi Jayanthi",
             "2026-10-21": "Vijayadasami",
             "2026-12-25": "Christmas"
+        };
+
+        const holidays2027 = {
+            "2027-01-26": "Republic Day",
+            "2027-03-06": "Maha Sivarathri",
+            "2027-03-10": "Id-ul-Fitr (Ramzan)",
+            "2027-03-25": "Maundy Thursday",
+            "2027-03-26": "Good Friday",
+            "2027-04-15": "Vishu",
+            "2027-05-01": "May Day",
+            "2027-05-17": "Id-ul-Ad'ha (Bakrid)",
+            "2027-09-13": "Third Onam",
+            "2027-09-15": "Sree Narayana Guru Jayanthi",
+            "2027-10-02": "Gandhi Jayanthi",
+            "2027-10-28": "Deepavali"
+        };
+
+        const holidays2028 = {
+            "2028-01-26": "Republic Day"
+        };
+
+        const holidaysByYear = {
+            2025: holidays2025,
+            2026: holidays2026,
+            2027: holidays2027,
+            2028: holidays2028
         };
 
         const shiftTimes = {
@@ -716,6 +749,17 @@
         let cachedMonthKey = null;
 
         // ======================= HELPER FUNCTIONS =======================
+        function formatDateStr(year, month, day) {
+            return year + '-' + String(month + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+        }
+
+        function parseLocalDate(dateStr) {
+            if (!dateStr || typeof dateStr !== 'string') return new Date(NaN);
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return new Date(NaN);
+            return new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+        }
+
         function getMonthKey(year, month) {
             return year + '-' + String(month + 1).padStart(2, '0');
         }
@@ -764,7 +808,7 @@
             };
             const targetMonthKey = getMonthKey(year, month);
             for (let dateStr in attendanceData) {
-                const date = new Date(dateStr);
+                const date = parseLocalDate(dateStr);
                 if (isNaN(date.getTime())) continue;
                 const recordMonthKey = getMonthKey(date.getFullYear(), date.getMonth());
                 if (recordMonthKey < targetMonthKey) {
@@ -807,14 +851,14 @@
         // ======================= EL AUTO-INCREMENT =======================
         function updateEarnedLeave() {
             const todayDate = new Date();
-            const lastIncDate = new Date(employeeData.lastIncrementDate);
+            const lastIncDate = parseLocalDate(employeeData.lastIncrementDate);
+            if (isNaN(lastIncDate.getTime())) return;
             let monthsDiff = (todayDate.getFullYear() - lastIncDate.getFullYear()) * 12 + 
                              (todayDate.getMonth() - lastIncDate.getMonth());
             if (monthsDiff > 0) {
                 employeeData.elTotal = (parseFloat(employeeData.elTotal) || 0) + (monthsDiff * 2.5);
-                const newIncDate = new Date(todayDate.getFullYear(), todayDate.getMonth(), 1);
-                employeeData.lastIncrementDate = newIncDate.toISOString().split('T')[0];
-                employeeData.lastUpdate = todayDate.toISOString().split('T')[0];
+                employeeData.lastIncrementDate = formatDateStr(todayDate.getFullYear(), todayDate.getMonth(), 1);
+                employeeData.lastUpdate = formatDateStr(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate());
                 try {
                     localStorage.setItem('employeeData', JSON.stringify(employeeData));
                 } catch(e) {}
@@ -836,20 +880,39 @@
                         if (satCount === 4) fourthSat = day;
                     }
                 }
-                if (secondSat) weekends.push(year + '-' + String(month + 1).padStart(2, '0') + '-' + String(secondSat).padStart(2, '0'));
-                if (fourthSat) weekends.push(year + '-' + String(month + 1).padStart(2, '0') + '-' + String(fourthSat).padStart(2, '0'));
+                if (secondSat) weekends.push(formatDateStr(year, month, secondSat));
+                if (fourthSat) weekends.push(formatDateStr(year, month, fourthSat));
             }
             return weekends;
         }
 
-        const weekends2025 = getWeekendDates(2025);
-        const weekends2026 = getWeekendDates(2026);
+        const weekendsByYear = {
+            2025: getWeekendDates(2025),
+            2026: getWeekendDates(2026),
+            2027: getWeekendDates(2027),
+            2028: getWeekendDates(2028)
+        };
 
         function isHoliday(dateStr, dayOfWeek) {
             if (dayOfWeek === 0) return true;
-            const holidays = currentYear === 2025 ? holidays2025 : holidays2026;
-            const weekends = currentYear === 2025 ? weekends2025 : weekends2026;
-            return holidays[dateStr] || (weekends.indexOf(dateStr) !== -1);
+            const year = parseInt(dateStr.substring(0, 4), 10);
+            const holidays = holidaysByYear[year] || {};
+            const weekends = weekendsByYear[year] || [];
+            return Boolean(holidays[dateStr]) || (weekends.indexOf(dateStr) !== -1);
+        }
+
+        function getHolidayName(dateStr) {
+            const year = parseInt(dateStr.substring(0, 4), 10);
+            const holidays = holidaysByYear[year] || {};
+            if (holidays[dateStr]) return holidays[dateStr];
+            const dateObj = parseLocalDate(dateStr);
+            if (isNaN(dateObj.getTime())) return '';
+            if (dateObj.getDay() === 0) return 'Sunday';
+            const weekends = weekendsByYear[year] || [];
+            if (weekends.indexOf(dateStr) !== -1) {
+                return dateObj.getDate() <= 14 ? 'Second Saturday' : 'Fourth Saturday';
+            }
+            return '';
         }
 
         // ======================= UI & MODAL HELPERS =======================
@@ -935,8 +998,9 @@
 
         function formatTimeFromHours(decimalHours) {
             if (!decimalHours || isNaN(decimalHours)) return '';
-            const hours = Math.floor(decimalHours);
-            const minutes = Math.round((decimalHours - hours) * 60);
+            const totalMinutes = Math.round(decimalHours * 60);
+            const hours = Math.floor(totalMinutes / 60);
+            const minutes = totalMinutes % 60;
             return hours + '.' + String(minutes).padStart(2, '0');
         }
 
@@ -958,8 +1022,15 @@
             if (month < 0) { newMonth = 11; newYear = currentYear - 1; }
             else if (month > 11) { newMonth = 0; newYear = currentYear + 1; }
             else { newMonth = month; }
-            if (newYear < 2025) newYear = 2025;
-            if (newYear > 2026) newYear = 2026;
+
+            // Allow navigation from Jan 2025 to Jan 2028
+            if (newYear < 2025) {
+                newYear = 2025;
+                newMonth = 0;
+            } else if (newYear > 2028 || (newYear === 2028 && newMonth > 0)) {
+                newYear = 2028;
+                newMonth = 0;
+            }
             currentYear = newYear;
             currentMonth = newMonth;
             
@@ -990,7 +1061,7 @@
                     if ((i === 0 && j < firstDay) || date > daysInMonth) {
                         calendarHTML += '<div class="day" style="background:#f8fafc;border-color:transparent;"></div>';
                     } else {
-                        const dateStr = currentYear + '-' + String(currentMonth + 1).padStart(2, '0') + '-' + String(date).padStart(2, '0');
+                        const dateStr = formatDateStr(currentYear, currentMonth, date);
                         let classes = 'day';
                         if (isHoliday(dateStr, j)) classes += ' holiday';
                         if (today.getFullYear() === currentYear && today.getMonth() === currentMonth && today.getDate() === date) {
@@ -1042,12 +1113,12 @@
             let hasNextMonthEntries = false;
 
             for (let dateStr in attendanceData) {
-                const date = new Date(dateStr);
+                const date = parseLocalDate(dateStr);
                 if (isNaN(date.getTime())) continue;
                 const otVal = parseFloat(attendanceData[dateStr].ot) || 0;
                 if (date >= otStartDate && date < otEndDate) totalOT += otVal;
                 if (date >= quarterStart && date < quarterEnd) quarterlyOT += otVal;
-                if (date >= nextMonthStart && date < nextMonthEnd) {
+                if (date >= nextMonthStart && date < nextMonthEnd && otVal > 0) {
                     nextMonthTotalOT += otVal;
                     hasNextMonthEntries = true;
                 }
@@ -1066,16 +1137,16 @@
                 <div class="summary-grid">
                     <div class="summary-card">
                         <div class="label">Monthly OT</div>
-                        <div class="val">${formatTimeFromHours(totalOT)} hrs</div>
+                        <div class="val">${formatTimeFromHours(totalOT) || '0.00'} hrs</div>
                     </div>
                     <div class="summary-card">
                         <div class="label">Quarterly OT</div>
-                        <div class="val">${formatTimeFromHours(quarterlyOT)} hrs <span class="ot-remaining">${otRemainingDisplay}</span></div>
+                        <div class="val">${formatTimeFromHours(quarterlyOT) || '0.00'} hrs <span class="ot-remaining">${otRemainingDisplay}</span></div>
                     </div>
                     ${hasNextMonthEntries ? `
                     <div class="summary-card full-width">
                         <div class="label">Next Month OT</div>
-                        <div class="val">${formatTimeFromHours(nextMonthTotalOT)} hrs</div>
+                        <div class="val">${formatTimeFromHours(nextMonthTotalOT) || '0.00'} hrs</div>
                     </div>` : ''}
                     <div class="summary-card full-width">
                         <div class="label">Leave Status (Used / Balance)</div>
@@ -1101,6 +1172,7 @@
             const data = attendanceData[dateStr] || {};
             const defaultTimes = shiftTimes[data.shift] || { start: '', end: '' };
             const bal = getLeaveBalanceForCurrentMonth();
+            const holidayName = getHolidayName(dateStr);
             
             // Adjust balance for the selected day in case user wants to change existing leave
             let adjustedBal = { ...bal };
@@ -1115,7 +1187,10 @@
             
             let popupHTML = `
                 <div class="modal-content">
-                    <div class="modal-header">Duty Punch: ${dateStr}</div>
+                    <div class="modal-header">
+                        Duty Punch: ${dateStr}
+                        ${holidayName ? `<div class="holiday-badge">${holidayName}</div>` : ''}
+                    </div>
                     <div class="settings-row">
                         <label for="shift">Shift:</label>
                         <select id="shift" onchange="setDefaultTimes()">
@@ -1239,7 +1314,7 @@
         }
 
         // ======================= CLOUD SYNC =======================
-        async function autoSyncCurrentMonth() {
+        async function autoSyncCurrentMonth(force = false) {
             if (!db || !employeeData.userId) return false;
             const monthKey = getMonthKey(currentYear, currentMonth);
             let lastAutoSync = null;
@@ -1248,7 +1323,7 @@
             } catch(e) {}
             
             const now = Date.now();
-            if (lastAutoSync && (now - parseInt(lastAutoSync) < 3600000)) return false;
+            if (!force && lastAutoSync && (now - parseInt(lastAutoSync) < 3600000)) return false;
             try {
                 updateSyncStatus('Auto-syncing...');
                 const docRef = db.collection("attendance_records").doc(employeeData.userId).collection("months").doc(monthKey);
@@ -1271,7 +1346,7 @@
                         cloudDataLoaded = true;
                     }
                 }
-                await saveCurrentMonthToCloud();
+                await saveCurrentMonthToCloud(force);
                 try {
                     localStorage.setItem('lastAutoSync_' + monthKey, now.toString());
                 } catch(e) {}
@@ -1284,9 +1359,10 @@
             }
         }
 
-        async function saveCurrentMonthToCloud() {
-            if (!db || !employeeData.userId || syncInProgress) return;
-            syncInProgress = true;
+        async function saveCurrentMonthToCloud(skipLock = false) {
+            if (!db || !employeeData.userId || (!skipLock && syncInProgress)) return;
+            const manageLock = !skipLock;
+            if (manageLock) syncInProgress = true;
             const syncBtn = document.getElementById('syncBtn');
             if (syncBtn) syncBtn.disabled = true;
             try {
@@ -1304,7 +1380,7 @@
             } catch (error) {
                 updateSyncStatus('Save failed');
             } finally {
-                syncInProgress = false;
+                if (manageLock) syncInProgress = false;
                 if (syncBtn) syncBtn.disabled = false;
             }
         }
@@ -1379,7 +1455,7 @@
             syncInProgress = true;
             updateSyncStatus('Syncing...');
             try {
-                await autoSyncCurrentMonth();
+                await autoSyncCurrentMonth(true);
                 updateSyncStatus('Synced successfully');
                 setTimeout(() => updateSyncStatus('Ready'), 2000);
             } catch (error) {
@@ -1470,14 +1546,24 @@
         function generateMonthlyPDF() {
             try {
                 const monthName = new Date(currentYear, currentMonth).toLocaleString('default', { month: 'long' });
+                const prevMonth = currentMonth === 0 ? 11 : currentMonth - 1;
+                const prevYear = currentMonth === 0 ? currentYear - 1 : currentYear;
+                const prevMonthShort = new Date(prevYear, prevMonth).toLocaleString('default', { month: 'short' });
+                const currMonthShort = new Date(currentYear, currentMonth).toLocaleString('default', { month: 'short' });
+
+                const startDate = new Date(prevYear, prevMonth, 20);
+                const endDate = new Date(currentYear, currentMonth, 19);
+
                 let tableData = [];
                 let totalLeave = 0, totalOT = 0, totalPresent = 0;
-                const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-                for (let d = 1; d <= daysInMonth; d++) {
-                    const dateStr = currentYear + '-' + String(currentMonth + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+
+                for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
+                    const y = d.getFullYear();
+                    const m = d.getMonth();
+                    const day = d.getDate();
+                    const dateStr = formatDateStr(y, m, day);
                     const data = attendanceData[dateStr] || {};
-                    const dateObj = new Date(currentYear, currentMonth, d);
-                    const isHol = isHoliday(dateStr, dateObj.getDay());
+                    const isHol = isHoliday(dateStr, d.getDay());
                     const leaveStr = data.leave ? (data.leave + (data.halfDay === 'Yes' ? ' (Half)' : '')) : (isHol ? 'Holiday' : '');
                     if (data.leave) totalLeave += getLeaveDeduction(data.leave, data.halfDay);
                     else if (data.inPunch && data.outPunch && !isHol) totalPresent += 1;
@@ -1490,10 +1576,14 @@
                     });
                 }
                 const pdfData = {
-                    name: employeeData.name || 'Unknown', code: employeeData.code || 'Unknown',
-                    month: monthName + ' ' + currentYear, table: tableData,
-                    totalLeave: totalLeave.toFixed(1), totalOT: formatTimeFromHours(totalOT),
-                    totalPresent: totalPresent
+                    name: employeeData.name || 'Unknown',
+                    code: employeeData.code || 'Unknown',
+                    month: `${monthName} ${currentYear} (20 ${prevMonthShort} - 19 ${currMonthShort})`,
+                    table: tableData,
+                    totalLeave: totalLeave.toFixed(1),
+                    totalOT: formatTimeFromHours(totalOT) || '0.00',
+                    totalPresent: totalPresent,
+                    watermark: 'VT@Soft 2027'
                 };
                 const encodedData = encodeURIComponent(JSON.stringify(pdfData));
                 window.location.href = `openchrome://vishnuputhur.github.io/cslv2/atnpdf.html?data=${encodedData}`;
@@ -1531,7 +1621,7 @@
 
     <script>
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw-atn.js?v=3.4');
+        navigator.serviceWorker.register('sw-atn.js?v=3.5');
       }
     </script>
 </body>
