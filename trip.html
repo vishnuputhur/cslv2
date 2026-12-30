@@ -14,9 +14,6 @@
     gtag('config', 'G-21G1BS7S3S');
   </script>
 
-  <!-- Excel Export Library (CDN with offline CSV fallback) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
-
   <style>
     :root {
       --primary: #0f766e;
@@ -71,17 +68,17 @@
     .header-inner {
       width: 100%;
       max-width: 760px;
-      padding: 0 14px;
+      padding: 0 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .brand-block { min-width: 0; flex: 1; }
 
     .event-title {
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 700;
       margin: 0;
       white-space: nowrap;
@@ -98,15 +95,26 @@
       text-overflow: ellipsis;
     }
 
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
     .header-btn {
       background: rgba(255, 255, 255, 0.18);
       border: 1px solid rgba(255, 255, 255, 0.3);
       color: #fff;
       border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 600;
+      padding: 6px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .header-btn:active {
+      background: rgba(255, 255, 255, 0.3);
     }
 
     /* Main Layout */
@@ -118,6 +126,38 @@
 
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
+
+    /* Event Action Bar */
+    .event-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .ev-bar-btn {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      font-family: inherit;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ev-bar-btn.save-accent {
+      background: #f0fdfa;
+      border-color: #5eead4;
+      color: var(--primary-dark);
+    }
+
+    .ev-bar-btn:active { transform: scale(0.98); }
 
     .card {
       background: var(--card);
@@ -150,6 +190,7 @@
       padding: 2px 8px;
       font-size: 11px;
       font-weight: 600;
+      white-space: nowrap;
     }
 
     /* KPI Grid */
@@ -440,6 +481,10 @@
 
     .list-row.unpaid-highlight { border-left: 3.5px solid var(--red); }
     .list-row.paid-highlight { border-left: 3.5px solid var(--green); }
+    .list-row.active-event-row {
+      border: 1.5px solid var(--primary);
+      background: #f0fdfa;
+    }
 
     .row-top {
       display: flex;
@@ -448,7 +493,7 @@
       gap: 8px;
     }
 
-    .row-title { font-weight: 700; font-size: 13.5px; }
+    .row-title { font-weight: 700; font-size: 13.5px; word-break: break-word; }
     .row-amount { font-weight: 800; font-size: 14.5px; white-space: nowrap; }
 
     .row-meta {
@@ -506,6 +551,16 @@
       color: var(--muted);
       padding: 18px 10px;
       font-size: 13px;
+    }
+
+    .hint-note {
+      font-size: 11.5px;
+      color: #475569;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin-top: 9px;
     }
 
     /* Fixed Bottom Nav + VT Soft 2027 Footer */
@@ -587,7 +642,7 @@
 
     .modal-box {
       width: 100%;
-      max-width: 430px;
+      max-width: 440px;
       max-height: 90vh;
       overflow-y: auto;
       background: #fff;
@@ -647,7 +702,7 @@
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     @media print {
-      .app-header, .app-footer, .export-controls, .no-print, .toolbar, .filter-pills, .row-actions {
+      .app-header, .app-footer, .export-controls, .event-bar, .no-print, .toolbar, .filter-pills, .row-actions {
         display: none !important;
       }
       body { background: #fff; }
@@ -664,10 +719,13 @@
   <header class="app-header">
     <div class="header-inner">
       <div class="brand-block">
-        <h1 class="event-title" id="eventTitleDisplay">Group Expense Manager</h1>
+        <h1 class="event-title" id="eventTitleDisplay">Group Expense Sheet</h1>
         <div class="event-sub" id="eventDateDisplay">Income, Expense &amp; Balance Sheet</div>
       </div>
-      <button type="button" class="header-btn" id="editEventBtn">Edit Event</button>
+      <div class="header-actions">
+        <button type="button" class="header-btn" id="editEventBtn">Edit</button>
+        <button type="button" class="header-btn" id="openEventsHeaderBtn">Events</button>
+      </div>
     </div>
   </header>
 
@@ -675,6 +733,14 @@
 
     <!-- ================= TAB 1: BALANCE SHEET ================= -->
     <section id="tab-summary" class="tab-panel active">
+
+      <!-- Quick Save / New / Saved Events Bar -->
+      <div class="event-bar no-print">
+        <button type="button" class="ev-bar-btn save-accent" id="btnQuickSaveEvent">Save Event</button>
+        <button type="button" class="ev-bar-btn" id="btnNewEvent">+ New Event</button>
+        <button type="button" class="ev-bar-btn" id="btnSavedEvents">Saved (1)</button>
+      </div>
+
       <div class="kpi-grid">
         <div class="kpi-box">
           <div class="kpi-label">Total Collected</div>
@@ -897,6 +963,9 @@
           <button type="button" class="btn btn-outline" id="btnCopyReport">Copy Text</button>
           <button type="button" class="btn btn-outline" id="btnPrint">Print / Save PDF</button>
         </div>
+        <div class="hint-note">
+          Inside the APK, both <strong>PDF</strong> and <strong>Excel (.xlsx)</strong> open in <strong>Google Chrome</strong> and download automatically.
+        </div>
       </div>
 
       <div class="card">
@@ -908,13 +977,15 @@
 
       <div class="card export-controls">
         <div class="card-header">
-          <h2 class="card-title">Backup &amp; Reset</h2>
+          <h2 class="card-title">Saved Events &amp; Backup</h2>
         </div>
         <div class="export-grid">
-          <button type="button" class="btn btn-outline" id="btnBackupJson">Backup (.json)</button>
+          <button type="button" class="btn btn-primary" id="btnManageEventsReports">Manage Saved Events</button>
+          <button type="button" class="btn btn-outline" id="btnDemoFromReports">Load Sample Event</button>
+          <button type="button" class="btn btn-outline" id="btnBackupJson">Backup All (.json)</button>
           <button type="button" class="btn btn-outline" id="btnRestoreJson">Restore (.json)</button>
-          <button type="button" class="btn btn-outline" id="btnDemoFromReports">Load Sample</button>
-          <button type="button" class="btn btn-danger-outline" id="btnResetAll">Clear All Data</button>
+          <button type="button" class="btn btn-danger-outline" id="btnClearCurrent">Clear This Event</button>
+          <button type="button" class="btn btn-danger-outline" id="btnResetAll">Delete All Events</button>
         </div>
         <input type="file" id="restoreFileInput" accept=".json,application/json" style="display:none;" />
       </div>
@@ -963,8 +1034,12 @@
     (function () {
       'use strict';
 
-      const STORAGE_KEY = 'vt_soft_2027_group_expense_v2';
-      let state = loadState();
+      const LEGACY_KEY = 'vt_soft_2027_group_expense_v2';
+      const EVENTS_KEY = 'vt_soft_2027_trip_events_v3';
+      const CHROME_EXPORT_BASE = 'openchrome://vishnuputhur.github.io/cslv2/pdf_trip.html';
+
+      let store = loadStore();
+      let state = getActiveEvent();
       let memberFilter = 'all';
 
       /* ---------- Helpers ---------- */
@@ -977,6 +1052,13 @@
         if (!iso) return '-';
         const p = String(iso).split('-');
         return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : iso;
+      }
+
+      function fmtTimeStamp(ts) {
+        if (!ts) return '';
+        const d = new Date(ts);
+        return d.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
+          ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
       }
 
       function uid(prefix) {
@@ -1008,7 +1090,7 @@
       }
 
       function safeFile(s) {
-        return String(s || 'Balance_Sheet').replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'Balance_Sheet';
+        return String(s || 'Trip_Backup').replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'Trip_Backup';
       }
 
       function waUrl(phone, text) {
@@ -1023,39 +1105,121 @@
         el.textContent = msg;
         el.classList.add('show');
         clearTimeout(toast._t);
-        toast._t = setTimeout(() => el.classList.remove('show'), 2400);
+        toast._t = setTimeout(() => el.classList.remove('show'), 2500);
       }
 
-      /* ---------- Storage ---------- */
-      function defaultState() {
+      /* ---------- Multi-Event Storage ---------- */
+      function createBlankEvent(name, date) {
         return {
-          eventName: 'Group Expense Sheet',
-          eventDate: todayIso(),
+          id: uid('ev'),
+          eventName: name || 'Group Expense Sheet',
+          eventDate: date || todayIso(),
+          updatedAt: Date.now(),
           participants: [],
           advances: [],
           expenses: []
         };
       }
 
-      function loadState() {
+      function normalizeEvent(ev) {
+        return {
+          id: ev && ev.id ? String(ev.id) : uid('ev'),
+          eventName: ev && ev.eventName ? String(ev.eventName) : 'Group Expense Sheet',
+          eventDate: ev && ev.eventDate ? String(ev.eventDate) : todayIso(),
+          updatedAt: ev && ev.updatedAt ? Number(ev.updatedAt) : Date.now(),
+          participants: ev && Array.isArray(ev.participants) ? ev.participants : [],
+          advances: ev && Array.isArray(ev.advances) ? ev.advances : [],
+          expenses: ev && Array.isArray(ev.expenses) ? ev.expenses : []
+        };
+      }
+
+      function loadStore() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return defaultState();
-          const p = JSON.parse(raw);
-          return {
-            eventName: p.eventName || 'Group Expense Sheet',
-            eventDate: p.eventDate || todayIso(),
-            participants: Array.isArray(p.participants) ? p.participants : [],
-            advances: Array.isArray(p.advances) ? p.advances : [],
-            expenses: Array.isArray(p.expenses) ? p.expenses : []
-          };
-        } catch (e) {
-          return defaultState();
+          const raw = localStorage.getItem(EVENTS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.events) && parsed.events.length > 0) {
+              const events = parsed.events.map(normalizeEvent);
+              const activeEventId = events.some(e => e.id === parsed.activeEventId)
+                ? parsed.activeEventId
+                : events[0].id;
+              return { activeEventId, events };
+            }
+          }
+        } catch (e) {}
+
+        // Migrate existing single-event data from previous version (v2)
+        try {
+          const legacyRaw = localStorage.getItem(LEGACY_KEY);
+          if (legacyRaw) {
+            const legacy = JSON.parse(legacyRaw);
+            const migrated = normalizeEvent({
+              id: uid('ev'),
+              eventName: legacy.eventName || 'Group Expense Sheet',
+              eventDate: legacy.eventDate || todayIso(),
+              updatedAt: Date.now(),
+              participants: legacy.participants,
+              advances: legacy.advances,
+              expenses: legacy.expenses
+            });
+            const initStore = { activeEventId: migrated.id, events: [migrated] };
+            localStorage.setItem(EVENTS_KEY, JSON.stringify(initStore));
+            return initStore;
+          }
+        } catch (e) {}
+
+        const blank = createBlankEvent('Group Expense Sheet', todayIso());
+        const fresh = { activeEventId: blank.id, events: [blank] };
+        try { localStorage.setItem(EVENTS_KEY, JSON.stringify(fresh)); } catch (e) {}
+        return fresh;
+      }
+
+      function getActiveEvent() {
+        let ev = store.events.find(e => e.id === store.activeEventId);
+        if (!ev) {
+          if (!store.events.length) {
+            ev = createBlankEvent('Group Expense Sheet', todayIso());
+            store.events.push(ev);
+          } else {
+            ev = store.events[0];
+          }
+          store.activeEventId = ev.id;
         }
+        return ev;
       }
 
       function saveState() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        state.updatedAt = Date.now();
+        const idx = store.events.findIndex(e => e.id === state.id);
+        if (idx >= 0) store.events[idx] = state;
+        else store.events.push(state);
+        store.activeEventId = state.id;
+        try {
+          localStorage.setItem(EVENTS_KEY, JSON.stringify(store));
+          // Keep legacy mirror updated safely
+          localStorage.setItem(LEGACY_KEY, JSON.stringify({
+            eventName: state.eventName,
+            eventDate: state.eventDate,
+            participants: state.participants,
+            advances: state.advances,
+            expenses: state.expenses
+          }));
+        } catch (err) {
+          toast('Storage full! Export a backup (.json).');
+        }
+      }
+
+      function switchToEvent(eventId) {
+        const target = store.events.find(e => e.id === eventId);
+        if (!target) return;
+        store.activeEventId = target.id;
+        state = target;
+        try { localStorage.setItem(EVENTS_KEY, JSON.stringify(store)); } catch (e) {}
+        memberFilter = 'all';
+        document.getElementById('memberSearch').value = '';
+        document.getElementById('expSearch').value = '';
+        renderAll();
+        toast('Opened: ' + state.eventName);
       }
 
       function nameOf(id) {
@@ -1065,10 +1229,14 @@
       }
 
       /* ---------- Calculations ---------- */
-      function compute() {
-        const members = state.participants;
+      function compute(evInput) {
+        const ev = evInput || state;
+        const members = ev.participants || [];
         const n = members.length;
-        const totalExpense = r2(state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0));
+        const expenses = ev.expenses || [];
+        const advances = ev.advances || [];
+
+        const totalExpense = r2(expenses.reduce((s, e) => s + Number(e.amount || 0), 0));
         const sharePerPerson = n > 0 ? r2(totalExpense / n) : 0;
 
         const advMap = {};
@@ -1078,13 +1246,13 @@
           selfSpentMap[m.id] = 0;
         });
 
-        state.advances.forEach(a => {
+        advances.forEach(a => {
           if (Object.prototype.hasOwnProperty.call(advMap, a.participantId)) {
             advMap[a.participantId] += Number(a.amount || 0);
           }
         });
 
-        state.expenses.forEach(e => {
+        expenses.forEach(e => {
           if (Object.prototype.hasOwnProperty.call(selfSpentMap, e.paidBy)) {
             selfSpentMap[e.paidBy] += Number(e.amount || 0);
           }
@@ -1093,13 +1261,13 @@
         const totalAdvance = r2(Object.values(advMap).reduce((s, v) => s + v, 0));
         const totalSelfSpent = r2(Object.values(selfSpentMap).reduce((s, v) => s + v, 0));
         const totalCollected = r2(totalAdvance + totalSelfSpent);
-        const overallBalance = r2(totalCollected - totalExpense); // + Excess (Green), - Short (Red)
+        const overallBalance = r2(totalCollected - totalExpense);
 
         const accounts = members.map(m => {
           const advance = r2(advMap[m.id] || 0);
           const selfSpent = r2(selfSpentMap[m.id] || 0);
           const paid = r2(advance + selfSpent);
-          const balance = r2(paid - (n > 0 ? totalExpense / n : 0));
+          const balance = r2(paid - sharePerPerson);
           return {
             id: m.id,
             name: m.name,
@@ -1124,14 +1292,23 @@
           }
         });
 
-        const expenseRows = [...state.expenses]
-          .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
-          .map(e => ({
-            date: e.date,
-            label: e.particulars + (e.paidBy && e.paidBy !== 'GROUP' && e.paidBy !== 'POOL' ? ' [' + nameOf(e.paidBy) + ']' : ''),
-            remark: e.remark || '',
-            amount: r2(e.amount)
-          }));
+        const localNameOf = (id) => {
+          if (id === 'GROUP' || id === 'POOL') return 'Collected Cash';
+          const p = members.find(x => x.id === id);
+          return p ? p.name : 'Unknown';
+        };
+
+        const sortedExpenses = [...expenses].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        const expenseRows = sortedExpenses.map(e => ({
+          date: e.date,
+          particulars: e.particulars,
+          paidByName: localNameOf(e.paidBy),
+          label: e.particulars + (e.paidBy && e.paidBy !== 'GROUP' && e.paidBy !== 'POOL' ? ' [' + localNameOf(e.paidBy) + ']' : ''),
+          remark: e.remark || '',
+          amount: r2(e.amount)
+        }));
+
+        const sortedAdvances = [...advances].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
 
         return {
           count: n,
@@ -1145,7 +1322,9 @@
           paidAccounts: accounts.filter(a => a.advancePaid),
           unpaidAccounts: accounts.filter(a => !a.advancePaid),
           incomeRows,
-          expenseRows
+          expenseRows,
+          sortedAdvances,
+          localNameOf
         };
       }
 
@@ -1187,6 +1366,135 @@
       document.getElementById('modalCloseBtn').onclick = closeModal;
       overlay.onclick = (e) => { if (e.target === overlay) closeModal(); };
 
+      /* ---------- Multi-Event Modals ---------- */
+      function openNewEventModal() {
+        openModal(
+          'Create New Event',
+          '<div class="form-grid">' +
+            '<div class="field"><label>Event / Trip Name *</label><input type="text" id="neName" placeholder="e.g., Munnar Trip, Onam Fund" /></div>' +
+            '<div class="field"><label>Event Date</label><input type="date" id="neDate" value="' + todayIso() + '" /></div>' +
+          '</div>' +
+          '<div class="hint-note">Your current event (<strong>' + esc(state.eventName) + '</strong>) stays safely saved in <strong>Saved Events</strong>.</div>',
+          [
+            { label: 'Cancel', cls: 'btn-outline' },
+            {
+              label: 'Create Event',
+              cls: 'btn-primary',
+              onClick: () => {
+                const name = document.getElementById('neName').value.trim();
+                if (!name) { toast('Enter event name.'); return false; }
+                const date = document.getElementById('neDate').value || todayIso();
+                saveState(); // ensure current event is persisted
+                const fresh = createBlankEvent(name, date);
+                store.events.push(fresh);
+                store.activeEventId = fresh.id;
+                state = fresh;
+                saveState();
+                memberFilter = 'all';
+                document.getElementById('memberSearch').value = '';
+                document.getElementById('expSearch').value = '';
+                renderAll();
+                toast('Created: ' + name);
+              }
+            }
+          ]
+        );
+      }
+
+      function openSavedEventsModal() {
+        const sorted = [...store.events].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        const listHtml = sorted.map(ev => {
+          const isCurrent = ev.id === state.id;
+          const metrics = compute(ev);
+          const balCls = metrics.overallBalance < -0.004 ? 'text-red' : 'text-green';
+          const balText = (metrics.overallBalance < -0.004 ? 'Short ' : 'Bal ') + fmt(metrics.overallBalance);
+          return '<div class="list-row ' + (isCurrent ? 'active-event-row' : '') + '">' +
+            '<div class="row-top">' +
+              '<div>' +
+                '<div class="row-title">' + esc(ev.eventName) + (isCurrent ? ' <span class="badge badge-info">OPEN</span>' : '') + '</div>' +
+                '<div class="row-meta">' +
+                  '<span>' + esc(fmtDate(ev.eventDate)) + '</span>' +
+                  '<span>' + metrics.count + ' members</span>' +
+                  '<span>Exp ' + fmt(metrics.totalExpense) + '</span>' +
+                '</div>' +
+                '<div style="font-size:10px;color:#64748b;margin-top:2px;">Saved: ' + esc(fmtTimeStamp(ev.updatedAt)) + '</div>' +
+              '</div>' +
+              '<div class="row-amount ' + balCls + '" style="font-size:12.5px;">' + balText + '</div>' +
+            '</div>' +
+            '<div class="row-actions">' +
+              (!isCurrent ? '<button type="button" class="btn btn-sm btn-primary" data-ev-act="open" data-id="' + esc(ev.id) + '">Open</button>' : '') +
+              '<button type="button" class="btn btn-sm btn-outline" data-ev-act="rename" data-id="' + esc(ev.id) + '">Edit</button>' +
+              '<button type="button" class="btn btn-sm btn-outline" data-ev-act="copy" data-id="' + esc(ev.id) + '">Duplicate</button>' +
+              '<button type="button" class="btn btn-sm btn-danger-outline" data-ev-act="delete" data-id="' + esc(ev.id) + '">Delete</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        openModal(
+          'Saved Events (' + store.events.length + ')',
+          '<div class="item-list">' + listHtml + '</div>' +
+          '<div class="hint-note">All events are automatically saved on this device.</div>',
+          [
+            { label: '+ New Event', cls: 'btn-primary', onClick: () => { setTimeout(openNewEventModal, 40); } },
+            { label: 'Close', cls: 'btn-outline' }
+          ]
+        );
+
+        document.getElementById('modalBody').onclick = (e) => {
+          const btn = e.target.closest('[data-ev-act]');
+          if (!btn) return;
+          const act = btn.dataset.evAct;
+          const id = btn.dataset.id;
+          const ev = store.events.find(x => x.id === id);
+          if (!ev) return;
+
+          if (act === 'open') {
+            closeModal();
+            switchToEvent(id);
+          } else if (act === 'rename') {
+            closeModal();
+            editEventModal(ev);
+          } else if (act === 'copy') {
+            const copy = normalizeEvent({
+              ...JSON.parse(JSON.stringify(ev)),
+              id: uid('ev'),
+              eventName: ev.eventName + ' (Copy)',
+              updatedAt: Date.now()
+            });
+            store.events.push(copy);
+            store.activeEventId = copy.id;
+            state = copy;
+            saveState();
+            renderAll();
+            closeModal();
+            toast('Duplicated as ' + copy.eventName);
+          } else if (act === 'delete') {
+            closeModal();
+            confirmBox(
+              'Delete Saved Event?',
+              'Permanently delete "' + ev.eventName + '"?',
+              'Delete',
+              () => {
+                store.events = store.events.filter(x => x.id !== id);
+                if (!store.events.length) {
+                  const blank = createBlankEvent('Group Expense Sheet', todayIso());
+                  store.events.push(blank);
+                  store.activeEventId = blank.id;
+                  state = blank;
+                } else if (state.id === id) {
+                  state = store.events[0];
+                  store.activeEventId = state.id;
+                }
+                try { localStorage.setItem(EVENTS_KEY, JSON.stringify(store)); } catch (err) {}
+                saveState();
+                renderAll();
+                toast('Event deleted.');
+              }
+            );
+          }
+        };
+      }
+
       /* ---------- Navigation & Rendering ---------- */
       function switchTab(tab) {
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
@@ -1200,6 +1508,7 @@
         const d = compute();
         document.getElementById('eventTitleDisplay').textContent = state.eventName;
         document.getElementById('eventDateDisplay').textContent = fmtDate(state.eventDate) + '  \u2022  ' + d.count + ' members';
+        document.getElementById('btnSavedEvents').textContent = 'Saved (' + store.events.length + ')';
 
         // KPIs
         document.getElementById('kpiCollected').textContent = fmt(d.totalCollected);
@@ -1459,89 +1768,45 @@
         document.getElementById('reportPreview').textContent = buildSimpleWhatsApp(dInput);
       }
 
-      /* ---------- PDF Export (Same openchrome:// script as atn.html for APK, normal open for PWA) ---------- */
-      function exportPDF() {
+      /* ---------- PDF & Excel Export (Both route via Chrome openchrome:// on APK, normal open on PWA) ---------- */
+      function buildExportPayload() {
         const d = compute();
-        const payload = {
+        return {
           n: state.eventName,
           dt: state.eventDate,
           tc: d.totalCollected,
           te: d.totalExpense,
+          ta: d.totalAdvance,
+          ts: d.totalSelfSpent,
           sp: d.sharePerPerson,
           ob: d.overallBalance,
           inc: d.incomeRows.map(r => [r.label, r.amount]),
-          exp: d.expenseRows.map(r => [r.label + (r.remark ? ' (' + r.remark + ')' : ''), r.amount]),
-          acc: d.accounts.map(a => [a.name, a.advance, a.selfSpent, a.paid, a.share, a.balance]),
+          exp: d.expenseRows.map(e => [e.date || '', e.particulars || '', e.paidByName || 'Collected Cash', e.remark || '', e.amount]),
+          adv: d.sortedAdvances.map(a => [a.date || '', nameOf(a.participantId), a.particulars || 'Advance', a.remark || '', r2(a.amount)]),
+          acc: d.accounts.map(a => [a.name, a.advance, a.selfSpent, a.paid, a.share, a.balance, a.phone || '']),
           unp: d.unpaidAccounts.map(u => u.name)
         };
+      }
 
-        const encoded = encodeURIComponent(JSON.stringify(payload));
+      function openExport(format) {
+        saveState();
+        const encoded = encodeURIComponent(JSON.stringify(buildExportPayload()));
         const isPwa =
           window.matchMedia('(display-mode: standalone)').matches ||
           window.matchMedia('(display-mode: fullscreen)').matches ||
           window.navigator.standalone === true;
 
         if (isPwa) {
-          const fullPdfUrl = new URL('pdf_trip.html?data=' + encoded, window.location.href).href;
-          toast('Opening PDF page...');
-          const win = window.open(fullPdfUrl, '_blank', 'noopener');
+          const fullUrl = new URL('pdf_trip.html?format=' + format + '&data=' + encoded, window.location.href).href;
+          toast(format === 'excel' ? 'Preparing Excel...' : 'Preparing PDF...');
+          const win = window.open(fullUrl, '_blank', 'noopener');
           if (!win) {
-            window.location.href = fullPdfUrl;
+            window.location.href = fullUrl;
           }
         } else {
-          toast('Opening PDF in Google Chrome...');
-          window.location.href = `openchrome://vishnuputhur.github.io/cslv2/pdf_trip.html?data=${encoded}`;
+          toast(format === 'excel' ? 'Opening Excel in Google Chrome...' : 'Opening PDF in Google Chrome...');
+          window.location.href = `${CHROME_EXPORT_BASE}?format=${format}&data=${encoded}`;
         }
-      }
-
-      /* ---------- Excel Export ---------- */
-      function exportExcel() {
-        const d = compute();
-        if (typeof XLSX === 'undefined') {
-          const rows = [
-            ['Name', 'Advance', 'Self Spent', 'Total Paid', 'Expense Share', 'Balance'],
-            ...d.accounts.map(a => [a.name, a.advance, a.selfSpent, a.paid, a.share, a.balance])
-          ];
-          const csv = '\uFEFF' + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\r\n');
-          dlBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), safeFile(state.eventName) + '.csv');
-          toast('Offline CSV downloaded.');
-          return;
-        }
-        const wb = XLSX.utils.book_new();
-        const maxRows = Math.max(d.incomeRows.length, d.expenseRows.length, 1);
-        const bsRows = [
-          [state.eventName, 'Date: ' + fmtDate(state.eventDate)],
-          [],
-          ['Income (Contribution)', 'Amount', 'Expense (Particulars)', 'Amount']
-        ];
-        for (let i = 0; i < maxRows; i++) {
-          const inc = d.incomeRows[i];
-          const exp = d.expenseRows[i];
-          bsRows.push([inc ? inc.label : '', inc ? inc.amount : '', exp ? exp.label : '', exp ? exp.amount : '']);
-        }
-        bsRows.push(['TOTAL INCOME', d.totalCollected, 'TOTAL EXPENSE', d.totalExpense]);
-        bsRows.push([d.overallBalance < -0.004 ? 'SHORT' : 'BALANCE (EXCESS)', d.overallBalance]);
-        const ws1 = XLSX.utils.aoa_to_sheet(bsRows);
-        ws1['!cols'] = [{ wch: 26 }, { wch: 14 }, { wch: 28 }, { wch: 14 }];
-        XLSX.utils.book_append_sheet(wb, ws1, 'Balance Sheet');
-
-        const memRows = [
-          ['Name', 'Advance Paid', 'Self Spent', 'Total Paid', 'Expense Share', 'Balance', 'Advance Status']
-        ];
-        d.accounts.forEach(a => memRows.push([a.name, a.advance, a.selfSpent, a.paid, a.share, a.balance, a.advancePaid ? 'Paid' : 'Not Paid']));
-        const ws2 = XLSX.utils.aoa_to_sheet(memRows);
-        ws2['!cols'] = [{ wch: 22 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 15 }, { wch: 14 }, { wch: 14 }];
-        XLSX.utils.book_append_sheet(wb, ws2, 'Members');
-
-        const expRows = [['Date', 'Particulars', 'Spent By', 'Remark', 'Amount']];
-        state.expenses.forEach(e => expRows.push([fmtDate(e.date), e.particulars, nameOf(e.paidBy), e.remark || '', r2(e.amount)]));
-        expRows.push(['', '', '', 'TOTAL', d.totalExpense]);
-        const ws3 = XLSX.utils.aoa_to_sheet(expRows);
-        ws3['!cols'] = [{ wch: 14 }, { wch: 26 }, { wch: 20 }, { wch: 24 }, { wch: 14 }];
-        XLSX.utils.book_append_sheet(wb, ws3, 'Expenses');
-
-        XLSX.writeFile(wb, safeFile(state.eventName) + '_' + todayIso() + '.xlsx');
-        toast('Excel (.xlsx) downloaded.');
       }
 
       function dlBlob(blob, name) {
@@ -1560,9 +1825,11 @@
         const p2 = { id: uid('p'), name: 'Anil', phone: '' };
         const p3 = { id: uid('p'), name: 'Sijo', phone: '' };
         const p4 = { id: uid('p'), name: 'Anoop', phone: '' };
-        state = {
-          eventName: 'Weekend Trip',
+        const sampleEv = {
+          id: uid('ev'),
+          eventName: 'Weekend Trip (Sample)',
           eventDate: dt,
+          updatedAt: Date.now(),
           participants: [p1, p2, p3, p4],
           advances: [
             { id: uid('a'), participantId: p1.id, amount: 1000, date: dt, particulars: 'Advance', remark: 'GPay' },
@@ -1570,31 +1837,40 @@
             { id: uid('a'), participantId: p4.id, amount: 1000, date: dt, particulars: 'Advance', remark: 'UPI' }
           ],
           expenses: [
-            { id: uid('e'), date: dt, particulars: 'Resort Booking', amount: 2200, paidBy: 'GROUP', remark: '' },
+            { id: uid('e'), date: dt, particulars: 'Resort Booking', amount: 2200, paidBy: 'GROUP', remark: 'Advance paid' },
             { id: uid('e'), date: dt, particulars: 'Food & Tea', amount: 1200, paidBy: p1.id, remark: 'Paid by Rahul' },
             { id: uid('e'), date: dt, particulars: 'Fuel & Toll', amount: 800, paidBy: 'GROUP', remark: '' }
           ]
         };
         saveState();
+        store.events.push(sampleEv);
+        store.activeEventId = sampleEv.id;
+        state = sampleEv;
+        saveState();
         renderAll();
-        toast('Sample loaded.');
+        toast('Sample saved as a new event.');
       }
 
       /* ---------- Editors ---------- */
-      function editEventModal() {
-        openModal('Edit Event',
+      function editEventModal(targetEv) {
+        const ev = targetEv && targetEv.id ? targetEv : state;
+        openModal('Edit Event Details',
           '<div class="form-grid">' +
-            '<div class="field"><label>Event Name *</label><input type="text" id="meName" value="' + esc(state.eventName) + '" /></div>' +
-            '<div class="field"><label>Date</label><input type="date" id="meDate" value="' + esc(state.eventDate) + '" /></div>' +
+            '<div class="field"><label>Event Name *</label><input type="text" id="meName" value="' + esc(ev.eventName) + '" /></div>' +
+            '<div class="field"><label>Date</label><input type="date" id="meDate" value="' + esc(ev.eventDate) + '" /></div>' +
           '</div>',
           [
             { label: 'Cancel', cls: 'btn-outline' },
             { label: 'Save', cls: 'btn-primary', onClick: () => {
               const n = document.getElementById('meName').value.trim();
               if (!n) { toast('Enter event name.'); return false; }
-              state.eventName = n;
-              state.eventDate = document.getElementById('meDate').value || todayIso();
-              saveState(); renderAll(); toast('Event saved.');
+              ev.eventName = n;
+              ev.eventDate = document.getElementById('meDate').value || todayIso();
+              ev.updatedAt = Date.now();
+              try { localStorage.setItem(EVENTS_KEY, JSON.stringify(store)); } catch (e) {}
+              if (ev.id === state.id) saveState();
+              renderAll();
+              toast('Event saved.');
             }}
           ]
         );
@@ -1718,10 +1994,20 @@
       document.getElementById('eDate').value = todayIso();
 
       document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
-      document.getElementById('editEventBtn').onclick = editEventModal;
+      document.getElementById('editEventBtn').onclick = () => editEventModal(state);
+      document.getElementById('openEventsHeaderBtn').onclick = openSavedEventsModal;
+      document.getElementById('btnQuickSaveEvent').onclick = () => {
+        saveState();
+        renderAll();
+        toast('Saved: ' + state.eventName);
+      };
+      document.getElementById('btnNewEvent').onclick = openNewEventModal;
+      document.getElementById('btnSavedEvents').onclick = openSavedEventsModal;
+      document.getElementById('btnManageEventsReports').onclick = openSavedEventsModal;
+
       document.getElementById('startAddMemberBtn').onclick = () => switchTab('members');
       document.getElementById('loadDemoBtn').onclick = loadSample;
-      document.getElementById('btnDemoFromReports').onclick = () => confirmBox('Load Sample?', 'Replace current data with a 4-member sample?', 'Load', loadSample);
+      document.getElementById('btnDemoFromReports').onclick = loadSample;
 
       document.getElementById('jumpUnpaidBtn').onclick = () => { memberFilter = 'unpaid'; switchTab('members'); renderMembers(compute()); };
       document.getElementById('quickWaBtn').onclick = () => window.open(waUrl('', buildSimpleWhatsApp()), '_blank', 'noopener');
@@ -1746,7 +2032,7 @@
         e.target.reset();
         document.getElementById('mAdvDate').value = todayIso();
         renderAll();
-        toast(name + ' added.');
+        toast(name + ' added & saved.');
       };
 
       document.getElementById('addExpenseForm').onsubmit = (e) => {
@@ -1766,7 +2052,7 @@
         document.getElementById('eAmount').value = '';
         document.getElementById('eRemark').value = '';
         renderAll();
-        toast('Expense added.');
+        toast('Expense added & saved.');
       };
 
       document.querySelectorAll('[data-mfilter]').forEach(b => b.onclick = () => { memberFilter = b.dataset.mfilter; renderMembers(compute()); });
@@ -1809,21 +2095,40 @@
         }
       };
 
-      document.getElementById('btnPdf').onclick = exportPDF;
-      document.getElementById('btnExcel').onclick = exportExcel;
+      document.getElementById('btnPdf').onclick = () => openExport('pdf');
+      document.getElementById('btnExcel').onclick = () => openExport('excel');
       document.getElementById('btnWaFull').onclick = () => window.open(waUrl('', buildSimpleWhatsApp()), '_blank', 'noopener');
       document.getElementById('btnWaUnpaid').onclick = () => window.open(waUrl('', buildUnpaidWhatsApp()), '_blank', 'noopener');
       document.getElementById('btnCopyReport').onclick = () => {
         const txt = buildSimpleWhatsApp();
-        if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => toast('Copied.'));
-        else toast('Select & copy from preview box.');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => toast('Copied.'));
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = txt;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); toast('Copied.'); } catch (err) { toast('Select & copy from preview box.'); }
+          ta.remove();
+        }
       };
       document.getElementById('btnPrint').onclick = () => window.print();
 
       document.getElementById('btnBackupJson').onclick = () => {
-        dlBlob(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }), safeFile(state.eventName) + '_backup.json');
-        toast('Backup downloaded.');
+        saveState();
+        const backup = {
+          app: 'VT Soft 2027 - Group Expense Manager',
+          version: 3,
+          exportedAt: new Date().toISOString(),
+          activeEventId: store.activeEventId,
+          events: store.events
+        };
+        dlBlob(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }), 'VT_Trip_AllEvents_' + todayIso() + '.json');
+        toast('All events backed up.');
       };
+
       const restoreInp = document.getElementById('restoreFileInput');
       document.getElementById('btnRestoreJson').onclick = () => restoreInp.click();
       restoreInp.onchange = (e) => {
@@ -1833,17 +2138,51 @@
         r.onload = () => {
           try {
             const p = JSON.parse(r.result);
-            if (!Array.isArray(p.participants) || !Array.isArray(p.expenses)) { toast('Invalid file.'); return; }
-            state = { eventName: p.eventName || 'Group Expense Sheet', eventDate: p.eventDate || todayIso(), participants: p.participants, advances: p.advances || [], expenses: p.expenses };
-            saveState(); renderAll(); toast('Restored.');
-          } catch (err) { toast('Invalid JSON.'); }
+            if (p && Array.isArray(p.events) && p.events.length > 0) {
+              store.events = p.events.map(normalizeEvent);
+              store.activeEventId = store.events.some(x => x.id === p.activeEventId) ? p.activeEventId : store.events[0].id;
+              state = getActiveEvent();
+              saveState(); renderAll(); toast('Restored ' + store.events.length + ' event(s).');
+            } else if (p && Array.isArray(p.participants) && Array.isArray(p.expenses)) {
+              const imported = normalizeEvent({ ...p, id: uid('ev'), updatedAt: Date.now() });
+              store.events.push(imported);
+              store.activeEventId = imported.id;
+              state = imported;
+              saveState(); renderAll(); toast('Imported: ' + imported.eventName);
+            } else {
+              toast('Invalid backup file.');
+            }
+          } catch (err) {
+            toast('Invalid JSON file.');
+          }
           restoreInp.value = '';
         };
         r.readAsText(f);
       };
-      document.getElementById('btnResetAll').onclick = () => confirmBox('Clear All Data?', 'Delete all saved entries on this device?', 'Clear All', () => {
-        state = defaultState(); saveState(); renderAll(); toast('Cleared.');
-      });
+
+      document.getElementById('btnClearCurrent').onclick = () => confirmBox(
+        'Clear Current Event?',
+        'Clear all members, advances, and expenses from "' + state.eventName + '"? Other saved events will remain safe.',
+        'Clear',
+        () => {
+          state.participants = [];
+          state.advances = [];
+          state.expenses = [];
+          saveState(); renderAll(); toast('Current event cleared.');
+        }
+      );
+
+      document.getElementById('btnResetAll').onclick = () => confirmBox(
+        'Delete All Saved Events?',
+        'Permanently remove all ' + store.events.length + ' saved event(s) from this device?',
+        'Delete All',
+        () => {
+          const blank = createBlankEvent('Group Expense Sheet', todayIso());
+          store = { activeEventId: blank.id, events: [blank] };
+          state = blank;
+          saveState(); renderAll(); toast('All events deleted.');
+        }
+      );
 
       renderAll();
     })();
