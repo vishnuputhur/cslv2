@@ -1459,7 +1459,7 @@
         document.getElementById('reportPreview').textContent = buildSimpleWhatsApp(dInput);
       }
 
-      /* ---------- PDF Export (Redirects to pdf_trip.html for WebView/Chrome) ---------- */
+      /* ---------- PDF Export (Chrome Intent on Android WebView APK, normal open on PWA/Browser) ---------- */
       function exportPDF() {
         const d = compute();
         const payload = {
@@ -1476,10 +1476,37 @@
         };
 
         const encoded = encodeURIComponent(JSON.stringify(payload));
-        const pdfUrl = 'pdf_trip.html?data=' + encoded;
+        const fullPdfUrl = new URL('pdf_trip.html?data=' + encoded, window.location.href).href;
 
-        toast('Opening PDF page...');
-        window.open(pdfUrl, '_blank', 'noopener');
+        // Detect PWA standalone mode vs Android WebView (APK)
+        const ua = navigator.userAgent || '';
+        const isPwa =
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.matchMedia('(display-mode: fullscreen)').matches ||
+          window.navigator.standalone === true;
+        const isAndroidWebView = /Android/i.test(ua) && /\bwv\b/i.test(ua);
+
+        if (isAndroidWebView && !isPwa) {
+          // Open in Google Chrome on Android WebView APK
+          const scheme = fullPdfUrl.startsWith('http://') ? 'http' : 'https';
+          const urlWithoutScheme = fullPdfUrl.replace(/^https?:\/\//i, '');
+          const chromeIntent =
+            'intent://' + urlWithoutScheme +
+            '#Intent;scheme=' + scheme +
+            ';package=com.android.chrome' +
+            ';S.browser_fallback_url=' + encodeURIComponent(fullPdfUrl) +
+            ';end';
+
+          toast('Opening PDF in Google Chrome...');
+          window.location.href = chromeIntent;
+        } else {
+          // Open normally inside PWA or browser
+          toast('Opening PDF page...');
+          const win = window.open(fullPdfUrl, '_blank', 'noopener');
+          if (!win) {
+            window.location.href = fullPdfUrl;
+          }
+        }
       }
 
       /* ---------- Excel Export ---------- */
