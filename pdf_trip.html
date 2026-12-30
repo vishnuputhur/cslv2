@@ -3,63 +3,103 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trip Balance Sheet PDF - VT Soft 2027</title>
+    <title>Trip Report Download - VT Soft 2027</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <style>
+        * { box-sizing: border-box; }
         body {
             font-family: 'Arial', sans-serif;
             margin: 0;
-            padding: 0;
-            background-color: #f1f5f9;
+            padding: 16px;
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         #download-box {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background-color: #0f766e;
-            color: #FFFFFF;
-            padding: 18px 24px;
-            border-radius: 10px;
-            font-size: 14px;
-            font-weight: bold;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-            z-index: 2000;
+            background-color: #ffffff;
+            color: #0f172a;
+            padding: 22px 20px;
+            border-radius: 14px;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+            border-top: 5px solid #0f766e;
+            width: 100%;
+            max-width: 340px;
             text-align: center;
-            min-width: 240px;
-            max-width: 88vw;
+        }
+
+        #event-label {
+            font-size: 16px;
+            font-weight: 800;
+            color: #0f766e;
+            margin-bottom: 6px;
+            word-break: break-word;
         }
 
         #download-message {
-            margin-bottom: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 16px;
+            line-height: 1.4;
         }
 
-        #retry-btn {
+        .btn-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .dl-btn {
             display: none;
-            background: #ffffff;
-            color: #0f766e;
+            width: 100%;
             border: none;
-            border-radius: 6px;
-            padding: 7px 14px;
-            font-size: 12.5px;
-            font-weight: bold;
+            border-radius: 8px;
+            padding: 11px 14px;
+            font-size: 13.5px;
+            font-weight: 700;
             cursor: pointer;
-            margin-top: 6px;
+            color: #ffffff;
+        }
+
+        #btn-pdf { background: #dc2626; }
+        #btn-excel { background: #166534; }
+        #btn-back {
+            background: #e2e8f0;
+            color: #0f172a;
+            display: inline-block;
+        }
+
+        .brand-foot {
+            margin-top: 14px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #64748b;
         }
     </style>
 </head>
 <body>
     <div id="download-box">
-        <div id="download-message">Preparing PDF...</div>
-        <button id="retry-btn" type="button">Download Again</button>
+        <div id="event-label">Trip Report</div>
+        <div id="download-message">Preparing download...</div>
+        <div class="btn-stack">
+            <button id="btn-pdf" class="dl-btn" type="button">Download PDF</button>
+            <button id="btn-excel" class="dl-btn" type="button">Download Excel (.xlsx)</button>
+            <button id="btn-back" class="dl-btn" type="button" onclick="history.back()">Back</button>
+        </div>
+        <div class="brand-foot">VT Soft 2027</div>
     </div>
 
     <script>
         (function () {
+            const eventLabel = document.getElementById('event-label');
             const msgEl = document.getElementById('download-message');
-            const retryBtn = document.getElementById('retry-btn');
+            const btnPdf = document.getElementById('btn-pdf');
+            const btnExcel = document.getElementById('btn-excel');
 
             function r2(v) {
                 return Math.round((Number(v || 0) + Number.EPSILON) * 100) / 100;
@@ -91,176 +131,548 @@
                     .replace(/^_+|_+$/g, '') || 'Balance_Sheet';
             }
 
-            const urlParams = new URLSearchParams(window.location.search);
-            const encodedData = urlParams.get('data');
-
             const now = new Date();
             const dateStr = now.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' }).replace(/\//g, '');
             const timeStr = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }).replace(':', '');
+            const genDateDisplay = now.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '-');
 
+            /* ---------------- Parse URL Payload Safely ---------------- */
+            const urlParams = new URLSearchParams(window.location.search);
+            const rawData = urlParams.get('data');
+            const format = (urlParams.get('format') || 'pdf').toLowerCase();
+
+            function parsePayload(raw) {
+                try {
+                    return JSON.parse(raw);
+                } catch (e1) {
+                    return JSON.parse(decodeURIComponent(raw));
+                }
+            }
+
+            function normalizeExpenseList(expArr) {
+                if (!Array.isArray(expArr)) return [];
+                return expArr.map(item => {
+                    // v3 format: [date, particulars, paidBy, remark, amount]
+                    if (Array.isArray(item) && item.length >= 5) {
+                        return {
+                            date: item[0] || '',
+                            particulars: item[1] || '',
+                            paidBy: item[2] || 'Collected Cash',
+                            remark: item[3] || '',
+                            amount: r2(item[4])
+                        };
+                    }
+                    // Older v2 fallback: [label, amount]
+                    return {
+                        date: '',
+                        particulars: item && item[0] ? String(item[0]) : '',
+                        paidBy: 'Collected Cash',
+                        remark: '',
+                        amount: r2(item && item[1] ? item[1] : 0)
+                    };
+                });
+            }
+
+            function normalizeAdvanceList(advArr) {
+                if (!Array.isArray(advArr)) return [];
+                return advArr.map(item => ({
+                    date: item[0] || '',
+                    member: item[1] || '',
+                    particulars: item[2] || 'Advance',
+                    remark: item[3] || '',
+                    amount: r2(item[4])
+                }));
+            }
+
+            function buildExpenseDisplayLabel(e) {
+                let lbl = e.particulars || '';
+                if (e.paidBy && e.paidBy !== 'Collected Cash' && e.paidBy !== 'POOL' && e.paidBy !== 'GROUP') {
+                    lbl += ' [' + e.paidBy + ']';
+                }
+                if (e.remark) {
+                    lbl += ' (' + e.remark + ')';
+                }
+                return lbl;
+            }
+
+            /* ---------------- BOLD PDF GENERATOR ---------------- */
+            function generatePDF(pdfData) {
+                if (!window.jspdf || !window.jspdf.jsPDF) {
+                    msgEl.innerText = 'PDF library failed to load. Check internet connection.';
+                    return;
+                }
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+                const pageW = doc.internal.pageSize.getWidth();
+                const pageH = doc.internal.pageSize.getHeight();
+                const margin = 11;
+
+                const eventName = pdfData.n || 'Group Expense Sheet';
+                const eventDate = fmtDate(pdfData.dt);
+                const fileName = safeFile(eventName) + '_' + dateStr + timeStr + '.pdf';
+
+                const incomeRows = Array.isArray(pdfData.inc) ? pdfData.inc : [];
+                const expenseList = normalizeExpenseList(pdfData.exp);
+                const accounts = Array.isArray(pdfData.acc) ? pdfData.acc : [];
+                const unpaid = Array.isArray(pdfData.unp) ? pdfData.unp : [];
+
+                const totalCollected = r2(pdfData.tc || 0);
+                const totalExpense = r2(pdfData.te || 0);
+                const overallBalance = r2(pdfData.ob !== undefined ? pdfData.ob : (totalCollected - totalExpense));
+                const sharePerPerson = r2(pdfData.sp || 0);
+
+                // Crisp Outer Page Frame
+                doc.setDrawColor(15, 118, 110);
+                doc.setLineWidth(0.5);
+                doc.rect(7, 7, pageW - 14, pageH - 14);
+
+                // Header Band
+                doc.setFillColor(15, 118, 110);
+                doc.rect(7, 7, pageW - 14, 22, 'F');
+                doc.setTextColor(255, 255, 255);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(16.5);
+                doc.text(eventName, margin, 17);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(9.8);
+                doc.text('Balance Sheet   |   Event Date: ' + eventDate + '   |   Generated: ' + genDateDisplay, margin, 24);
+
+                let y = 36;
+
+                // Section 1: Income & Expense Balance Sheet
+                doc.setTextColor(15, 23, 42);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(11.8);
+                doc.text('1. Income & Expense Balance Sheet', margin, y);
+
+                const maxRows = Math.max(incomeRows.length, expenseList.length, 1);
+                const bsBody = [];
+                for (let i = 0; i < maxRows; i++) {
+                    const inc = incomeRows[i];
+                    const exp = expenseList[i];
+                    bsBody.push([
+                        inc ? (inc[0] || '') : '',
+                        inc ? fmtPdf(inc[1]) : '',
+                        exp ? buildExpenseDisplayLabel(exp) : '',
+                        exp ? fmtPdf(exp.amount) : ''
+                    ]);
+                }
+
+                doc.autoTable({
+                    startY: y + 2.5,
+                    margin: { left: margin, right: margin },
+                    theme: 'grid',
+                    head: [['Income (Contribution)', 'Amount', 'Expense (Particulars)', 'Amount']],
+                    body: bsBody,
+                    foot: [['TOTAL INCOME', fmtPdf(totalCollected), 'TOTAL EXPENSE', fmtPdf(totalExpense)]],
+                    styles: {
+                        font: 'helvetica',
+                        fontStyle: 'bold',
+                        lineColor: [100, 116, 139],
+                        lineWidth: 0.3,
+                        cellPadding: { top: 2.3, bottom: 2.3, left: 2.4, right: 2.4 },
+                        overflow: 'linebreak'
+                    },
+                    headStyles: {
+                        fillColor: [15, 118, 110],
+                        textColor: [255, 255, 255],
+                        fontStyle: 'bold',
+                        fontSize: 9.2
+                    },
+                    bodyStyles: {
+                        fontStyle: 'bold',
+                        fontSize: 8.9,
+                        textColor: [15, 23, 42]
+                    },
+                    alternateRowStyles: {
+                        fillColor: [248, 250, 252]
+                    },
+                    footStyles: {
+                        fillColor: [226, 232, 240],
+                        textColor: [15, 23, 42],
+                        fontStyle: 'bold',
+                        fontSize: 9.4
+                    },
+                    columnStyles: {
+                        1: { halign: 'right', cellWidth: 29 },
+                        3: { halign: 'right', cellWidth: 29 }
+                    }
+                });
+
+                // Bold Balance / Short Result Bar
+                y = doc.lastAutoTable.finalY + 4;
+                const isShort = overallBalance < -0.004;
+                doc.setFillColor(isShort ? 254 : 220, isShort ? 226 : 252, isShort ? 226 : 231);
+                doc.setDrawColor(isShort ? 185 : 21, isShort ? 28 : 128, isShort ? 28 : 61);
+                doc.setLineWidth(0.5);
+                doc.rect(margin, y, pageW - margin * 2, 11, 'FD');
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(11.5);
+                doc.setTextColor(isShort ? 185 : 21, isShort ? 28 : 128, isShort ? 28 : 61);
+                doc.text(isShort ? 'SHORT (DEFICIT)' : 'BALANCE (EXCESS)', margin + 4, y + 7.2);
+                doc.text(fmtPdf(overallBalance), pageW - margin - 4, y + 7.2, { align: 'right' });
+
+                // Section 2: Member Account Summary
+                y += 18;
+                if (y > pageH - 50) {
+                    doc.addPage();
+                    doc.setDrawColor(15, 118, 110);
+                    doc.setLineWidth(0.5);
+                    doc.rect(7, 7, pageW - 14, pageH - 14);
+                    y = 18;
+                }
+
+                doc.setTextColor(15, 23, 42);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(11.8);
+                doc.text('2. Member Account Summary   (Per Person: ' + fmtPdf(sharePerPerson) + ')', margin, y);
+
+                doc.autoTable({
+                    startY: y + 2.5,
+                    margin: { left: margin, right: margin },
+                    theme: 'grid',
+                    head: [['Member Name', 'Advance', 'Self Spent', 'Total Paid', 'Expense Share', 'Balance']],
+                    body: accounts.length ? accounts.map(a => [
+                        a[0] || '',
+                        fmtPdf(a[1]),
+                        fmtPdf(a[2]),
+                        fmtPdf(a[3]),
+                        fmtPdf(a[4]),
+                        fmtPdf(a[5])
+                    ]) : [['No members added', '-', '-', '-', '-', '-']],
+                    styles: {
+                        font: 'helvetica',
+                        fontStyle: 'bold',
+                        lineColor: [100, 116, 139],
+                        lineWidth: 0.3,
+                        cellPadding: { top: 2.3, bottom: 2.3, left: 2.2, right: 2.2 }
+                    },
+                    headStyles: {
+                        fillColor: [15, 23, 42],
+                        textColor: [255, 255, 255],
+                        fontStyle: 'bold',
+                        fontSize: 9.0
+                    },
+                    bodyStyles: {
+                        fontStyle: 'bold',
+                        fontSize: 8.9,
+                        textColor: [15, 23, 42]
+                    },
+                    alternateRowStyles: {
+                        fillColor: [248, 250, 252]
+                    },
+                    columnStyles: {
+                        1: { halign: 'right' },
+                        2: { halign: 'right' },
+                        3: { halign: 'right' },
+                        4: { halign: 'right' },
+                        5: { halign: 'right', fontStyle: 'bold' }
+                    },
+                    didParseCell: function (data) {
+                        if (data.section === 'body' && data.column.index === 5 && accounts[data.row.index]) {
+                            const bal = r2(accounts[data.row.index][5]);
+                            data.cell.styles.textColor = bal < -0.004 ? [185, 28, 28] : [21, 128, 61];
+                        }
+                    }
+                });
+
+                y = doc.lastAutoTable.finalY + 7;
+                if (unpaid.length > 0) {
+                    if (y > pageH - 22) {
+                        doc.addPage();
+                        doc.setDrawColor(15, 118, 110);
+                        doc.setLineWidth(0.5);
+                        doc.rect(7, 7, pageW - 14, pageH - 14);
+                        y = 18;
+                    }
+                    doc.setFontSize(9.8);
+                    doc.setFont('helvetica', 'bold');
+                    doc.setTextColor(185, 28, 28);
+                    doc.text('Advance Not Paid: ' + unpaid.join(', '), margin, y, { maxWidth: pageW - margin * 2 });
+                }
+
+                // Legend line
+                y += (unpaid.length > 0 ? 7 : 1);
+                if (y <= pageH - 18) {
+                    doc.setFontSize(8.5);
+                    doc.setFont('helvetica', 'bold');
+                    doc.setTextColor(21, 128, 61);
+                    doc.text('Green = Excess (To Receive)', margin, y);
+                    doc.setTextColor(185, 28, 28);
+                    doc.text('   |   -Red = Due (To Pay)', margin + 45, y);
+                }
+
+                // Bold Footer on all pages
+                const pages = doc.internal.getNumberOfPages();
+                for (let p = 1; p <= pages; p++) {
+                    doc.setPage(p);
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(8.8);
+                    doc.setTextColor(100, 116, 139);
+                    doc.text('VT Soft 2027   |   Page ' + p + ' of ' + pages, pageW / 2, pageH - 10, { align: 'center' });
+                }
+
+                doc.save(fileName);
+            }
+
+            /* ---------------- FORMATTED MULTI-SHEET EXCEL GENERATOR ---------------- */
+            function setCell(ws, r, c, cellObj) {
+                const ref = XLSX.utils.encode_cell({ r, c });
+                ws[ref] = cellObj;
+            }
+
+            function numCell(val, formula) {
+                const n = r2(val);
+                const obj = { t: 'n', v: n, z: '#,##0.00' };
+                if (formula) obj.f = formula;
+                return obj;
+            }
+
+            function generateExcel(pdfData) {
+                if (typeof XLSX === 'undefined') {
+                    msgEl.innerText = 'Excel library failed to load. Check internet connection.';
+                    return;
+                }
+
+                const eventName = pdfData.n || 'Group Expense Sheet';
+                const eventDate = fmtDate(pdfData.dt);
+                const fileName = safeFile(eventName) + '_' + dateStr + timeStr + '.xlsx';
+
+                const incomeRows = Array.isArray(pdfData.inc) ? pdfData.inc : [];
+                const expenseList = normalizeExpenseList(pdfData.exp);
+                const advanceList = normalizeAdvanceList(pdfData.adv);
+                const accounts = Array.isArray(pdfData.acc) ? pdfData.acc : [];
+                const unpaid = Array.isArray(pdfData.unp) ? pdfData.unp : [];
+
+                const totalCollected = r2(pdfData.tc || 0);
+                const totalExpense = r2(pdfData.te || 0);
+                const totalAdvance = r2(pdfData.ta !== undefined ? pdfData.ta : advanceList.reduce((s, a) => s + a.amount, 0));
+                const totalSelfSpent = r2(pdfData.ts !== undefined ? pdfData.ts : accounts.reduce((s, a) => s + r2(a[2]), 0));
+                const sharePerPerson = r2(pdfData.sp || 0);
+                const overallBalance = r2(pdfData.ob !== undefined ? pdfData.ob : (totalCollected - totalExpense));
+
+                const wb = XLSX.utils.book_new();
+
+                /* ---- Sheet 1: Balance Sheet ---- */
+                const maxRows = Math.max(incomeRows.length, expenseList.length, 1);
+                const bsAoa = [
+                    [eventName, '', '', ''],
+                    ['Event Date: ' + eventDate + '   |   Generated: ' + genDateDisplay + '   |   VT Soft 2027', '', '', ''],
+                    ['', '', '', ''],
+                    ['Income (Contribution)', 'Amount (Rs.)', 'Expense (Particulars)', 'Amount (Rs.)']
+                ];
+                for (let i = 0; i < maxRows; i++) {
+                    const inc = incomeRows[i];
+                    const exp = expenseList[i];
+                    bsAoa.push([
+                        inc ? (inc[0] || '') : '',
+                        inc ? r2(inc[1]) : '',
+                        exp ? buildExpenseDisplayLabel(exp) : '',
+                        exp ? r2(exp.amount) : ''
+                    ]);
+                }
+                const bsTotRowIdx = 4 + maxRows;
+                const bsDataEndExcel = 4 + maxRows;
+                const bsTotExcel = bsTotRowIdx + 1;
+                bsAoa.push(['TOTAL INCOME', totalCollected, 'TOTAL EXPENSE', totalExpense]);
+                bsAoa.push([overallBalance < -0.004 ? 'SHORT (DEFICIT)' : 'BALANCE (EXCESS)', overallBalance, 'Per Person Share (Rs.)', sharePerPerson]);
+                bsAoa.push(['', '', '', '']);
+                bsAoa.push(['KEY SUMMARY', 'VALUE', '', '']);
+                bsAoa.push(['Total Members', accounts.length, '', '']);
+                bsAoa.push(['Total Advance Collected (Rs.)', totalAdvance, '', '']);
+                bsAoa.push(['Total Self Spent by Members (Rs.)', totalSelfSpent, '', '']);
+                bsAoa.push(['Unpaid Advance Count', unpaid.length, '', '']);
+
+                const ws1 = XLSX.utils.aoa_to_sheet(bsAoa);
+                // Number formatting & SUM formulas with cached values
+                for (let i = 0; i < maxRows; i++) {
+                    if (incomeRows[i]) setCell(ws1, 4 + i, 1, numCell(incomeRows[i][1]));
+                    if (expenseList[i]) setCell(ws1, 4 + i, 3, numCell(expenseList[i].amount));
+                }
+                setCell(ws1, bsTotRowIdx, 1, numCell(totalCollected, 'SUM(B5:B' + bsDataEndExcel + ')'));
+                setCell(ws1, bsTotRowIdx, 3, numCell(totalExpense, 'SUM(D5:D' + bsDataEndExcel + ')'));
+                setCell(ws1, bsTotRowIdx + 1, 1, numCell(overallBalance, 'B' + bsTotExcel + '-D' + bsTotExcel));
+                setCell(ws1, bsTotRowIdx + 1, 3, numCell(sharePerPerson));
+                setCell(ws1, bsTotRowIdx + 5, 1, numCell(totalAdvance));
+                setCell(ws1, bsTotRowIdx + 6, 1, numCell(totalSelfSpent));
+
+                ws1['!merges'] = [
+                    { s: { r: 0, c: 0 }, e: { r: 0, c: 3 } },
+                    { s: { r: 1, c: 0 }, e: { r: 1, c: 3 } }
+                ];
+                ws1['!cols'] = [{ wch: 30 }, { wch: 16 }, { wch: 36 }, { wch: 16 }];
+                ws1['!rows'] = [{ hpt: 26 }, { hpt: 18 }, { hpt: 10 }, { hpt: 22 }];
+                ws1['!margins'] = { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.25, footer: 0.25 };
+                XLSX.utils.book_append_sheet(wb, ws1, 'Balance Sheet');
+
+                /* ---- Sheet 2: Member Accounts ---- */
+                const memAoa = [
+                    [eventName + ' - Member Account Summary'],
+                    ['Event Date: ' + eventDate + '   |   Per Person Share: Rs. ' + numStr(sharePerPerson) + '   |   VT Soft 2027'],
+                    [''],
+                    ['Sl No', 'Member Name', 'Phone', 'Advance Status', 'Advance (Rs.)', 'Self Spent (Rs.)', 'Total Paid (Rs.)', 'Expense Share (Rs.)', 'Balance (Rs.)', 'Status']
+                ];
+                accounts.forEach((a, i) => {
+                    const adv = r2(a[1]);
+                    const self = r2(a[2]);
+                    const paid = r2(a[3]);
+                    const share = r2(a[4]);
+                    const bal = r2(a[5]);
+                    const phone = a[6] || '';
+                    memAoa.push([
+                        i + 1,
+                        a[0] || '',
+                        phone,
+                        adv > 0 ? 'Paid' : 'Not Paid',
+                        adv, self, paid, share, bal,
+                        bal < -0.004 ? 'To Pay' : (bal > 0.004 ? 'To Receive' : 'Settled')
+                    ]);
+                });
+                const memTotIdx = 4 + accounts.length;
+                if (accounts.length > 0) {
+                    const endEx = 4 + accounts.length;
+                    const sumAdv = r2(accounts.reduce((s, a) => s + r2(a[1]), 0));
+                    const sumSelf = r2(accounts.reduce((s, a) => s + r2(a[2]), 0));
+                    const sumPaid = r2(accounts.reduce((s, a) => s + r2(a[3]), 0));
+                    const sumShare = r2(accounts.reduce((s, a) => s + r2(a[4]), 0));
+                    const sumBal = r2(accounts.reduce((s, a) => s + r2(a[5]), 0));
+                    memAoa.push(['', 'TOTAL', '', '', sumAdv, sumSelf, sumPaid, sumShare, sumBal, '']);
+                }
+                if (unpaid.length > 0) {
+                    memAoa.push(['']);
+                    memAoa.push(['Advance Not Paid:', unpaid.join(', ')]);
+                }
+                const ws2 = XLSX.utils.aoa_to_sheet(memAoa);
+                accounts.forEach((a, i) => {
+                    const rIdx = 4 + i;
+                    const exRow = rIdx + 1;
+                    setCell(ws2, rIdx, 4, numCell(a[1]));
+                    setCell(ws2, rIdx, 5, numCell(a[2]));
+                    setCell(ws2, rIdx, 6, numCell(a[3], 'E' + exRow + '+F' + exRow));
+                    setCell(ws2, rIdx, 7, numCell(a[4]));
+                    setCell(ws2, rIdx, 8, numCell(a[5], 'G' + exRow + '-H' + exRow));
+                });
+                if (accounts.length > 0) {
+                    const endEx = 4 + accounts.length;
+                    const sumAdv = r2(accounts.reduce((s, a) => s + r2(a[1]), 0));
+                    const sumSelf = r2(accounts.reduce((s, a) => s + r2(a[2]), 0));
+                    const sumPaid = r2(accounts.reduce((s, a) => s + r2(a[3]), 0));
+                    const sumShare = r2(accounts.reduce((s, a) => s + r2(a[4]), 0));
+                    const sumBal = r2(accounts.reduce((s, a) => s + r2(a[5]), 0));
+                    setCell(ws2, memTotIdx, 4, numCell(sumAdv, 'SUM(E5:E' + endEx + ')'));
+                    setCell(ws2, memTotIdx, 5, numCell(sumSelf, 'SUM(F5:F' + endEx + ')'));
+                    setCell(ws2, memTotIdx, 6, numCell(sumPaid, 'SUM(G5:G' + endEx + ')'));
+                    setCell(ws2, memTotIdx, 7, numCell(sumShare, 'SUM(H5:H' + endEx + ')'));
+                    setCell(ws2, memTotIdx, 8, numCell(sumBal, 'SUM(I5:I' + endEx + ')'));
+                }
+                ws2['!merges'] = [
+                    { s: { r: 0, c: 0 }, e: { r: 0, c: 9 } },
+                    { s: { r: 1, c: 0 }, e: { r: 1, c: 9 } }
+                ];
+                ws2['!cols'] = [
+                    { wch: 7 }, { wch: 22 }, { wch: 15 }, { wch: 14 },
+                    { wch: 14 }, { wch: 14 }, { wch: 15 }, { wch: 16 }, { wch: 14 }, { wch: 13 }
+                ];
+                ws2['!rows'] = [{ hpt: 26 }, { hpt: 18 }, { hpt: 10 }, { hpt: 22 }];
+                XLSX.utils.book_append_sheet(wb, ws2, 'Member Accounts');
+
+                /* ---- Sheet 3: Advances ---- */
+                const advAoa = [
+                    [eventName + ' - Advance Payments'],
+                    ['Event Date: ' + eventDate + '   |   VT Soft 2027'],
+                    [''],
+                    ['Sl No', 'Date', 'Member Name', 'Particulars', 'Remark', 'Amount (Rs.)']
+                ];
+                advanceList.forEach((a, i) => {
+                    advAoa.push([i + 1, fmtDate(a.date), a.member, a.particulars, a.remark, a.amount]);
+                });
+                const advTotIdx = 4 + advanceList.length;
+                if (advanceList.length > 0) {
+                    advAoa.push(['', '', '', '', 'TOTAL ADVANCE', totalAdvance]);
+                }
+                if (unpaid.length > 0) {
+                    advAoa.push(['']);
+                    advAoa.push(['Sl No', 'Advance Not Paid Member', 'Phone']);
+                    unpaid.forEach((name, idx) => {
+                        const match = accounts.find(a => a[0] === name);
+                        advAoa.push([idx + 1, name, match && match[6] ? match[6] : '']);
+                    });
+                }
+                const ws3 = XLSX.utils.aoa_to_sheet(advAoa);
+                advanceList.forEach((a, i) => setCell(ws3, 4 + i, 5, numCell(a.amount)));
+                if (advanceList.length > 0) {
+                    setCell(ws3, advTotIdx, 5, numCell(totalAdvance, 'SUM(F5:F' + (4 + advanceList.length) + ')'));
+                }
+                ws3['!merges'] = [
+                    { s: { r: 0, c: 0 }, e: { r: 0, c: 5 } },
+                    { s: { r: 1, c: 0 }, e: { r: 1, c: 5 } }
+                ];
+                ws3['!cols'] = [{ wch: 7 }, { wch: 13 }, { wch: 22 }, { wch: 20 }, { wch: 26 }, { wch: 15 }];
+                ws3['!rows'] = [{ hpt: 26 }, { hpt: 18 }, { hpt: 10 }, { hpt: 22 }];
+                XLSX.utils.book_append_sheet(wb, ws3, 'Advances');
+
+                /* ---- Sheet 4: Expenses ---- */
+                const expAoa = [
+                    [eventName + ' - Expense Details'],
+                    ['Event Date: ' + eventDate + '   |   VT Soft 2027'],
+                    [''],
+                    ['Sl No', 'Date', 'Particulars', 'Spent By', 'Remark', 'Amount (Rs.)']
+                ];
+                expenseList.forEach((e, i) => {
+                    expAoa.push([i + 1, fmtDate(e.date), e.particulars, e.paidBy, e.remark, e.amount]);
+                });
+                const expTotIdx = 4 + expenseList.length;
+                if (expenseList.length > 0) {
+                    expAoa.push(['', '', '', '', 'TOTAL EXPENSE', totalExpense]);
+                }
+                const ws4 = XLSX.utils.aoa_to_sheet(expAoa);
+                expenseList.forEach((e, i) => setCell(ws4, 4 + i, 5, numCell(e.amount)));
+                if (expenseList.length > 0) {
+                    setCell(ws4, expTotIdx, 5, numCell(totalExpense, 'SUM(F5:F' + (4 + expenseList.length) + ')'));
+                }
+                ws4['!merges'] = [
+                    { s: { r: 0, c: 0 }, e: { r: 0, c: 5 } },
+                    { s: { r: 1, c: 0 }, e: { r: 1, c: 5 } }
+                ];
+                ws4['!cols'] = [{ wch: 7 }, { wch: 13 }, { wch: 26 }, { wch: 20 }, { wch: 28 }, { wch: 15 }];
+                ws4['!rows'] = [{ hpt: 26 }, { hpt: 18 }, { hpt: 10 }, { hpt: 22 }];
+                XLSX.utils.book_append_sheet(wb, ws4, 'Expenses');
+
+                XLSX.writeFile(wb, fileName);
+            }
+
+            /* ---------------- Page Startup ---------------- */
             window.onload = function () {
-                if (!encodedData) {
-                    msgEl.innerText = 'Error: No data provided';
+                if (!rawData) {
+                    msgEl.innerText = 'Error: No data provided.';
                     return;
                 }
 
                 try {
-                    const pdfData = JSON.parse(decodeURIComponent(encodedData));
-                    const { jsPDF } = window.jspdf;
-                    const doc = new jsPDF({
-                        orientation: 'p',
-                        unit: 'mm',
-                        format: 'a4'
-                    });
+                    const pdfData = parsePayload(rawData);
+                    eventLabel.innerText = pdfData.n || 'Trip Report';
 
-                    const pageW = doc.internal.pageSize.getWidth();
-                    const pageH = doc.internal.pageSize.getHeight();
-                    const margin = 12;
+                    btnPdf.style.display = 'inline-block';
+                    btnExcel.style.display = 'inline-block';
+                    btnPdf.onclick = function () {
+                        msgEl.innerText = 'Downloading PDF...';
+                        generatePDF(pdfData);
+                    };
+                    btnExcel.onclick = function () {
+                        msgEl.innerText = 'Downloading Excel (.xlsx)...';
+                        generateExcel(pdfData);
+                    };
 
-                    const eventName = pdfData.n || 'Group Expense Sheet';
-                    const eventDate = fmtDate(pdfData.dt);
-                    const fileName = safeFile(eventName) + '_' + dateStr + timeStr + '.pdf';
-
-                    // Header band
-                    doc.setFillColor(15, 118, 110);
-                    doc.rect(0, 0, pageW, 22, 'F');
-                    doc.setTextColor(255, 255, 255);
-                    doc.setFont('helvetica', 'bold');
-                    doc.setFontSize(15);
-                    doc.text(eventName, margin, 10.5);
-                    doc.setFont('helvetica', 'normal');
-                    doc.setFontSize(9.5);
-                    doc.text('Balance Sheet  |  Date: ' + eventDate, margin, 17);
-
-                    let y = 29;
-
-                    // 1. Income & Expense Balance Sheet
-                    const incomeRows = Array.isArray(pdfData.inc) ? pdfData.inc : [];
-                    const expenseRows = Array.isArray(pdfData.exp) ? pdfData.exp : [];
-                    const maxRows = Math.max(incomeRows.length, expenseRows.length, 1);
-
-                    const bsBody = [];
-                    for (let i = 0; i < maxRows; i++) {
-                        const inc = incomeRows[i];
-                        const exp = expenseRows[i];
-                        bsBody.push([
-                            inc ? (inc[0] || '') : '',
-                            inc ? fmtPdf(inc[1]) : '',
-                            exp ? (exp[0] || '') : '',
-                            exp ? fmtPdf(exp[1]) : ''
-                        ]);
+                    if (format === 'excel') {
+                        msgEl.innerText = 'Your Excel download will start now...';
+                        setTimeout(function () { generateExcel(pdfData); }, 500);
+                    } else {
+                        msgEl.innerText = 'Your PDF download will start now...';
+                        setTimeout(function () { generatePDF(pdfData); }, 500);
                     }
-
-                    const totalCollected = r2(pdfData.tc || 0);
-                    const totalExpense = r2(pdfData.te || 0);
-                    const overallBalance = r2(pdfData.ob !== undefined ? pdfData.ob : (totalCollected - totalExpense));
-                    const sharePerPerson = r2(pdfData.sp || 0);
-
-                    doc.setTextColor(15, 23, 42);
-                    doc.setFont('helvetica', 'bold');
-                    doc.setFontSize(11);
-                    doc.text('1. Income & Expense Balance Sheet', margin, y);
-
-                    doc.autoTable({
-                        startY: y + 2,
-                        margin: { left: margin, right: margin },
-                        theme: 'grid',
-                        head: [['Income (Contribution)', 'Amount', 'Expense (Particulars)', 'Amount']],
-                        body: bsBody,
-                        foot: [['TOTAL INCOME', fmtPdf(totalCollected), 'TOTAL EXPENSE', fmtPdf(totalExpense)]],
-                        headStyles: { fillColor: [15, 118, 110], fontSize: 8.5 },
-                        bodyStyles: { fontSize: 8.2 },
-                        footStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold', fontSize: 8.5 },
-                        columnStyles: {
-                            1: { halign: 'right', cellWidth: 28 },
-                            3: { halign: 'right', cellWidth: 28 }
-                        }
-                    });
-
-                    // Result Bar (Green for Excess, Red for Short)
-                    y = doc.lastAutoTable.finalY + 4;
-                    const isShort = overallBalance < -0.004;
-                    doc.setFillColor(isShort ? 254 : 220, isShort ? 226 : 252, isShort ? 226 : 231);
-                    doc.rect(margin, y, pageW - margin * 2, 10, 'F');
-                    doc.setFontSize(10.5);
-                    doc.setFont('helvetica', 'bold');
-                    doc.setTextColor(isShort ? 185 : 21, isShort ? 28 : 128, isShort ? 28 : 61);
-                    doc.text(isShort ? 'SHORT (DEFICIT)' : 'BALANCE (EXCESS)', margin + 4, y + 6.5);
-                    doc.text(fmtPdf(overallBalance), pageW - margin - 4, y + 6.5, { align: 'right' });
-
-                    // 2. Member Account Summary
-                    y += 18;
-                    if (y > pageH - 45) { doc.addPage(); y = 16; }
-
-                    const accounts = Array.isArray(pdfData.acc) ? pdfData.acc : [];
-                    doc.setTextColor(15, 23, 42);
-                    doc.setFont('helvetica', 'bold');
-                    doc.setFontSize(11);
-                    doc.text('2. Member Account Summary  (Per Person: ' + fmtPdf(sharePerPerson) + ')', margin, y);
-
-                    doc.autoTable({
-                        startY: y + 2,
-                        margin: { left: margin, right: margin },
-                        theme: 'grid',
-                        head: [['Member Name', 'Advance', 'Self Spent', 'Total Paid', 'Expense Share', 'Balance']],
-                        body: accounts.length ? accounts.map(a => [
-                            a[0] || '',
-                            fmtPdf(a[1]),
-                            fmtPdf(a[2]),
-                            fmtPdf(a[3]),
-                            fmtPdf(a[4]),
-                            fmtPdf(a[5])
-                        ]) : [['No members added', '-', '-', '-', '-', '-']],
-                        headStyles: { fillColor: [15, 23, 42], fontSize: 8.3 },
-                        bodyStyles: { fontSize: 8.5 },
-                        columnStyles: {
-                            1: { halign: 'right' },
-                            2: { halign: 'right' },
-                            3: { halign: 'right' },
-                            4: { halign: 'right' },
-                            5: { halign: 'right', fontStyle: 'bold' }
-                        },
-                        didParseCell: function (data) {
-                            if (data.section === 'body' && data.column.index === 5 && accounts[data.row.index]) {
-                                const bal = r2(accounts[data.row.index][5]);
-                                data.cell.styles.textColor = bal < -0.004 ? [185, 28, 28] : [21, 128, 61];
-                            }
-                        }
-                    });
-
-                    // Unpaid Advance List
-                    y = doc.lastAutoTable.finalY + 6;
-                    const unpaid = Array.isArray(pdfData.unp) ? pdfData.unp : [];
-                    if (unpaid.length > 0) {
-                        doc.setFontSize(9);
-                        doc.setFont('helvetica', 'bold');
-                        doc.setTextColor(185, 28, 28);
-                        doc.text('Advance Not Paid: ' + unpaid.join(', '), margin, y, { maxWidth: pageW - margin * 2 });
-                    }
-
-                    // Footer on every page
-                    const pages = doc.internal.getNumberOfPages();
-                    for (let p = 1; p <= pages; p++) {
-                        doc.setPage(p);
-                        doc.setFont('helvetica', 'normal');
-                        doc.setFontSize(8.5);
-                        doc.setTextColor(180, 180, 180);
-                        doc.text('VT Soft 2027  |  Page ' + p + ' of ' + pages, pageW / 2, pageH - 8, { align: 'center' });
-                    }
-
-                    // Auto Download
-                    msgEl.innerText = 'Your download will start now';
-                    retryBtn.style.display = 'inline-block';
-                    retryBtn.onclick = function () { doc.save(fileName); };
-
-                    setTimeout(function () {
-                        doc.save(fileName);
-                        setTimeout(function () { window.close(); }, 5000);
-                    }, 500);
-
                 } catch (error) {
                     msgEl.innerText = 'Error: ' + error.message;
-                    console.error('PDF generation error:', error);
+                    console.error('Export error:', error);
                 }
             };
         })();
