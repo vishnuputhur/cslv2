@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trip Balance Sheet PDF - VT Soft 2027</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f1f5f9;
+        }
+
+        #download-box {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: #0f766e;
+            color: #FFFFFF;
+            padding: 18px 24px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+            z-index: 2000;
+            text-align: center;
+            min-width: 240px;
+            max-width: 88vw;
+        }
+
+        #download-message {
+            margin-bottom: 10px;
+        }
+
+        #retry-btn {
+            display: none;
+            background: #ffffff;
+            color: #0f766e;
+            border: none;
+            border-radius: 6px;
+            padding: 7px 14px;
+            font-size: 12.5px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+<body>
+    <div id="download-box">
+        <div id="download-message">Preparing PDF...</div>
+        <button id="retry-btn" type="button">Download Again</button>
+    </div>
+
+    <script>
+        (function () {
+            const msgEl = document.getElementById('download-message');
+            const retryBtn = document.getElementById('retry-btn');
+
+            function r2(v) {
+                return Math.round((Number(v || 0) + Number.EPSILON) * 100) / 100;
+            }
+
+            function numStr(v) {
+                const n = r2(v);
+                const isInt = Math.abs(n - Math.round(n)) < 0.005;
+                return n.toLocaleString('en-IN', {
+                    minimumFractionDigits: isInt ? 0 : 2,
+                    maximumFractionDigits: isInt ? 0 : 2
+                });
+            }
+
+            function fmtPdf(v) {
+                const n = r2(v);
+                return (n < -0.004 ? '-' : '') + 'Rs. ' + numStr(Math.abs(n));
+            }
+
+            function fmtDate(iso) {
+                if (!iso) return '-';
+                const p = String(iso).split('-');
+                return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : iso;
+            }
+
+            function safeFile(s) {
+                return String(s || 'Balance_Sheet')
+                    .replace(/[^a-zA-Z0-9_-]+/g, '_')
+                    .replace(/^_+|_+$/g, '') || 'Balance_Sheet';
+            }
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const encodedData = urlParams.get('data');
+
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' }).replace(/\//g, '');
+            const timeStr = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }).replace(':', '');
+
+            window.onload = function () {
+                if (!encodedData) {
+                    msgEl.innerText = 'Error: No data provided';
+                    return;
+                }
+
+                try {
+                    const pdfData = JSON.parse(decodeURIComponent(encodedData));
+                    const { jsPDF } = window.jspdf;
+                    const doc = new jsPDF({
+                        orientation: 'p',
+                        unit: 'mm',
+                        format: 'a4'
+                    });
+
+                    const pageW = doc.internal.pageSize.getWidth();
+                    const pageH = doc.internal.pageSize.getHeight();
+                    const margin = 12;
+
+                    const eventName = pdfData.n || 'Group Expense Sheet';
+                    const eventDate = fmtDate(pdfData.dt);
+                    const fileName = safeFile(eventName) + '_' + dateStr + timeStr + '.pdf';
+
+                    // Header band
+                    doc.setFillColor(15, 118, 110);
+                    doc.rect(0, 0, pageW, 22, 'F');
+                    doc.setTextColor(255, 255, 255);
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(15);
+                    doc.text(eventName, margin, 10.5);
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(9.5);
+                    doc.text('Balance Sheet  |  Date: ' + eventDate, margin, 17);
+
+                    let y = 29;
+
+                    // 1. Income & Expense Balance Sheet
+                    const incomeRows = Array.isArray(pdfData.inc) ? pdfData.inc : [];
+                    const expenseRows = Array.isArray(pdfData.exp) ? pdfData.exp : [];
+                    const maxRows = Math.max(incomeRows.length, expenseRows.length, 1);
+
+                    const bsBody = [];
+                    for (let i = 0; i < maxRows; i++) {
+                        const inc = incomeRows[i];
+                        const exp = expenseRows[i];
+                        bsBody.push([
+                            inc ? (inc[0] || '') : '',
+                            inc ? fmtPdf(inc[1]) : '',
+                            exp ? (exp[0] || '') : '',
+                            exp ? fmtPdf(exp[1]) : ''
+                        ]);
+                    }
+
+                    const totalCollected = r2(pdfData.tc || 0);
+                    const totalExpense = r2(pdfData.te || 0);
+                    const overallBalance = r2(pdfData.ob !== undefined ? pdfData.ob : (totalCollected - totalExpense));
+                    const sharePerPerson = r2(pdfData.sp || 0);
+
+                    doc.setTextColor(15, 23, 42);
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(11);
+                    doc.text('1. Income & Expense Balance Sheet', margin, y);
+
+                    doc.autoTable({
+                        startY: y + 2,
+                        margin: { left: margin, right: margin },
+                        theme: 'grid',
+                        head: [['Income (Contribution)', 'Amount', 'Expense (Particulars)', 'Amount']],
+                        body: bsBody,
+                        foot: [['TOTAL INCOME', fmtPdf(totalCollected), 'TOTAL EXPENSE', fmtPdf(totalExpense)]],
+                        headStyles: { fillColor: [15, 118, 110], fontSize: 8.5 },
+                        bodyStyles: { fontSize: 8.2 },
+                        footStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold', fontSize: 8.5 },
+                        columnStyles: {
+                            1: { halign: 'right', cellWidth: 28 },
+                            3: { halign: 'right', cellWidth: 28 }
+                        }
+                    });
+
+                    // Result Bar (Green for Excess, Red for Short)
+                    y = doc.lastAutoTable.finalY + 4;
+                    const isShort = overallBalance < -0.004;
+                    doc.setFillColor(isShort ? 254 : 220, isShort ? 226 : 252, isShort ? 226 : 231);
+                    doc.rect(margin, y, pageW - margin * 2, 10, 'F');
+                    doc.setFontSize(10.5);
+                    doc.setFont('helvetica', 'bold');
+                    doc.setTextColor(isShort ? 185 : 21, isShort ? 28 : 128, isShort ? 28 : 61);
+                    doc.text(isShort ? 'SHORT (DEFICIT)' : 'BALANCE (EXCESS)', margin + 4, y + 6.5);
+                    doc.text(fmtPdf(overallBalance), pageW - margin - 4, y + 6.5, { align: 'right' });
+
+                    // 2. Member Account Summary
+                    y += 18;
+                    if (y > pageH - 45) { doc.addPage(); y = 16; }
+
+                    const accounts = Array.isArray(pdfData.acc) ? pdfData.acc : [];
+                    doc.setTextColor(15, 23, 42);
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(11);
+                    doc.text('2. Member Account Summary  (Per Person: ' + fmtPdf(sharePerPerson) + ')', margin, y);
+
+                    doc.autoTable({
+                        startY: y + 2,
+                        margin: { left: margin, right: margin },
+                        theme: 'grid',
+                        head: [['Member Name', 'Advance', 'Self Spent', 'Total Paid', 'Expense Share', 'Balance']],
+                        body: accounts.length ? accounts.map(a => [
+                            a[0] || '',
+                            fmtPdf(a[1]),
+                            fmtPdf(a[2]),
+                            fmtPdf(a[3]),
+                            fmtPdf(a[4]),
+                            fmtPdf(a[5])
+                        ]) : [['No members added', '-', '-', '-', '-', '-']],
+                        headStyles: { fillColor: [15, 23, 42], fontSize: 8.3 },
+                        bodyStyles: { fontSize: 8.5 },
+                        columnStyles: {
+                            1: { halign: 'right' },
+                            2: { halign: 'right' },
+                            3: { halign: 'right' },
+                            4: { halign: 'right' },
+                            5: { halign: 'right', fontStyle: 'bold' }
+                        },
+                        didParseCell: function (data) {
+                            if (data.section === 'body' && data.column.index === 5 && accounts[data.row.index]) {
+                                const bal = r2(accounts[data.row.index][5]);
+                                data.cell.styles.textColor = bal < -0.004 ? [185, 28, 28] : [21, 128, 61];
+                            }
+                        }
+                    });
+
+                    // Unpaid Advance List
+                    y = doc.lastAutoTable.finalY + 6;
+                    const unpaid = Array.isArray(pdfData.unp) ? pdfData.unp : [];
+                    if (unpaid.length > 0) {
+                        doc.setFontSize(9);
+                        doc.setFont('helvetica', 'bold');
+                        doc.setTextColor(185, 28, 28);
+                        doc.text('Advance Not Paid: ' + unpaid.join(', '), margin, y, { maxWidth: pageW - margin * 2 });
+                    }
+
+                    // Footer on every page
+                    const pages = doc.internal.getNumberOfPages();
+                    for (let p = 1; p <= pages; p++) {
+                        doc.setPage(p);
+                        doc.setFont('helvetica', 'normal');
+                        doc.setFontSize(8.5);
+                        doc.setTextColor(180, 180, 180);
+                        doc.text('VT Soft 2027  |  Page ' + p + ' of ' + pages, pageW / 2, pageH - 8, { align: 'center' });
+                    }
+
+                    // Auto Download
+                    msgEl.innerText = 'Your download will start now';
+                    retryBtn.style.display = 'inline-block';
+                    retryBtn.onclick = function () { doc.save(fileName); };
+
+                    setTimeout(function () {
+                        doc.save(fileName);
+                        setTimeout(function () { window.close(); }, 5000);
+                    }, 500);
+
+                } catch (error) {
+                    msgEl.innerText = 'Error: ' + error.message;
+                    console.error('PDF generation error:', error);
+                }
+            };
+        })();
+    </script>
+</body>
+</html>
