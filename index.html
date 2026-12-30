@@ -1112,6 +1112,14 @@
             animation-delay: 0.40s;
         }
 
+        .trip-box {
+            --accent: #0f766e;
+            --heading-color: #0b5c55;
+            --icon-bg: linear-gradient(135deg, #14b8a6, #0f766e);
+            --btn-bg: linear-gradient(135deg, #0f766e, #115e59);
+            animation-delay: 0.05s;
+        }
+
         /* =========================================================
            Stats Mini-Dashboard (Updated Analytics)
            ========================================================= */
@@ -1376,6 +1384,10 @@
         </div>
 
         <div class="drawer-links">
+            <a href="trip.html">
+                <span class="drawer-ico emerald"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+                Trip &amp; Function Expense
+            </a>
             <a href="solar.html">
                 <span class="drawer-ico amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span>
                 Solar Calculator
@@ -1452,7 +1464,7 @@
             </a>
         </div>
 
-        <div class="menu-footer">© 2026 CSL Calculations</div>
+        <div class="menu-footer">© 2027 CSL Calculations</div>
     </nav>
 
     <!-- Sticky Header + News Bar + Twinkling Garland -->
@@ -1611,6 +1623,18 @@
         </div>
 
         <!-- Feature Cards (Arc Length Added + All 7 Original Cards Preserved) -->
+        <div class="tool-card trip-box">
+            <div class="card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div class="card-body">
+                <h2>Trip &amp; Function Expense Manager</h2>
+                <p>Easily calculate and split expenses for trips, events, and group functions. Track member advances, download or print PDF balance sheets, and share instant summaries via WhatsApp.</p>
+                <a href="trip.html">Open Manager →</a>
+            </div>
+            <svg class="card-flake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><path d="m20 16-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"/></svg>
+        </div>
+
         <div class="tool-card arc-box">
             <div class="card-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18a9 9 0 0 1 18 0"/><path d="M6 18a6 6 0 0 1 12 0"/><path d="M12 9v9" stroke-dasharray="2 2"/></svg>
@@ -1751,7 +1775,7 @@
 
     <!-- Fixed Bottom Footer -->
     <footer id="appFooter">
-        <div class="footer-content">© 2026 CSL Calculations | VT Soft</div>
+        <div class="footer-content">© 2027 CSL Calculations | VT Soft</div>
     </footer>
 
     <script>
