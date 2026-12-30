@@ -5,20 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Group Expense Manager - VT Soft 2027</title>
 
-  
-  <!--
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <!-- Google Analytics (GA4) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-21G1BS7S3S"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config',  'G-21G1BS7S3S');
+    gtag('config', 'G-21G1BS7S3S');
   </script>
-  -->
 
-  <!-- PDF & Excel Libraries (with offline Print / CSV fallbacks) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" defer></script>
+  <!-- Excel Export Library (CDN with offline CSV fallback) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 
   <style>
@@ -42,56 +38,81 @@
       --footer-h: 64px;
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     html, body {
-      margin: 0; padding: 0;
+      margin: 0;
+      padding: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      background: var(--bg); color: var(--text);
-      font-size: 14px; line-height: 1.4;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.4;
     }
 
     /* Fixed Header */
     .app-header {
-      position: fixed; top: 0; left: 0; right: 0;
+      position: fixed;
+      top: 0; left: 0; right: 0;
       height: calc(var(--header-h) + env(safe-area-inset-top));
       padding-top: env(safe-area-inset-top);
       background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-      color: #fff; z-index: 30;
+      color: #fff;
+      z-index: 30;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
-      display: flex; align-items: center; justify-content: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .header-inner {
-      width: 100%; max-width: 780px; padding: 0 12px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      width: 100%;
+      max-width: 760px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
-    .brand-block { min-width: 0; flex: 1; cursor: pointer; }
+    .brand-block { min-width: 0; flex: 1; }
 
     .event-title {
-      font-size: 15.5px; font-weight: 700; margin: 0;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .event-sub {
-      font-size: 11px; opacity: 0.9; margin-top: 1px;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      font-size: 11px;
+      opacity: 0.9;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-
-    .header-actions { display: flex; gap: 6px; }
 
     .header-btn {
       background: rgba(255, 255, 255, 0.18);
       border: 1px solid rgba(255, 255, 255, 0.3);
-      color: #fff; border-radius: 8px;
-      padding: 6px 9px; font-size: 11.5px; font-weight: 600;
-      cursor: pointer; white-space: nowrap;
+      color: #fff;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
     }
 
-    /* Main Content */
+    /* Main Layout */
     .main-wrap {
-      max-width: 780px; margin: 0 auto;
+      max-width: 760px;
+      margin: 0 auto;
       padding: calc(var(--header-h) + env(safe-area-inset-top) + 12px) 12px calc(var(--footer-h) + env(safe-area-inset-bottom) + 16px);
     }
 
@@ -99,107 +120,211 @@
     .tab-panel.active { display: block; }
 
     .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 13px; margin-bottom: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      margin-bottom: 12px;
       box-shadow: var(--shadow);
     }
 
     .card-header {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
-    .card-title { font-size: 14px; font-weight: 700; margin: 0; }
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0;
+    }
 
     .pill-count {
-      background: var(--bg); color: var(--muted);
-      border: 1px solid var(--border); border-radius: 999px;
-      padding: 2px 8px; font-size: 11px; font-weight: 600;
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 600;
     }
 
     /* KPI Grid */
     .kpi-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr);
-      gap: 8px; margin-bottom: 12px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
     }
-    @media (min-width: 560px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    @media (min-width: 560px) {
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    }
 
     .kpi-box {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 11px; padding: 10px 11px; box-shadow: var(--shadow);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 11px;
+      box-shadow: var(--shadow);
     }
-    .kpi-label { font-size: 10.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
-    .kpi-value { font-size: 18px; font-weight: 800; margin-top: 3px; word-break: break-word; }
-    .kpi-note { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+
+    .kpi-label {
+      font-size: 10.5px;
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .kpi-value {
+      font-size: 18px;
+      font-weight: 800;
+      margin-top: 3px;
+      word-break: break-word;
+    }
+
+    .kpi-note {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
 
     .text-green { color: var(--green) !important; }
     .text-red { color: var(--red) !important; }
     .text-primary { color: var(--primary) !important; }
 
     /* Balance Sheet Table */
-    .bs-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 9px; }
+    .bs-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
 
-    table.bs-table, table.simple-table {
-      width: 100%; border-collapse: collapse; font-size: 12.5px;
+    table.bs-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
     }
 
     table.bs-table th {
-      background: var(--primary); color: #fff; font-weight: 700;
-      padding: 8px 8px; text-align: left;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      padding: 8px 9px;
+      text-align: left;
       border-right: 1px solid rgba(255,255,255,0.22);
     }
 
-    table.bs-table th.num, table.bs-table td.num,
-    table.simple-table th.num, table.simple-table td.num {
-      text-align: right; white-space: nowrap;
+    table.bs-table th.num, table.bs-table td.num {
+      text-align: right;
+      white-space: nowrap;
     }
 
     table.bs-table td {
-      padding: 7px 8px; border-bottom: 1px solid var(--border);
-      border-right: 1px solid var(--border); vertical-align: top;
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      vertical-align: top;
     }
-    table.bs-table td:last-child, table.bs-table th:last-child { border-right: none; }
+
+    table.bs-table td:last-child, table.bs-table th:last-child {
+      border-right: none;
+    }
+
     table.bs-table tr.bs-total td {
-      background: #f8fafc; font-weight: 800;
-      border-top: 2px solid #cbd5e1; border-bottom: none;
+      background: #f8fafc;
+      font-weight: 800;
+      border-top: 2px solid #cbd5e1;
+      border-bottom: none;
+    }
+
+    .bs-result-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .bs-result-bar.surplus {
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid #86efac;
+    }
+
+    .bs-result-bar.short {
+      background: var(--red-bg);
+      color: var(--red);
+      border: 1px solid #fca5a5;
+    }
+
+    /* Simple Member Account Table */
+    table.simple-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
     }
 
     table.simple-table th {
-      background: #0f172a; color: #fff; font-weight: 700;
-      padding: 8px 8px; text-align: left;
+      background: #0f172a;
+      color: #fff;
+      font-weight: 700;
+      padding: 8px 8px;
+      text-align: left;
     }
+
+    table.simple-table th.num, table.simple-table td.num {
+      text-align: right;
+      white-space: nowrap;
+    }
+
     table.simple-table td {
-      padding: 8px 8px; border-bottom: 1px solid var(--border); vertical-align: middle;
+      padding: 8px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
     }
+
     table.simple-table tr:last-child td { border-bottom: none; }
 
-    .bs-result-bar {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-top: 10px; padding: 10px 12px; border-radius: 9px;
-      font-weight: 800; font-size: 14px;
-    }
-    .bs-result-bar.surplus { background: var(--green-bg); color: var(--green); border: 1px solid #86efac; }
-    .bs-result-bar.short { background: var(--red-bg); color: var(--red); border: 1px solid #fca5a5; }
-
     .badge {
-      display: inline-flex; align-items: center;
-      padding: 2px 7px; border-radius: 999px;
-      font-size: 10.5px; font-weight: 700; white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
     }
+
     .badge-paid { background: var(--green-bg); color: var(--green); }
     .badge-unpaid { background: var(--red-bg); color: var(--red); }
     .badge-info { background: var(--primary-soft); color: var(--primary-dark); }
     .badge-muted { background: #e2e8f0; color: #475569; }
 
+    /* Status strip */
     .status-strip {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; flex-wrap: wrap; background: #f8fafc;
-      border: 1px dashed #cbd5e1; border-radius: 10px;
-      padding: 8px 11px; margin-bottom: 12px; font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 11px;
+      margin-bottom: 12px;
+      font-size: 12px;
     }
 
     /* Forms */
     .form-grid { display: grid; gap: 9px; }
+
     @media (min-width: 520px) {
       .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
       .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9px; }
@@ -209,29 +334,51 @@
     }
 
     .field label {
-      display: block; font-size: 11.5px; font-weight: 600;
-      color: #334155; margin-bottom: 3px;
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 3px;
     }
+
     .opt { font-weight: 400; color: var(--muted); }
 
-    input[type="text"], input[type="number"], input[type="tel"],
-    input[type="date"], select, textarea {
-      width: 100%; border: 1px solid #cbd5e1; border-radius: 8px;
-      padding: 8px 10px; font-size: 13.5px; color: var(--text);
-      background: #fff; font-family: inherit; outline: none;
+    input[type="text"],
+    input[type="number"],
+    input[type="tel"],
+    input[type="date"],
+    select {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13.5px;
+      color: var(--text);
+      background: #fff;
+      font-family: inherit;
+      outline: none;
     }
-    input:focus, select:focus, textarea:focus {
+
+    input:focus, select:focus {
       border-color: var(--primary);
       box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.14);
     }
 
     /* Buttons */
     .btn {
-      display: inline-flex; align-items: center; justify-content: center;
-      gap: 5px; border: 1px solid transparent; border-radius: 8px;
-      padding: 8px 12px; font-size: 13px; font-weight: 600;
-      cursor: pointer; font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
     }
+
     .btn:active { transform: scale(0.98); }
     .btn-block { width: 100%; }
     .btn-sm { padding: 5px 9px; font-size: 11.5px; border-radius: 7px; }
@@ -244,143 +391,259 @@
     .btn-danger-outline { background: #fff; color: var(--red); border-color: #fca5a5; }
 
     /* Filters & Lists */
-    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-    .toolbar input { flex: 1; min-width: 140px; padding: 7px 10px; font-size: 13px; }
-
-    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-    .filter-pill {
-      border: 1px solid #cbd5e1; background: #fff; color: #475569;
-      border-radius: 999px; padding: 4px 11px; font-size: 12px;
-      font-weight: 600; cursor: pointer;
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
     }
-    .filter-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .toolbar input, .toolbar select {
+      flex: 1;
+      min-width: 140px;
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .filter-pill {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #475569;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
 
     .item-list { display: flex; flex-direction: column; gap: 8px; }
 
     .list-row {
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 11px; background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 11px;
+      background: #fff;
     }
-    .list-row.active-event {
-      border: 2px solid var(--primary);
-      background: #f0fdfa;
-    }
+
     .list-row.unpaid-highlight { border-left: 3.5px solid var(--red); }
     .list-row.paid-highlight { border-left: 3.5px solid var(--green); }
 
-    .row-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .row-title { font-weight: 700; font-size: 13.5px; }
-    .row-amount { font-weight: 800; font-size: 14.5px; white-space: nowrap; }
-    .row-meta {
-      font-size: 11.5px; color: var(--muted); margin-top: 3px;
-      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
-    }
-    .row-remark {
-      font-size: 11.5px; color: #475569; background: #f8fafc;
-      border-left: 2.5px solid #cbd5e1; padding: 3px 7px; margin-top: 5px;
-    }
-    .row-actions {
-      display: flex; gap: 6px; flex-wrap: wrap;
-      margin-top: 8px; padding-top: 7px; border-top: 1px solid #f1f5f9;
+    .row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
     }
 
-    .export-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .row-title { font-weight: 700; font-size: 13.5px; }
+    .row-amount { font-weight: 800; font-size: 14.5px; white-space: nowrap; }
+
+    .row-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 3px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .row-remark {
+      font-size: 11.5px;
+      color: #475569;
+      background: #f8fafc;
+      border-left: 2.5px solid #cbd5e1;
+      padding: 3px 7px;
+      margin-top: 5px;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .export-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
     @media (max-width: 420px) { .export-grid { grid-template-columns: 1fr; } }
 
     .report-pre {
-      background: #0f172a; color: #e2e8f0; border-radius: 10px;
-      padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12px; line-height: 1.48; white-space: pre-wrap;
-      word-break: break-word; max-height: 300px; overflow-y: auto; margin: 0;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.48;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 300px;
+      overflow-y: auto;
+      margin: 0;
     }
 
-    .empty-state { text-align: center; color: var(--muted); padding: 18px 10px; font-size: 13px; }
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 18px 10px;
+      font-size: 13px;
+    }
 
-    /* Fixed Bottom Nav + VT Soft 2027 */
+    /* Fixed Bottom Nav + VT Soft 2027 Footer */
     .app-footer {
-      position: fixed; bottom: 0; left: 0; right: 0;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
       height: calc(var(--footer-h) + env(safe-area-inset-bottom));
       padding-bottom: env(safe-area-inset-bottom);
-      background: #fff; border-top: 1px solid var(--border);
+      background: #fff;
+      border-top: 1px solid var(--border);
       box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.06);
-      z-index: 30; display: flex; flex-direction: column;
-      align-items: center; justify-content: space-between;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
     }
 
     .nav-bar {
-      width: 100%; max-width: 780px;
-      display: grid; grid-template-columns: repeat(5, 1fr); flex: 1;
+      width: 100%;
+      max-width: 760px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      flex: 1;
     }
 
     .nav-btn {
-      background: none; border: none; color: var(--muted);
-      display: flex; flex-direction: column; align-items: center;
-      justify-content: center; gap: 2px; font-size: 10px;
-      font-weight: 600; cursor: pointer; padding: 4px 1px 2px; font-family: inherit;
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 2px 2px;
+      font-family: inherit;
     }
-    .nav-btn .nav-ico { font-size: 15px; line-height: 1; }
+
+    .nav-btn .nav-ico { font-size: 16px; line-height: 1; }
     .nav-btn.active { color: var(--primary); }
     .nav-btn.active::after {
-      content: ""; width: 20px; height: 2.5px;
-      border-radius: 2px; background: var(--primary); margin-top: 1px;
+      content: "";
+      width: 24px;
+      height: 2.5px;
+      border-radius: 2px;
+      background: var(--primary);
+      margin-top: 1px;
     }
 
     .vt-strip {
-      width: 100%; text-align: center; font-size: 10.5px;
-      color: #64748b; background: #f8fafc;
-      border-top: 1px solid #f1f5f9; padding: 2px 0 3px;
-      font-weight: 600; letter-spacing: 0.3px;
+      width: 100%;
+      text-align: center;
+      font-size: 10.5px;
+      color: #64748b;
+      background: #f8fafc;
+      border-top: 1px solid #f1f5f9;
+      padding: 2px 0 3px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
     }
 
-    /* Radio Option Cards inside Copy Modal */
-    .opt-card {
-      border: 1px solid #cbd5e1; border-radius: 9px;
-      padding: 9px 10px; display: flex; gap: 8px;
-      align-items: flex-start; cursor: pointer; background: #fff;
-    }
-    .opt-card:has(input:checked) {
-      border-color: var(--primary); background: #f0fdfa;
-    }
-    .opt-card input { margin-top: 2px; }
-    .opt-card strong { font-size: 12.5px; display: block; }
-    .opt-card span { font-size: 11px; color: var(--muted); }
-
-    /* Modal */
+    /* Custom Modal */
     .modal-overlay {
-      display: none; position: fixed; inset: 0;
-      background: rgba(15, 23, 42, 0.55); z-index: 100;
-      align-items: center; justify-content: center; padding: 14px;
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
     }
+
     .modal-overlay.open { display: flex; }
 
     .modal-box {
-      width: 100%; max-width: 440px; max-height: 90vh;
-      overflow-y: auto; background: #fff; border-radius: 14px;
-      padding: 15px; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+      width: 100%;
+      max-width: 430px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 14px;
+      padding: 15px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
     }
+
     .modal-head {
-      display: flex; align-items: center; justify-content: space-between;
-      padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
     }
+
     .modal-title { font-size: 15px; font-weight: 700; margin: 0; }
+
     .modal-close {
-      background: #f1f5f9; border: none; width: 28px; height: 28px;
-      border-radius: 50%; font-size: 16px; cursor: pointer;
+      background: #f1f5f9;
+      border: none;
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
     }
+
     .modal-foot {
-      display: flex; justify-content: flex-end; gap: 8px;
-      margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
     }
 
     .toast {
-      position: fixed; left: 50%;
+      position: fixed;
+      left: 50%;
       bottom: calc(var(--footer-h) + env(safe-area-inset-bottom) + 12px);
       transform: translateX(-50%) translateY(14px);
-      background: #0f172a; color: #fff; padding: 8px 14px;
-      border-radius: 999px; font-size: 12.5px; font-weight: 600;
-      opacity: 0; pointer-events: none; transition: 0.2s;
-      z-index: 200; max-width: 90vw; text-align: center;
+      background: #0f172a;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s;
+      z-index: 200;
+      max-width: 90vw;
+      text-align: center;
     }
+
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     @media print {
@@ -400,14 +663,11 @@
   <!-- Fixed Header -->
   <header class="app-header">
     <div class="header-inner">
-      <div class="brand-block" id="headerSwitchEvent" title="Tap to switch event">
-        <h1 class="event-title" id="eventTitleDisplay">Group Expense Sheet</h1>
+      <div class="brand-block">
+        <h1 class="event-title" id="eventTitleDisplay">Group Expense Manager</h1>
         <div class="event-sub" id="eventDateDisplay">Income, Expense &amp; Balance Sheet</div>
       </div>
-      <div class="header-actions">
-        <button type="button" class="header-btn" id="headerCopyBtn">Copy</button>
-        <button type="button" class="header-btn" id="headerEditBtn">Edit</button>
-      </div>
+      <button type="button" class="header-btn" id="editEventBtn">Edit Event</button>
     </div>
   </header>
 
@@ -419,7 +679,7 @@
         <div class="kpi-box">
           <div class="kpi-label">Total Collected</div>
           <div class="kpi-value text-green" id="kpiCollected">&#8377;0</div>
-          <div class="kpi-note" id="kpiCollectedNote">Adv &#8377;0</div>
+          <div class="kpi-note" id="kpiCollectedNote">0 paid</div>
         </div>
         <div class="kpi-box">
           <div class="kpi-label">Total Expense</div>
@@ -455,7 +715,7 @@
           <h2 class="card-title">Balance Sheet (Income &amp; Expense)</h2>
         </div>
         <div class="bs-wrap">
-          <table class="bs-table">
+          <table class="bs-table" id="balanceSheetTable">
             <thead>
               <tr>
                 <th style="width:33%;">Income (Contribution)</th>
@@ -494,18 +754,17 @@
           </table>
         </div>
         <div style="font-size:11px; color:var(--muted); margin-top:7px;">
-          <span class="text-green"><strong>Green</strong></span> = Excess (to receive) &nbsp;|&nbsp;
-          <span class="text-red"><strong>-Red</strong></span> = Due (to pay)
+          <span class="text-green"><strong>Green</strong></span> = Excess (to be refunded) &nbsp;|&nbsp;
+          <span class="text-red"><strong>-Red</strong></span> = Due (to be paid)
         </div>
       </div>
 
-      <!-- Empty Start Card -->
+      <!-- Empty Start Box -->
       <div class="card no-print" id="emptyStartCard" style="display:none;">
         <div class="empty-state">
-          <p style="margin:0 0 10px;"><strong>No members in this event yet.</strong><br/>Add members &amp; advances, copy from a previous event, or load sample data.</p>
+          <p style="margin:0 0 10px;"><strong>No members added yet.</strong><br/>Add members &amp; advances, or load a sample trip to preview the balance sheet.</p>
           <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
             <button type="button" class="btn btn-primary" id="startAddMemberBtn">+ Add Members</button>
-            <button type="button" class="btn btn-outline" id="startEventsBtn">Recent Events</button>
             <button type="button" class="btn btn-outline" id="loadDemoBtn">Load Sample</button>
           </div>
         </div>
@@ -517,7 +776,7 @@
       <div class="card">
         <div class="card-header">
           <h2 class="card-title">Add Member &amp; Advance</h2>
-          <button type="button" class="btn btn-sm btn-outline" id="bulkAddMembersBtn">+ Bulk Add</button>
+          <span class="badge badge-info">0 = Not Paid</span>
         </div>
         <form id="addMemberForm" class="form-grid" autocomplete="off">
           <div class="form-row-2">
@@ -532,7 +791,7 @@
           </div>
           <div class="form-row-3">
             <div class="field">
-              <label for="mAdvAmount">Advance (&#8377;) <span class="opt">(0 = Not Paid)</span></label>
+              <label for="mAdvAmount">Advance (&#8377;) <span class="opt">(Optional)</span></label>
               <input type="number" id="mAdvAmount" inputmode="decimal" step="0.01" min="0" placeholder="0" />
             </div>
             <div class="field">
@@ -597,7 +856,7 @@
           <div class="form-row-2">
             <div class="field">
               <label for="eParticulars">Particulars *</label>
-              <input type="text" id="eParticulars" placeholder="e.g., Sadya, Stage, Fuel" required />
+              <input type="text" id="eParticulars" placeholder="e.g., Resort, Fuel, Food" required />
             </div>
             <div class="field">
               <label for="ePaidBy">Spent By *</label>
@@ -624,40 +883,7 @@
       </div>
     </section>
 
-    <!-- ================= TAB 4: RECENT EVENTS ================= -->
-    <section id="tab-events" class="tab-panel">
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Create New Event</h2>
-        </div>
-        <form id="createEventForm" class="form-grid" autocomplete="off">
-          <div class="form-row-2">
-            <div class="field">
-              <label for="newEvName">Event Name *</label>
-              <input type="text" id="newEvName" placeholder="e.g., Onam 2027" required />
-            </div>
-            <div class="field">
-              <label for="newEvDate">Event Date</label>
-              <input type="date" id="newEvDate" />
-            </div>
-          </div>
-          <button type="submit" class="btn btn-primary btn-block">+ Create Event</button>
-        </form>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <h2 class="card-title">Recent Events</h2>
-          <span class="pill-count" id="eventCountPill">0 events</span>
-        </div>
-        <div class="toolbar">
-          <input type="text" id="eventSearch" placeholder="Search saved events..." />
-        </div>
-        <div id="eventList" class="item-list"></div>
-      </div>
-    </section>
-
-    <!-- ================= TAB 5: REPORTS ================= -->
+    <!-- ================= TAB 4: REPORTS ================= -->
     <section id="tab-reports" class="tab-panel">
       <div class="card export-controls">
         <div class="card-header">
@@ -682,18 +908,15 @@
 
       <div class="card export-controls">
         <div class="card-header">
-          <h2 class="card-title">Backup &amp; Reset (All Events)</h2>
+          <h2 class="card-title">Backup &amp; Reset</h2>
         </div>
         <div class="export-grid">
-          <button type="button" class="btn btn-outline" id="btnBackupJson">Backup All (.json)</button>
+          <button type="button" class="btn btn-outline" id="btnBackupJson">Backup (.json)</button>
           <button type="button" class="btn btn-outline" id="btnRestoreJson">Restore (.json)</button>
-          <button type="button" class="btn btn-outline" id="btnCopyCurrentFromReports">Copy Current Event</button>
-          <button type="button" class="btn btn-danger-outline" id="btnResetCurrent">Clear Current Event</button>
+          <button type="button" class="btn btn-outline" id="btnDemoFromReports">Load Sample</button>
+          <button type="button" class="btn btn-danger-outline" id="btnResetAll">Clear All Data</button>
         </div>
         <input type="file" id="restoreFileInput" accept=".json,application/json" style="display:none;" />
-        <div style="font-size:11px; color:var(--muted); margin-top:8px;">
-          Every event is automatically saved in your browser's Local Storage on this device.
-        </div>
       </div>
     </section>
 
@@ -713,10 +936,6 @@
       <button type="button" class="nav-btn" data-tab="expenses">
         <span class="nav-ico">&#129534;</span>
         <span>Expenses</span>
-      </button>
-      <button type="button" class="nav-btn" data-tab="events">
-        <span class="nav-ico">&#128197;</span>
-        <span>Events</span>
       </button>
       <button type="button" class="nav-btn" data-tab="reports">
         <span class="nav-ico">&#128228;</span>
@@ -744,10 +963,8 @@
     (function () {
       'use strict';
 
-      const STORE_KEY = 'vt_soft_2027_multi_events_v1';
-      const LEGACY_KEY = 'vt_soft_2027_group_expense_v2';
-
-      let store = loadStore();
+      const STORAGE_KEY = 'vt_soft_2027_group_expense_v2';
+      let state = loadState();
       let memberFilter = 'all';
 
       /* ---------- Helpers ---------- */
@@ -784,11 +1001,6 @@
         return (n < -0.004 ? '-' : '') + '\u20B9' + numStr(Math.abs(n));
       }
 
-      function fmtPdf(v) {
-        const n = r2(v);
-        return (n < -0.004 ? '-' : '') + 'Rs. ' + numStr(Math.abs(n));
-      }
-
       function esc(s) {
         return String(s == null ? '' : s)
           .replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -811,98 +1023,68 @@
         el.textContent = msg;
         el.classList.add('show');
         clearTimeout(toast._t);
-        toast._t = setTimeout(() => el.classList.remove('show'), 2500);
+        toast._t = setTimeout(() => el.classList.remove('show'), 2400);
       }
 
-      /* ---------- Multi-Event Storage ---------- */
-      function makeEvent(name, date) {
+      /* ---------- Storage ---------- */
+      function defaultState() {
         return {
-          id: uid('ev'),
-          eventName: name || 'Group Expense Sheet',
-          eventDate: date || todayIso(),
-          updatedAt: Date.now(),
+          eventName: 'Group Expense Sheet',
+          eventDate: todayIso(),
           participants: [],
           advances: [],
           expenses: []
         };
       }
 
-      function normalizeEvent(ev) {
-        return {
-          id: ev.id || uid('ev'),
-          eventName: ev.eventName || 'Group Expense Sheet',
-          eventDate: ev.eventDate || todayIso(),
-          updatedAt: Number(ev.updatedAt) || Date.now(),
-          participants: Array.isArray(ev.participants) ? ev.participants : [],
-          advances: Array.isArray(ev.advances) ? ev.advances : [],
-          expenses: Array.isArray(ev.expenses) ? ev.expenses : []
-        };
-      }
-
-      function loadStore() {
+      function loadState() {
         try {
-          const raw = localStorage.getItem(STORE_KEY);
-          if (raw) {
-            const p = JSON.parse(raw);
-            if (Array.isArray(p.events) && p.events.length) {
-              const events = p.events.map(normalizeEvent);
-              const activeId = events.some(e => e.id === p.activeEventId) ? p.activeEventId : events[0].id;
-              return { activeEventId: activeId, events };
-            }
-          }
-          // Seamless migration from previous single-event version if present
-          const legacyRaw = localStorage.getItem(LEGACY_KEY);
-          if (legacyRaw) {
-            const leg = JSON.parse(legacyRaw);
-            const migrated = normalizeEvent(leg);
-            return { activeEventId: migrated.id, events: [migrated] };
-          }
-        } catch (err) {}
-        const first = makeEvent('Group Expense Sheet', todayIso());
-        return { activeEventId: first.id, events: [first] };
-      }
-
-      function saveStore() {
-        const cur = getActive();
-        if (cur) cur.updatedAt = Date.now();
-        localStorage.setItem(STORE_KEY, JSON.stringify(store));
-      }
-
-      function getActive() {
-        let ev = store.events.find(e => e.id === store.activeEventId);
-        if (!ev) {
-          if (!store.events.length) store.events.push(makeEvent('Group Expense Sheet', todayIso()));
-          ev = store.events[0];
-          store.activeEventId = ev.id;
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const p = JSON.parse(raw);
+          return {
+            eventName: p.eventName || 'Group Expense Sheet',
+            eventDate: p.eventDate || todayIso(),
+            participants: Array.isArray(p.participants) ? p.participants : [],
+            advances: Array.isArray(p.advances) ? p.advances : [],
+            expenses: Array.isArray(p.expenses) ? p.expenses : []
+          };
+        } catch (e) {
+          return defaultState();
         }
-        return ev;
       }
 
-      function nameOf(ev, id) {
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function nameOf(id) {
         if (id === 'GROUP' || id === 'POOL') return 'Collected Cash';
-        const p = ev.participants.find(x => x.id === id);
+        const p = state.participants.find(x => x.id === id);
         return p ? p.name : 'Unknown';
       }
 
       /* ---------- Calculations ---------- */
-      function compute(evInput) {
-        const ev = evInput || getActive();
-        const members = ev.participants;
+      function compute() {
+        const members = state.participants;
         const n = members.length;
-        const totalExpense = r2(ev.expenses.reduce((s, e) => s + Number(e.amount || 0), 0));
+        const totalExpense = r2(state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0));
         const sharePerPerson = n > 0 ? r2(totalExpense / n) : 0;
 
         const advMap = {};
         const selfSpentMap = {};
-        members.forEach(m => { advMap[m.id] = 0; selfSpentMap[m.id] = 0; });
+        members.forEach(m => {
+          advMap[m.id] = 0;
+          selfSpentMap[m.id] = 0;
+        });
 
-        ev.advances.forEach(a => {
+        state.advances.forEach(a => {
           if (Object.prototype.hasOwnProperty.call(advMap, a.participantId)) {
             advMap[a.participantId] += Number(a.amount || 0);
           }
         });
 
-        ev.expenses.forEach(e => {
+        state.expenses.forEach(e => {
           if (Object.prototype.hasOwnProperty.call(selfSpentMap, e.paidBy)) {
             selfSpentMap[e.paidBy] += Number(e.amount || 0);
           }
@@ -911,7 +1093,7 @@
         const totalAdvance = r2(Object.values(advMap).reduce((s, v) => s + v, 0));
         const totalSelfSpent = r2(Object.values(selfSpentMap).reduce((s, v) => s + v, 0));
         const totalCollected = r2(totalAdvance + totalSelfSpent);
-        const overallBalance = r2(totalCollected - totalExpense);
+        const overallBalance = r2(totalCollected - totalExpense); // + Excess (Green), - Short (Red)
 
         const accounts = members.map(m => {
           const advance = r2(advMap[m.id] || 0);
@@ -919,8 +1101,14 @@
           const paid = r2(advance + selfSpent);
           const balance = r2(paid - (n > 0 ? totalExpense / n : 0));
           return {
-            id: m.id, name: m.name, phone: m.phone || '',
-            advance, selfSpent, paid, share: sharePerPerson, balance,
+            id: m.id,
+            name: m.name,
+            phone: m.phone || '',
+            advance,
+            selfSpent,
+            paid,
+            share: sharePerPerson,
+            balance,
             advancePaid: advance > 0
           };
         });
@@ -936,21 +1124,28 @@
           }
         });
 
-        const expenseRows = [...ev.expenses]
+        const expenseRows = [...state.expenses]
           .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
           .map(e => ({
             date: e.date,
-            label: e.particulars + (e.paidBy && e.paidBy !== 'GROUP' && e.paidBy !== 'POOL' ? ' [' + nameOf(ev, e.paidBy) + ']' : ''),
+            label: e.particulars + (e.paidBy && e.paidBy !== 'GROUP' && e.paidBy !== 'POOL' ? ' [' + nameOf(e.paidBy) + ']' : ''),
             remark: e.remark || '',
             amount: r2(e.amount)
           }));
 
         return {
-          count: n, totalAdvance, totalSelfSpent, totalCollected,
-          totalExpense, sharePerPerson, overallBalance, accounts,
+          count: n,
+          totalAdvance,
+          totalSelfSpent,
+          totalCollected,
+          totalExpense,
+          sharePerPerson,
+          overallBalance,
+          accounts,
           paidAccounts: accounts.filter(a => a.advancePaid),
           unpaidAccounts: accounts.filter(a => !a.advancePaid),
-          incomeRows, expenseRows
+          incomeRows,
+          expenseRows
         };
       }
 
@@ -961,6 +1156,7 @@
         document.getElementById('modalBody').innerHTML = '';
         document.getElementById('modalFooter').innerHTML = '';
       }
+
       function openModal(title, html, btns) {
         document.getElementById('modalTitle').textContent = title;
         document.getElementById('modalBody').innerHTML = html;
@@ -972,167 +1168,44 @@
           el.className = 'btn ' + (b.cls || 'btn-outline');
           el.textContent = b.label;
           el.onclick = () => {
-            if (b.onClick) { if (b.onClick() !== false) closeModal(); }
-            else closeModal();
+            if (b.onClick) {
+              if (b.onClick() !== false) closeModal();
+            } else closeModal();
           };
           foot.appendChild(el);
         });
         overlay.classList.add('open');
       }
+
       function confirmBox(title, msg, okLabel, onOk) {
         openModal(title, '<p style="margin:0;color:#334155;">' + esc(msg) + '</p>', [
           { label: 'Cancel', cls: 'btn-outline' },
           { label: okLabel, cls: 'btn-pdf', onClick: onOk }
         ]);
       }
+
       document.getElementById('modalCloseBtn').onclick = closeModal;
       overlay.onclick = (e) => { if (e.target === overlay) closeModal(); };
 
-      /* ---------- Duplicate / Copy Event ---------- */
-      function openCopyEventModal(sourceId) {
-        const src = store.events.find(e => e.id === sourceId);
-        if (!src) return;
-        const suggestedYear = String(new Date().getFullYear() + 1);
-        const suggestedName = src.eventName.replace(/\b(20\d{2})\b/, y => String(Number(y) + 1));
-        const defaultName = suggestedName !== src.eventName ? suggestedName : src.eventName + ' (Copy)';
-
-        openModal(
-          'Copy Event',
-          '<div class="form-grid">' +
-            '<div class="field"><label>New Event Name *</label>' +
-            '<input type="text" id="cpName" value="' + esc(defaultName) + '" /></div>' +
-            '<div class="field"><label>New Event Date</label>' +
-            '<input type="date" id="cpDate" value="' + todayIso() + '" /></div>' +
-            '<div class="field"><label>What to Copy from "' + esc(src.eventName) + '"?</label>' +
-              '<div style="display:grid;gap:7px;margin-top:4px;">' +
-                '<label class="opt-card"><input type="radio" name="cpMode" value="members" checked />' +
-                '<div><strong>Members Only (Fresh Start)</strong><span>Copies ' + src.participants.length + ' members &amp; phone numbers. Resets advances &amp; expenses to ₹0.</span></div></label>' +
-                '<label class="opt-card"><input type="radio" name="cpMode" value="members_exp_zero" />' +
-                '<div><strong>Members + Expense Items (₹0)</strong><span>Copies members &amp; expense particulars with ₹0 amount so you can update rates easily.</span></div></label>' +
-                '<label class="opt-card"><input type="radio" name="cpMode" value="full" />' +
-                '<div><strong>Full Copy (All Entries)</strong><span>Copies all members, advances, and expenses with original amounts.</span></div></label>' +
-              '</div>' +
-            '</div>' +
-          '</div>',
-          [
-            { label: 'Cancel', cls: 'btn-outline' },
-            {
-              label: 'Create Copy',
-              cls: 'btn-primary',
-              onClick: () => {
-                const newName = document.getElementById('cpName').value.trim();
-                const newDate = document.getElementById('cpDate').value || todayIso();
-                const mode = document.querySelector('input[name="cpMode"]:checked').value;
-                if (!newName) { toast('Enter new event name.'); return false; }
-
-                const idMap = {};
-                const newEv = makeEvent(newName, newDate);
-                newEv.participants = src.participants.map(p => {
-                  const nid = uid('p');
-                  idMap[p.id] = nid;
-                  return { id: nid, name: p.name, phone: p.phone || '' };
-                });
-
-                if (mode === 'full') {
-                  newEv.advances = src.advances.map(a => ({
-                    id: uid('a'),
-                    participantId: idMap[a.participantId] || a.participantId,
-                    amount: r2(a.amount),
-                    date: newDate,
-                    particulars: a.particulars || 'Advance',
-                    remark: a.remark || ''
-                  }));
-                  newEv.expenses = src.expenses.map(ex => ({
-                    id: uid('e'),
-                    date: newDate,
-                    particulars: ex.particulars,
-                    amount: r2(ex.amount),
-                    paidBy: idMap[ex.paidBy] || 'GROUP',
-                    remark: ex.remark || ''
-                  }));
-                } else if (mode === 'members_exp_zero') {
-                  newEv.expenses = src.expenses.map(ex => ({
-                    id: uid('e'),
-                    date: newDate,
-                    particulars: ex.particulars,
-                    amount: 0,
-                    paidBy: 'GROUP',
-                    remark: ex.remark || ''
-                  }));
-                }
-
-                store.events.unshift(newEv);
-                store.activeEventId = newEv.id;
-                saveStore();
-                renderAll();
-                switchTab('members');
-                toast('Copied to "' + newName + '". Ready to edit!');
-              }
-            }
-          ]
-        );
-      }
-
-      /* ---------- Bulk Add Members ---------- */
-      function openBulkAddModal() {
-        openModal(
-          'Bulk Add Members',
-          '<div class="form-grid">' +
-            '<div class="field"><label>Paste or type one name per line</label>' +
-            '<textarea id="bulkNames" rows="7" placeholder="Rahul&#10;Anil&#10;Sijo&#10;Anoop"></textarea></div>' +
-            '<div style="font-size:11px;color:#64748b;">Tip: You can also write <code>Name, Phone</code> on each line.</div>' +
-          '</div>',
-          [
-            { label: 'Cancel', cls: 'btn-outline' },
-            {
-              label: 'Add All',
-              cls: 'btn-primary',
-              onClick: () => {
-                const ev = getActive();
-                const lines = document.getElementById('bulkNames').value.split(/\r?\n/);
-                let added = 0;
-                lines.forEach(raw => {
-                  const clean = raw.trim();
-                  if (!clean) return;
-                  const parts = clean.split(',');
-                  const name = parts[0].trim();
-                  const phone = (parts[1] || '').trim();
-                  if (!name) return;
-                  ev.participants.push({ id: uid('p'), name, phone });
-                  added++;
-                });
-                if (!added) { toast('No names found.'); return false; }
-                saveStore();
-                renderAll();
-                toast(added + ' members added.');
-              }
-            }
-          ]
-        );
-      }
-
-      /* ---------- Tabs & Rendering ---------- */
+      /* ---------- Navigation & Rendering ---------- */
       function switchTab(tab) {
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
         document.getElementById('tab-' + tab).classList.add('active');
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
         if (tab === 'reports') renderReportPreview();
-        if (tab === 'events') renderEvents();
         window.scrollTo({ top: 0, behavior: 'instant' });
       }
 
       function renderAll() {
-        const ev = getActive();
-        const d = compute(ev);
-
-        document.getElementById('eventTitleDisplay').textContent = ev.eventName;
-        document.getElementById('eventDateDisplay').textContent = fmtDate(ev.eventDate) + '  \u2022  ' + d.count + ' members';
+        const d = compute();
+        document.getElementById('eventTitleDisplay').textContent = state.eventName;
+        document.getElementById('eventDateDisplay').textContent = fmtDate(state.eventDate) + '  \u2022  ' + d.count + ' members';
 
         // KPIs
         document.getElementById('kpiCollected').textContent = fmt(d.totalCollected);
         document.getElementById('kpiCollectedNote').textContent = 'Adv ' + fmt(d.totalAdvance);
         document.getElementById('kpiExpense').textContent = fmt(d.totalExpense);
-        document.getElementById('kpiExpenseCount').textContent = ev.expenses.length + ' entries';
+        document.getElementById('kpiExpenseCount').textContent = state.expenses.length + ' entries';
         document.getElementById('kpiShare').textContent = fmt(d.sharePerPerson);
         document.getElementById('kpiMemberCount').textContent = d.count + ' members';
 
@@ -1180,42 +1253,45 @@
         document.getElementById('bsResultLabel').textContent = d.overallBalance < -0.004 ? 'Short (Deficit)' : 'Balance (Excess)';
         document.getElementById('bsResultAmount').textContent = fmt(d.overallBalance);
 
-        // Simple Member Account Summary
+        // Simple Member Account Summary Table
         document.getElementById('acctCountPill').textContent = d.count + ' members';
-        document.getElementById('acctBody').innerHTML = !d.accounts.length
-          ? '<tr><td colspan="5" class="empty-state">No members added.</td></tr>'
-          : d.accounts.map(a => {
-              const cls = a.balance < -0.004 ? 'text-red' : 'text-green';
-              const sub = a.selfSpent > 0 ? '<div style="font-size:10px;color:#64748b;">Adv ' + numStr(a.advance) + ' + Spent ' + numStr(a.selfSpent) + '</div>' : '';
-              return '<tr>' +
-                '<td><strong>' + esc(a.name) + '</strong>' + (a.advancePaid ? '' : ' <span class="badge badge-unpaid">No Adv</span>') + '</td>' +
-                '<td class="num">' + fmt(a.paid) + sub + '</td>' +
-                '<td class="num">' + fmt(a.share) + '</td>' +
-                '<td class="num ' + cls + '"><strong>' + fmt(a.balance) + '</strong></td>' +
-                '<td class="no-print" style="text-align:center;"><button type="button" class="btn btn-sm btn-wa" data-action="wa-member" data-id="' + esc(a.id) + '">WA</button></td>' +
-              '</tr>';
-            }).join('');
+        if (!d.accounts.length) {
+          document.getElementById('acctBody').innerHTML = '<tr><td colspan="5" class="empty-state">No members added.</td></tr>';
+        } else {
+          document.getElementById('acctBody').innerHTML = d.accounts.map(a => {
+            const cls = a.balance < -0.004 ? 'text-red' : 'text-green';
+            const paidDetail = a.selfSpent > 0
+              ? '<div style="font-size:10px;color:#64748b;">Adv ' + numStr(a.advance) + ' + Spent ' + numStr(a.selfSpent) + '</div>'
+              : '';
+            return '<tr>' +
+              '<td><strong>' + esc(a.name) + '</strong>' + (a.advancePaid ? '' : ' <span class="badge badge-unpaid">No Adv</span>') + '</td>' +
+              '<td class="num">' + fmt(a.paid) + paidDetail + '</td>' +
+              '<td class="num">' + fmt(a.share) + '</td>' +
+              '<td class="num ' + cls + '"><strong>' + fmt(a.balance) + '</strong></td>' +
+              '<td class="no-print" style="text-align:center;"><button type="button" class="btn btn-sm btn-wa" data-action="wa-member" data-id="' + esc(a.id) + '">WA</button></td>' +
+            '</tr>';
+          }).join('');
+        }
 
-        renderPayerSelect(ev);
-        renderMembers(ev, d);
-        renderAdvances(ev);
-        renderExpenses(ev);
-        renderEvents();
-        renderReportPreview(ev, d);
+        renderPayerSelect();
+        renderMembers(d);
+        renderAdvances();
+        renderExpenses();
+        renderReportPreview(d);
       }
 
-      function renderPayerSelect(ev) {
+      function renderPayerSelect() {
         const sel = document.getElementById('ePaidBy');
         const cur = sel.value || 'GROUP';
         let html = '<option value="GROUP">Collected Cash (Advance)</option>';
-        ev.participants.forEach(p => {
+        state.participants.forEach(p => {
           html += '<option value="' + esc(p.id) + '">Paid by: ' + esc(p.name) + '</option>';
         });
         sel.innerHTML = html;
         if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
       }
 
-      function renderMembers(ev, d) {
+      function renderMembers(d) {
         document.getElementById('filterAll').textContent = 'All (' + d.count + ')';
         document.getElementById('filterPaid').textContent = 'Paid (' + d.paidAccounts.length + ')';
         document.getElementById('filterUnpaid').textContent = 'Not Paid (' + d.unpaidAccounts.length + ')';
@@ -1230,14 +1306,19 @@
         });
 
         const el = document.getElementById('memberList');
-        if (!list.length) { el.innerHTML = '<div class="empty-state">No matching members.</div>'; return; }
-        el.innerHTML = list.map(a =>
-          '<div class="list-row ' + (a.advancePaid ? 'paid-highlight' : 'unpaid-highlight') + '">' +
+        if (!list.length) {
+          el.innerHTML = '<div class="empty-state">No matching members.</div>';
+          return;
+        }
+        el.innerHTML = list.map(a => {
+          const badge = a.advancePaid
+            ? '<span class="badge badge-paid">ADV PAID</span>'
+            : '<span class="badge badge-unpaid">NOT PAID</span>';
+          return '<div class="list-row ' + (a.advancePaid ? 'paid-highlight' : 'unpaid-highlight') + '">' +
             '<div class="row-top">' +
               '<div>' +
                 '<div class="row-title">' + esc(a.name) + '</div>' +
-                '<div class="row-meta">' + (a.advancePaid ? '<span class="badge badge-paid">ADV PAID</span>' : '<span class="badge badge-unpaid">NOT PAID</span>') +
-                (a.phone ? '<span>' + esc(a.phone) + '</span>' : '') + '<span>Self Spent: ' + fmt(a.selfSpent) + '</span></div>' +
+                '<div class="row-meta">' + badge + (a.phone ? '<span>' + esc(a.phone) + '</span>' : '') + '<span>Self Spent: ' + fmt(a.selfSpent) + '</span></div>' +
               '</div>' +
               '<div class="row-amount ' + (a.advancePaid ? 'text-green' : 'text-red') + '">' + fmt(a.advance) + '</div>' +
             '</div>' +
@@ -1247,20 +1328,26 @@
               '<button type="button" class="btn btn-sm btn-outline" data-action="edit-member" data-id="' + esc(a.id) + '">Edit</button>' +
               '<button type="button" class="btn btn-sm btn-danger-outline" data-action="del-member" data-id="' + esc(a.id) + '">Delete</button>' +
             '</div>' +
-          '</div>'
-        ).join('');
+          '</div>';
+        }).join('');
       }
 
-      function renderAdvances(ev) {
-        const sorted = [...ev.advances].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-        document.getElementById('advTotalPill').textContent = fmt(sorted.reduce((s, a) => s + Number(a.amount || 0), 0));
+      function renderAdvances() {
+        const sorted = [...state.advances].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        const tot = r2(sorted.reduce((s, a) => s + Number(a.amount || 0), 0));
+        document.getElementById('advTotalPill').textContent = fmt(tot);
         const el = document.getElementById('advanceList');
-        if (!sorted.length) { el.innerHTML = '<div class="empty-state">No advance entries yet.</div>'; return; }
+        if (!sorted.length) {
+          el.innerHTML = '<div class="empty-state">No advance entries yet.</div>';
+          return;
+        }
         el.innerHTML = sorted.map(a =>
           '<div class="list-row">' +
             '<div class="row-top">' +
-              '<div><div class="row-title">' + esc(nameOf(ev, a.participantId)) + '</div>' +
-              '<div class="row-meta"><span>' + esc(fmtDate(a.date)) + '</span><span class="badge badge-info">' + esc(a.particulars || 'Advance') + '</span></div></div>' +
+              '<div>' +
+                '<div class="row-title">' + esc(nameOf(a.participantId)) + '</div>' +
+                '<div class="row-meta"><span>' + esc(fmtDate(a.date)) + '</span><span class="badge badge-info">' + esc(a.particulars || 'Advance') + '</span></div>' +
+              '</div>' +
               '<div class="row-amount text-green">' + fmt(a.amount) + '</div>' +
             '</div>' +
             (a.remark ? '<div class="row-remark">' + esc(a.remark) + '</div>' : '') +
@@ -1272,22 +1359,28 @@
         ).join('');
       }
 
-      function renderExpenses(ev) {
+      function renderExpenses() {
         const q = document.getElementById('expSearch').value.trim().toLowerCase();
-        const sorted = [...ev.expenses].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-        const list = sorted.filter(e => !q ||
-          (e.particulars || '').toLowerCase().includes(q) ||
-          (e.remark || '').toLowerCase().includes(q) ||
-          nameOf(ev, e.paidBy).toLowerCase().includes(q)
-        );
+        const sorted = [...state.expenses].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        const list = sorted.filter(e => {
+          if (!q) return true;
+          return (e.particulars || '').toLowerCase().includes(q) ||
+            (e.remark || '').toLowerCase().includes(q) ||
+            nameOf(e.paidBy).toLowerCase().includes(q);
+        });
         document.getElementById('expTotalBadge').textContent = 'Total: ' + fmt(list.reduce((s, e) => s + Number(e.amount || 0), 0));
         const el = document.getElementById('expenseList');
-        if (!list.length) { el.innerHTML = '<div class="empty-state">No expense entries yet.</div>'; return; }
+        if (!list.length) {
+          el.innerHTML = '<div class="empty-state">No expense entries yet.</div>';
+          return;
+        }
         el.innerHTML = list.map(e =>
           '<div class="list-row">' +
             '<div class="row-top">' +
-              '<div><div class="row-title">' + esc(e.particulars) + '</div>' +
-              '<div class="row-meta"><span>' + esc(fmtDate(e.date)) + '</span><span class="badge badge-muted">By: ' + esc(nameOf(ev, e.paidBy)) + '</span></div></div>' +
+              '<div>' +
+                '<div class="row-title">' + esc(e.particulars) + '</div>' +
+                '<div class="row-meta"><span>' + esc(fmtDate(e.date)) + '</span><span class="badge badge-muted">By: ' + esc(nameOf(e.paidBy)) + '</span></div>' +
+              '</div>' +
               '<div class="row-amount">' + fmt(e.amount) + '</div>' +
             '</div>' +
             (e.remark ? '<div class="row-remark">' + esc(e.remark) + '</div>' : '') +
@@ -1299,48 +1392,11 @@
         ).join('');
       }
 
-      function renderEvents() {
-        const q = document.getElementById('eventSearch').value.trim().toLowerCase();
-        const sorted = [...store.events].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-        const list = sorted.filter(e => !q || e.eventName.toLowerCase().includes(q) || (e.eventDate || '').includes(q));
-        document.getElementById('eventCountPill').textContent = store.events.length + ' event' + (store.events.length === 1 ? '' : 's');
-
-        const el = document.getElementById('eventList');
-        if (!list.length) { el.innerHTML = '<div class="empty-state">No matching events.</div>'; return; }
-
-        el.innerHTML = list.map(ev => {
-          const isActive = ev.id === store.activeEventId;
-          const d = compute(ev);
-          const balCls = d.overallBalance < -0.004 ? 'text-red' : 'text-green';
-          return '<div class="list-row ' + (isActive ? 'active-event' : '') + '">' +
-            '<div class="row-top">' +
-              '<div>' +
-                '<div class="row-title">' + esc(ev.eventName) + (isActive ? ' <span class="badge badge-info">ACTIVE</span>' : '') + '</div>' +
-                '<div class="row-meta">' +
-                  '<span>' + esc(fmtDate(ev.eventDate)) + '</span>' +
-                  '<span>' + d.count + ' members</span>' +
-                  '<span>Exp: ' + fmt(d.totalExpense) + '</span>' +
-                '</div>' +
-              '</div>' +
-              '<div class="row-amount ' + balCls + '">' + fmt(d.overallBalance) + '</div>' +
-            '</div>' +
-            '<div class="row-actions">' +
-              (isActive
-                ? '<button type="button" class="btn btn-sm btn-primary" data-action="open-ev" data-id="' + esc(ev.id) + '">View Sheet</button>'
-                : '<button type="button" class="btn btn-sm btn-primary" data-action="select-ev" data-id="' + esc(ev.id) + '">Select</button>') +
-              '<button type="button" class="btn btn-sm btn-outline" data-action="copy-ev" data-id="' + esc(ev.id) + '">Copy / Reuse</button>' +
-              '<button type="button" class="btn btn-sm btn-danger-outline" data-action="del-ev" data-id="' + esc(ev.id) + '">Delete</button>' +
-            '</div>' +
-          '</div>';
-        }).join('');
-      }
-
-      /* ---------- Simple WhatsApp Reports ---------- */
-      function buildSimpleWhatsApp(evInput, dInput) {
-        const ev = evInput || getActive();
-        const d = dInput || compute(ev);
+      /* ---------- Simple WhatsApp Text ---------- */
+      function buildSimpleWhatsApp(dInput) {
+        const d = dInput || compute();
         const lines = [
-          '*' + ev.eventName + '* (' + fmtDate(ev.eventDate) + ')',
+          '*' + state.eventName + '* (' + fmtDate(state.eventDate) + ')',
           'Total Collected: ' + fmt(d.totalCollected),
           'Total Expense: ' + fmt(d.totalExpense),
           (d.overallBalance < -0.004 ? 'Short: ' : 'Balance: ') + fmt(d.overallBalance),
@@ -1348,158 +1404,107 @@
           '',
           '*Name | Paid | Exp | Bal*'
         ];
-        if (!d.accounts.length) lines.push('No members added.');
-        else d.accounts.forEach(a => lines.push(a.name + ' | ' + fmt(a.paid) + ' | ' + fmt(a.share) + ' | ' + fmt(a.balance)));
-        if (d.unpaidAccounts.length) {
-          lines.push('', 'Not Paid: ' + d.unpaidAccounts.map(u => u.name).join(', '));
+        if (!d.accounts.length) {
+          lines.push('No members added.');
+        } else {
+          d.accounts.forEach(a => {
+            lines.push(a.name + ' | ' + fmt(a.paid) + ' | ' + fmt(a.share) + ' | ' + fmt(a.balance));
+          });
         }
-        lines.push('', '_VT Soft 2027_');
+        if (d.unpaidAccounts.length) {
+          lines.push('');
+          lines.push('Not Paid: ' + d.unpaidAccounts.map(u => u.name).join(', '));
+        }
+        lines.push('');
+        lines.push('_VT Soft 2027_');
         return lines.join('\n');
       }
 
       function buildUnpaidWhatsApp() {
-        const ev = getActive();
-        const d = compute(ev);
-        const lines = ['*' + ev.eventName + ' - Advance Pending*', ''];
-        if (!d.unpaidAccounts.length) lines.push('All members have paid their advance.');
-        else {
+        const d = compute();
+        const lines = [
+          '*' + state.eventName + ' - Advance Pending*',
+          ''
+        ];
+        if (!d.unpaidAccounts.length) {
+          lines.push('All members have paid their advance.');
+        } else {
           d.unpaidAccounts.forEach((u, i) => lines.push((i + 1) + '. ' + u.name));
-          lines.push('', 'Please send your advance payment.');
+          lines.push('');
+          lines.push('Please send your advance payment.');
         }
         lines.push('', '_VT Soft 2027_');
         return lines.join('\n');
       }
 
       function buildMemberWhatsApp(id) {
-        const ev = getActive();
-        const d = compute(ev);
+        const d = compute();
         const a = d.accounts.find(x => x.id === id);
         if (!a) return '';
-        const status = a.balance < -0.004 ? 'To Pay: ' + fmt(a.balance) : 'Excess (To Receive): ' + fmt(a.balance);
+        const status = a.balance < -0.004
+          ? 'To Pay: ' + fmt(a.balance)
+          : 'Excess (To Receive): ' + fmt(a.balance);
         return [
-          '*' + ev.eventName + '*',
+          '*' + state.eventName + '*',
           'Name: *' + a.name + '*',
           'Paid: ' + fmt(a.paid) + (a.selfSpent > 0 ? ' (Adv ' + fmt(a.advance) + ' + Spent ' + fmt(a.selfSpent) + ')' : ''),
           'Expense Share: ' + fmt(a.share),
           '*Balance: ' + status + '*',
-          '', '_VT Soft 2027_'
+          '',
+          '_VT Soft 2027_'
         ].join('\n');
       }
 
-      function renderReportPreview(evInput, dInput) {
-        document.getElementById('reportPreview').textContent = buildSimpleWhatsApp(evInput, dInput);
+      function renderReportPreview(dInput) {
+        document.getElementById('reportPreview').textContent = buildSimpleWhatsApp(dInput);
       }
 
-      /* ---------- PDF & Excel Exports ---------- */
+      /* ---------- PDF Export (Redirects to pdf_trip.html for WebView/Chrome) ---------- */
       function exportPDF() {
-        const ev = getActive();
-        const d = compute(ev);
-        if (!window.jspdf || !window.jspdf.jsPDF) { toast('PDF library offline. Opening Print view.'); window.print(); return; }
-        const { jsPDF } = window.jspdf;
-        const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
-        const pageW = doc.internal.pageSize.getWidth();
-        const margin = 12;
+        const d = compute();
+        const payload = {
+          n: state.eventName,
+          dt: state.eventDate,
+          tc: d.totalCollected,
+          te: d.totalExpense,
+          sp: d.sharePerPerson,
+          ob: d.overallBalance,
+          inc: d.incomeRows.map(r => [r.label, r.amount]),
+          exp: d.expenseRows.map(r => [r.label + (r.remark ? ' (' + r.remark + ')' : ''), r.amount]),
+          acc: d.accounts.map(a => [a.name, a.advance, a.selfSpent, a.paid, a.share, a.balance]),
+          unp: d.unpaidAccounts.map(u => u.name)
+        };
 
-        doc.setFillColor(15, 118, 110);
-        doc.rect(0, 0, pageW, 22, 'F');
-        doc.setTextColor(255, 255, 255);
-        doc.setFontSize(15); doc.setFont('helvetica', 'bold');
-        doc.text(ev.eventName, margin, 10.5);
-        doc.setFontSize(9.5); doc.setFont('helvetica', 'normal');
-        doc.text('Balance Sheet  |  Date: ' + fmtDate(ev.eventDate), margin, 17);
+        const encoded = encodeURIComponent(JSON.stringify(payload));
+        const pdfUrl = 'pdf_trip.html?data=' + encoded;
 
-        let y = 29;
-        doc.setTextColor(15, 23, 42);
-        doc.setFontSize(11); doc.setFont('helvetica', 'bold');
-        doc.text('1. Income & Expense Balance Sheet', margin, y);
-
-        const maxRows = Math.max(d.incomeRows.length, d.expenseRows.length, 1);
-        const bsBody = [];
-        for (let i = 0; i < maxRows; i++) {
-          const inc = d.incomeRows[i];
-          const exp = d.expenseRows[i];
-          bsBody.push([
-            inc ? inc.label : '', inc ? fmtPdf(inc.amount) : '',
-            exp ? exp.label + (exp.remark ? ' (' + exp.remark + ')' : '') : '', exp ? fmtPdf(exp.amount) : ''
-          ]);
-        }
-
-        doc.autoTable({
-          startY: y + 2, margin: { left: margin, right: margin }, theme: 'grid',
-          head: [['Income (Contribution)', 'Amount', 'Expense (Particulars)', 'Amount']],
-          body: bsBody,
-          foot: [['TOTAL INCOME', fmtPdf(d.totalCollected), 'TOTAL EXPENSE', fmtPdf(d.totalExpense)]],
-          headStyles: { fillColor: [15, 118, 110], fontSize: 8.5 },
-          bodyStyles: { fontSize: 8.2 },
-          footStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold', fontSize: 8.5 },
-          columnStyles: { 1: { halign: 'right', cellWidth: 28 }, 3: { halign: 'right', cellWidth: 28 } }
-        });
-
-        y = doc.lastAutoTable.finalY + 4;
-        const isShort = d.overallBalance < -0.004;
-        doc.setFillColor(isShort ? 254 : 220, isShort ? 226 : 252, isShort ? 226 : 231);
-        doc.rect(margin, y, pageW - margin * 2, 10, 'F');
-        doc.setFontSize(10.5); doc.setFont('helvetica', 'bold');
-        doc.setTextColor(isShort ? 185 : 21, isShort ? 28 : 128, isShort ? 28 : 61);
-        doc.text(isShort ? 'SHORT (DEFICIT)' : 'BALANCE (EXCESS)', margin + 4, y + 6.5);
-        doc.text(fmtPdf(d.overallBalance), pageW - margin - 4, y + 6.5, { align: 'right' });
-
-        y += 18;
-        doc.setTextColor(15, 23, 42);
-        doc.setFontSize(11); doc.setFont('helvetica', 'bold');
-        doc.text('2. Member Account Summary  (Per Person: ' + fmtPdf(d.sharePerPerson) + ')', margin, y);
-
-        doc.autoTable({
-          startY: y + 2, margin: { left: margin, right: margin }, theme: 'grid',
-          head: [['Member Name', 'Advance', 'Self Spent', 'Total Paid', 'Expense Share', 'Balance']],
-          body: d.accounts.length ? d.accounts.map(a => [
-            a.name, fmtPdf(a.advance), fmtPdf(a.selfSpent), fmtPdf(a.paid), fmtPdf(a.share), fmtPdf(a.balance)
-          ]) : [['No members added', '-', '-', '-', '-', '-']],
-          headStyles: { fillColor: [15, 23, 42], fontSize: 8.3 },
-          bodyStyles: { fontSize: 8.5 },
-          columnStyles: {
-            1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' },
-            4: { halign: 'right' }, 5: { halign: 'right', fontStyle: 'bold' }
-          },
-          didParseCell: function (data) {
-            if (data.section === 'body' && data.column.index === 5 && d.accounts[data.row.index]) {
-              data.cell.styles.textColor = d.accounts[data.row.index].balance < -0.004 ? [185, 28, 28] : [21, 128, 61];
-            }
-          }
-        });
-
-        y = doc.lastAutoTable.finalY + 6;
-        if (d.unpaidAccounts.length) {
-          doc.setFontSize(9); doc.setFont('helvetica', 'bold'); doc.setTextColor(185, 28, 28);
-          doc.text('Advance Not Paid: ' + d.unpaidAccounts.map(u => u.name).join(', '), margin, y, { maxWidth: pageW - margin * 2 });
-        }
-
-        const pages = doc.internal.getNumberOfPages();
-        for (let p = 1; p <= pages; p++) {
-          doc.setPage(p);
-          doc.setFontSize(8); doc.setTextColor(100, 116, 139); doc.setFont('helvetica', 'normal');
-          doc.text('VT Soft 2027  |  Page ' + p + ' of ' + pages, pageW / 2, 290, { align: 'center' });
-        }
-        doc.save(safeFile(ev.eventName) + '_' + todayIso() + '.pdf');
-        toast('PDF downloaded.');
+        toast('Opening PDF page...');
+        window.open(pdfUrl, '_blank', 'noopener');
       }
 
+      /* ---------- Excel Export ---------- */
       function exportExcel() {
-        const ev = getActive();
-        const d = compute(ev);
+        const d = compute();
         if (typeof XLSX === 'undefined') {
-          const rows = [['Name', 'Advance', 'Self Spent', 'Total Paid', 'Expense Share', 'Balance'],
-            ...d.accounts.map(a => [a.name, a.advance, a.selfSpent, a.paid, a.share, a.balance])];
+          const rows = [
+            ['Name', 'Advance', 'Self Spent', 'Total Paid', 'Expense Share', 'Balance'],
+            ...d.accounts.map(a => [a.name, a.advance, a.selfSpent, a.paid, a.share, a.balance])
+          ];
           const csv = '\uFEFF' + rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\r\n');
-          dlBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), safeFile(ev.eventName) + '.csv');
+          dlBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), safeFile(state.eventName) + '.csv');
           toast('Offline CSV downloaded.');
           return;
         }
         const wb = XLSX.utils.book_new();
         const maxRows = Math.max(d.incomeRows.length, d.expenseRows.length, 1);
-        const bsRows = [[ev.eventName, 'Date: ' + fmtDate(ev.eventDate)], [], ['Income (Contribution)', 'Amount', 'Expense (Particulars)', 'Amount']];
+        const bsRows = [
+          [state.eventName, 'Date: ' + fmtDate(state.eventDate)],
+          [],
+          ['Income (Contribution)', 'Amount', 'Expense (Particulars)', 'Amount']
+        ];
         for (let i = 0; i < maxRows; i++) {
-          const inc = d.incomeRows[i]; const exp = d.expenseRows[i];
+          const inc = d.incomeRows[i];
+          const exp = d.expenseRows[i];
           bsRows.push([inc ? inc.label : '', inc ? inc.amount : '', exp ? exp.label : '', exp ? exp.amount : '']);
         }
         bsRows.push(['TOTAL INCOME', d.totalCollected, 'TOTAL EXPENSE', d.totalExpense]);
@@ -1508,20 +1513,22 @@
         ws1['!cols'] = [{ wch: 26 }, { wch: 14 }, { wch: 28 }, { wch: 14 }];
         XLSX.utils.book_append_sheet(wb, ws1, 'Balance Sheet');
 
-        const memRows = [['Name', 'Phone', 'Advance Paid', 'Self Spent', 'Total Paid', 'Expense Share', 'Balance', 'Advance Status']];
-        d.accounts.forEach(a => memRows.push([a.name, a.phone, a.advance, a.selfSpent, a.paid, a.share, a.balance, a.advancePaid ? 'Paid' : 'Not Paid']));
+        const memRows = [
+          ['Name', 'Advance Paid', 'Self Spent', 'Total Paid', 'Expense Share', 'Balance', 'Advance Status']
+        ];
+        d.accounts.forEach(a => memRows.push([a.name, a.advance, a.selfSpent, a.paid, a.share, a.balance, a.advancePaid ? 'Paid' : 'Not Paid']));
         const ws2 = XLSX.utils.aoa_to_sheet(memRows);
-        ws2['!cols'] = [{ wch: 22 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 15 }, { wch: 14 }, { wch: 14 }];
+        ws2['!cols'] = [{ wch: 22 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 15 }, { wch: 14 }, { wch: 14 }];
         XLSX.utils.book_append_sheet(wb, ws2, 'Members');
 
         const expRows = [['Date', 'Particulars', 'Spent By', 'Remark', 'Amount']];
-        ev.expenses.forEach(e => expRows.push([fmtDate(e.date), e.particulars, nameOf(ev, e.paidBy), e.remark || '', r2(e.amount)]));
+        state.expenses.forEach(e => expRows.push([fmtDate(e.date), e.particulars, nameOf(e.paidBy), e.remark || '', r2(e.amount)]));
         expRows.push(['', '', '', 'TOTAL', d.totalExpense]);
         const ws3 = XLSX.utils.aoa_to_sheet(expRows);
         ws3['!cols'] = [{ wch: 14 }, { wch: 26 }, { wch: 20 }, { wch: 24 }, { wch: 14 }];
         XLSX.utils.book_append_sheet(wb, ws3, 'Expenses');
 
-        XLSX.writeFile(wb, safeFile(ev.eventName) + '_' + todayIso() + '.xlsx');
+        XLSX.writeFile(wb, safeFile(state.eventName) + '_' + todayIso() + '.xlsx');
         toast('Excel (.xlsx) downloaded.');
       }
 
@@ -1536,54 +1543,53 @@
 
       /* ---------- Sample Data ---------- */
       function loadSample() {
-        const ev = getActive();
         const dt = todayIso();
         const p1 = { id: uid('p'), name: 'Rahul', phone: '' };
         const p2 = { id: uid('p'), name: 'Anil', phone: '' };
         const p3 = { id: uid('p'), name: 'Sijo', phone: '' };
         const p4 = { id: uid('p'), name: 'Anoop', phone: '' };
-        ev.eventName = 'Onam 2026';
-        ev.eventDate = dt;
-        ev.participants = [p1, p2, p3, p4];
-        ev.advances = [
-          { id: uid('a'), participantId: p1.id, amount: 1000, date: dt, particulars: 'Advance', remark: 'GPay' },
-          { id: uid('a'), participantId: p2.id, amount: 1000, date: dt, particulars: 'Advance', remark: 'Cash' },
-          { id: uid('a'), participantId: p4.id, amount: 1000, date: dt, particulars: 'Advance', remark: 'UPI' }
-        ];
-        ev.expenses = [
-          { id: uid('e'), date: dt, particulars: 'Onam Sadya', amount: 2200, paidBy: 'GROUP', remark: '' },
-          { id: uid('e'), date: dt, particulars: 'Flowers & Decor', amount: 1200, paidBy: p1.id, remark: 'Paid by Rahul' },
-          { id: uid('e'), date: dt, particulars: 'Stage & Sound', amount: 800, paidBy: 'GROUP', remark: '' }
-        ];
-        saveStore();
+        state = {
+          eventName: 'Weekend Trip',
+          eventDate: dt,
+          participants: [p1, p2, p3, p4],
+          advances: [
+            { id: uid('a'), participantId: p1.id, amount: 1000, date: dt, particulars: 'Advance', remark: 'GPay' },
+            { id: uid('a'), participantId: p2.id, amount: 1000, date: dt, particulars: 'Advance', remark: 'Cash' },
+            { id: uid('a'), participantId: p4.id, amount: 1000, date: dt, particulars: 'Advance', remark: 'UPI' }
+          ],
+          expenses: [
+            { id: uid('e'), date: dt, particulars: 'Resort Booking', amount: 2200, paidBy: 'GROUP', remark: '' },
+            { id: uid('e'), date: dt, particulars: 'Food & Tea', amount: 1200, paidBy: p1.id, remark: 'Paid by Rahul' },
+            { id: uid('e'), date: dt, particulars: 'Fuel & Toll', amount: 800, paidBy: 'GROUP', remark: '' }
+          ]
+        };
+        saveState();
         renderAll();
-        toast('Sample loaded (Onam 2026). Try Copy to create Onam 2027!');
+        toast('Sample loaded.');
       }
 
       /* ---------- Editors ---------- */
       function editEventModal() {
-        const ev = getActive();
         openModal('Edit Event',
           '<div class="form-grid">' +
-            '<div class="field"><label>Event Name *</label><input type="text" id="meName" value="' + esc(ev.eventName) + '" /></div>' +
-            '<div class="field"><label>Date</label><input type="date" id="meDate" value="' + esc(ev.eventDate) + '" /></div>' +
+            '<div class="field"><label>Event Name *</label><input type="text" id="meName" value="' + esc(state.eventName) + '" /></div>' +
+            '<div class="field"><label>Date</label><input type="date" id="meDate" value="' + esc(state.eventDate) + '" /></div>' +
           '</div>',
           [
             { label: 'Cancel', cls: 'btn-outline' },
             { label: 'Save', cls: 'btn-primary', onClick: () => {
               const n = document.getElementById('meName').value.trim();
               if (!n) { toast('Enter event name.'); return false; }
-              ev.eventName = n;
-              ev.eventDate = document.getElementById('meDate').value || todayIso();
-              saveStore(); renderAll(); toast('Event saved.');
+              state.eventName = n;
+              state.eventDate = document.getElementById('meDate').value || todayIso();
+              saveState(); renderAll(); toast('Event saved.');
             }}
           ]
         );
       }
 
       function addAdvModal(pid) {
-        const ev = getActive();
-        const p = ev.participants.find(x => x.id === pid);
+        const p = state.participants.find(x => x.id === pid);
         if (!p) return;
         openModal('Add Advance - ' + p.name,
           '<div class="form-grid">' +
@@ -1599,23 +1605,22 @@
             { label: 'Save', cls: 'btn-primary', onClick: () => {
               const amt = r2(document.getElementById('maAmt').value);
               if (!(amt > 0)) { toast('Enter valid amount.'); return false; }
-              ev.advances.push({
+              state.advances.push({
                 id: uid('a'), participantId: pid, amount: amt,
                 date: document.getElementById('maDate').value || todayIso(),
                 particulars: document.getElementById('maPart').value.trim() || 'Advance',
                 remark: document.getElementById('maRem').value.trim()
               });
-              saveStore(); renderAll(); toast('Advance added.');
+              saveState(); renderAll(); toast('Advance added.');
             }}
           ]
         );
       }
 
       function editAdvModal(aid) {
-        const ev = getActive();
-        const a = ev.advances.find(x => x.id === aid);
+        const a = state.advances.find(x => x.id === aid);
         if (!a) return;
-        const opts = ev.participants.map(p => '<option value="' + esc(p.id) + '"' + (p.id === a.participantId ? ' selected' : '') + '>' + esc(p.name) + '</option>').join('');
+        let opts = state.participants.map(p => '<option value="' + esc(p.id) + '"' + (p.id === a.participantId ? ' selected' : '') + '>' + esc(p.name) + '</option>').join('');
         openModal('Edit Advance',
           '<div class="form-grid">' +
             '<div class="field"><label>Member</label><select id="eaPid">' + opts + '</select></div>' +
@@ -1636,15 +1641,14 @@
               a.date = document.getElementById('eaDate').value || todayIso();
               a.particulars = document.getElementById('eaPart').value.trim() || 'Advance';
               a.remark = document.getElementById('eaRem').value.trim();
-              saveStore(); renderAll(); toast('Updated.');
+              saveState(); renderAll(); toast('Updated.');
             }}
           ]
         );
       }
 
       function editMemberModal(pid) {
-        const ev = getActive();
-        const p = ev.participants.find(x => x.id === pid);
+        const p = state.participants.find(x => x.id === pid);
         if (!p) return;
         openModal('Edit Member',
           '<div class="form-grid">' +
@@ -1657,25 +1661,24 @@
               const n = document.getElementById('emName').value.trim();
               if (!n) { toast('Name required.'); return false; }
               p.name = n; p.phone = document.getElementById('emPhone').value.trim();
-              saveStore(); renderAll(); toast('Updated.');
+              saveState(); renderAll(); toast('Updated.');
             }}
           ]
         );
       }
 
       function editExpModal(eid) {
-        const ev = getActive();
-        const e = ev.expenses.find(x => x.id === eid);
+        const e = state.expenses.find(x => x.id === eid);
         if (!e) return;
         let opts = '<option value="GROUP"' + (e.paidBy === 'GROUP' || e.paidBy === 'POOL' ? ' selected' : '') + '>Collected Cash (Advance)</option>';
-        ev.participants.forEach(p => {
+        state.participants.forEach(p => {
           opts += '<option value="' + esc(p.id) + '"' + (e.paidBy === p.id ? ' selected' : '') + '>Paid by: ' + esc(p.name) + '</option>';
         });
         openModal('Edit Expense',
           '<div class="form-grid">' +
             '<div class="form-row-2">' +
               '<div class="field"><label>Date</label><input type="date" id="eeDate" value="' + esc(e.date) + '" /></div>' +
-              '<div class="field"><label>Amount (&#8377;) *</label><input type="number" id="eeAmt" step="0.01" min="0" value="' + esc(e.amount) + '" /></div>' +
+              '<div class="field"><label>Amount (&#8377;) *</label><input type="number" id="eeAmt" step="0.01" value="' + esc(e.amount) + '" /></div>' +
             '</div>' +
             '<div class="field"><label>Particulars *</label><input type="text" id="eePart" value="' + esc(e.particulars) + '" /></div>' +
             '<div class="field"><label>Spent By</label><select id="eePaid">' + opts + '</select></div>' +
@@ -1686,13 +1689,13 @@
             { label: 'Update', cls: 'btn-primary', onClick: () => {
               const part = document.getElementById('eePart').value.trim();
               const amt = r2(document.getElementById('eeAmt').value);
-              if (!part || amt < 0) { toast('Check particulars & amount.'); return false; }
+              if (!part || !(amt > 0)) { toast('Check particulars & amount.'); return false; }
               e.date = document.getElementById('eeDate').value || todayIso();
               e.amount = amt;
               e.particulars = part;
               e.paidBy = document.getElementById('eePaid').value;
               e.remark = document.getElementById('eeRem').value.trim();
-              saveStore(); renderAll(); toast('Updated.');
+              saveState(); renderAll(); toast('Updated.');
             }}
           ]
         );
@@ -1701,77 +1704,52 @@
       /* ---------- Event Wiring ---------- */
       document.getElementById('mAdvDate').value = todayIso();
       document.getElementById('eDate').value = todayIso();
-      document.getElementById('newEvDate').value = todayIso();
 
       document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
-      document.getElementById('headerSwitchEvent').onclick = () => switchTab('events');
-      document.getElementById('headerEditBtn').onclick = editEventModal;
-      document.getElementById('headerCopyBtn').onclick = () => openCopyEventModal(store.activeEventId);
-      document.getElementById('bulkAddMembersBtn').onclick = openBulkAddModal;
+      document.getElementById('editEventBtn').onclick = editEventModal;
       document.getElementById('startAddMemberBtn').onclick = () => switchTab('members');
-      document.getElementById('startEventsBtn').onclick = () => switchTab('events');
       document.getElementById('loadDemoBtn').onclick = loadSample;
+      document.getElementById('btnDemoFromReports').onclick = () => confirmBox('Load Sample?', 'Replace current data with a 4-member sample?', 'Load', loadSample);
 
-      document.getElementById('jumpUnpaidBtn').onclick = () => { memberFilter = 'unpaid'; switchTab('members'); renderMembers(getActive(), compute()); };
+      document.getElementById('jumpUnpaidBtn').onclick = () => { memberFilter = 'unpaid'; switchTab('members'); renderMembers(compute()); };
       document.getElementById('quickWaBtn').onclick = () => window.open(waUrl('', buildSimpleWhatsApp()), '_blank', 'noopener');
       document.getElementById('waUnpaidTopBtn').onclick = () => window.open(waUrl('', buildUnpaidWhatsApp()), '_blank', 'noopener');
 
-      // Create New Event
-      document.getElementById('createEventForm').onsubmit = (e) => {
-        e.preventDefault();
-        const name = document.getElementById('newEvName').value.trim();
-        const date = document.getElementById('newEvDate').value || todayIso();
-        if (!name) return;
-        const ev = makeEvent(name, date);
-        store.events.unshift(ev);
-        store.activeEventId = ev.id;
-        saveStore();
-        e.target.reset();
-        document.getElementById('newEvDate').value = todayIso();
-        renderAll();
-        switchTab('members');
-        toast('Created "' + name + '".');
-      };
-
-      // Add Member
       document.getElementById('addMemberForm').onsubmit = (e) => {
         e.preventDefault();
-        const ev = getActive();
         const name = document.getElementById('mName').value.trim();
         if (!name) return;
         const p = { id: uid('p'), name, phone: document.getElementById('mPhone').value.trim() };
-        ev.participants.push(p);
+        state.participants.push(p);
         const amt = r2(document.getElementById('mAdvAmount').value);
         if (amt > 0) {
-          ev.advances.push({
+          state.advances.push({
             id: uid('a'), participantId: p.id, amount: amt,
             date: document.getElementById('mAdvDate').value || todayIso(),
             particulars: document.getElementById('mAdvParticulars').value.trim() || 'Advance',
             remark: document.getElementById('mAdvRemark').value.trim()
           });
         }
-        saveStore();
+        saveState();
         e.target.reset();
         document.getElementById('mAdvDate').value = todayIso();
         renderAll();
         toast(name + ' added.');
       };
 
-      // Add Expense
       document.getElementById('addExpenseForm').onsubmit = (e) => {
         e.preventDefault();
-        const ev = getActive();
         const part = document.getElementById('eParticulars').value.trim();
         const amt = r2(document.getElementById('eAmount').value);
         if (!part || !(amt > 0)) { toast('Enter particulars and amount.'); return; }
-        ev.expenses.push({
+        state.expenses.push({
           id: uid('e'),
           date: document.getElementById('eDate').value || todayIso(),
           particulars: part, amount: amt,
           paidBy: document.getElementById('ePaidBy').value,
           remark: document.getElementById('eRemark').value.trim()
         });
-        saveStore();
+        saveState();
         document.getElementById('eParticulars').value = '';
         document.getElementById('eAmount').value = '';
         document.getElementById('eRemark').value = '';
@@ -1779,80 +1757,46 @@
         toast('Expense added.');
       };
 
-      document.querySelectorAll('[data-mfilter]').forEach(b => b.onclick = () => {
-        memberFilter = b.dataset.mfilter;
-        renderMembers(getActive(), compute());
-      });
-      document.getElementById('memberSearch').oninput = () => renderMembers(getActive(), compute());
-      document.getElementById('expSearch').oninput = () => renderExpenses(getActive());
-      document.getElementById('eventSearch').oninput = renderEvents;
+      document.querySelectorAll('[data-mfilter]').forEach(b => b.onclick = () => { memberFilter = b.dataset.mfilter; renderMembers(compute()); });
+      document.getElementById('memberSearch').oninput = () => renderMembers(compute());
+      document.getElementById('expSearch').oninput = renderExpenses;
 
-      // Delegated actions
       document.querySelector('.main-wrap').onclick = (e) => {
         const btn = e.target.closest('[data-action]');
         if (!btn) return;
         const { action, id } = btn.dataset;
-        const ev = getActive();
-
-        if (action === 'select-ev') {
-          store.activeEventId = id;
-          saveStore();
-          renderAll();
-          switchTab('summary');
-          toast('Switched to "' + getActive().eventName + '".');
-        } else if (action === 'open-ev') {
-          switchTab('summary');
-        } else if (action === 'copy-ev') {
-          openCopyEventModal(id);
-        } else if (action === 'del-ev') {
-          const target = store.events.find(x => x.id === id);
-          if (!target) return;
-          confirmBox('Delete Event?', 'Permanently delete "' + target.eventName + '"?', 'Delete', () => {
-            store.events = store.events.filter(x => x.id !== id);
-            if (!store.events.length) {
-              const fresh = makeEvent('Group Expense Sheet', todayIso());
-              store.events.push(fresh);
-              store.activeEventId = fresh.id;
-            } else if (store.activeEventId === id) {
-              store.activeEventId = store.events[0].id;
-            }
-            saveStore();
-            renderAll();
-            toast('Event deleted.');
-          });
-        } else if (action === 'add-adv') addAdvModal(id);
+        if (action === 'add-adv') addAdvModal(id);
         else if (action === 'edit-member') editMemberModal(id);
         else if (action === 'edit-adv') editAdvModal(id);
         else if (action === 'edit-exp') editExpModal(id);
         else if (action === 'wa-member') {
-          const p = ev.participants.find(x => x.id === id);
+          const p = state.participants.find(x => x.id === id);
           if (p) window.open(waUrl(p.phone, buildMemberWhatsApp(id)), '_blank', 'noopener');
         } else if (action === 'del-member') {
-          const p = ev.participants.find(x => x.id === id);
+          const p = state.participants.find(x => x.id === id);
           if (!p) return;
-          if (ev.expenses.some(ex => ex.paidBy === id)) {
+          if (state.expenses.some(ex => ex.paidBy === id)) {
             openModal('Cannot Delete', '<p style="margin:0;">Reassign expenses paid by <strong>' + esc(p.name) + '</strong> first.</p>', [{ label: 'OK', cls: 'btn-primary' }]);
             return;
           }
           confirmBox('Delete Member?', 'Delete ' + p.name + ' and their advance entries?', 'Delete', () => {
-            ev.participants = ev.participants.filter(x => x.id !== id);
-            ev.advances = ev.advances.filter(a => a.participantId !== id);
-            saveStore(); renderAll(); toast('Deleted.');
+            state.participants = state.participants.filter(x => x.id !== id);
+            state.advances = state.advances.filter(a => a.participantId !== id);
+            saveState(); renderAll(); toast('Deleted.');
           });
         } else if (action === 'del-adv') {
           confirmBox('Delete Advance?', 'Remove this advance entry?', 'Delete', () => {
-            ev.advances = ev.advances.filter(a => a.id !== id);
-            saveStore(); renderAll(); toast('Deleted.');
+            state.advances = state.advances.filter(a => a.id !== id);
+            saveState(); renderAll(); toast('Deleted.');
           });
         } else if (action === 'del-exp') {
           confirmBox('Delete Expense?', 'Remove this expense entry?', 'Delete', () => {
-            ev.expenses = ev.expenses.filter(x => x.id !== id);
-            saveStore(); renderAll(); toast('Deleted.');
+            state.expenses = state.expenses.filter(x => x.id !== id);
+            saveState(); renderAll(); toast('Deleted.');
           });
         }
       };
 
-      // Reports buttons
       document.getElementById('btnPdf').onclick = exportPDF;
       document.getElementById('btnExcel').onclick = exportExcel;
       document.getElementById('btnWaFull').onclick = () => window.open(waUrl('', buildSimpleWhatsApp()), '_blank', 'noopener');
@@ -1863,12 +1807,10 @@
         else toast('Select & copy from preview box.');
       };
       document.getElementById('btnPrint').onclick = () => window.print();
-      document.getElementById('btnCopyCurrentFromReports').onclick = () => openCopyEventModal(store.activeEventId);
 
-      // Backup / Restore (All Events)
       document.getElementById('btnBackupJson').onclick = () => {
-        dlBlob(new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' }), 'VT_Soft_2027_All_Events_' + todayIso() + '.json');
-        toast('All events backed up.');
+        dlBlob(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }), safeFile(state.eventName) + '_backup.json');
+        toast('Backup downloaded.');
       };
       const restoreInp = document.getElementById('restoreFileInput');
       document.getElementById('btnRestoreJson').onclick = () => restoreInp.click();
@@ -1879,33 +1821,17 @@
         r.onload = () => {
           try {
             const p = JSON.parse(r.result);
-            if (Array.isArray(p.events) && p.events.length) {
-              const events = p.events.map(normalizeEvent);
-              store = { activeEventId: events.some(x => x.id === p.activeEventId) ? p.activeEventId : events[0].id, events };
-            } else if (Array.isArray(p.participants) && Array.isArray(p.expenses)) {
-              const ev = normalizeEvent(p);
-              store.events.unshift(ev);
-              store.activeEventId = ev.id;
-            } else {
-              toast('Invalid backup file.');
-              return;
-            }
-            saveStore(); renderAll(); toast('Backup restored.');
-          } catch (err) { toast('Invalid JSON file.'); }
+            if (!Array.isArray(p.participants) || !Array.isArray(p.expenses)) { toast('Invalid file.'); return; }
+            state = { eventName: p.eventName || 'Group Expense Sheet', eventDate: p.eventDate || todayIso(), participants: p.participants, advances: p.advances || [], expenses: p.expenses };
+            saveState(); renderAll(); toast('Restored.');
+          } catch (err) { toast('Invalid JSON.'); }
           restoreInp.value = '';
         };
         r.readAsText(f);
       };
-
-      document.getElementById('btnResetCurrent').onclick = () => {
-        const ev = getActive();
-        confirmBox('Clear Current Event?', 'Clear all members, advances, and expenses from "' + ev.eventName + '"?', 'Clear', () => {
-          ev.participants = [];
-          ev.advances = [];
-          ev.expenses = [];
-          saveStore(); renderAll(); toast('Current event cleared.');
-        });
-      };
+      document.getElementById('btnResetAll').onclick = () => confirmBox('Clear All Data?', 'Delete all saved entries on this device?', 'Clear All', () => {
+        state = defaultState(); saveState(); renderAll(); toast('Cleared.');
+      });
 
       renderAll();
     })();
