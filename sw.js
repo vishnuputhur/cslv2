@@ -1,4 +1,4 @@
-const CACHE_NAME = 'csl-atn-v3.7';
+const CACHE_NAME = 'csl-atn-v3.8';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
