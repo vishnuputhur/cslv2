@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#07271d">
+    <meta name="theme-color" content="#070d1f">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-21G1BS7S3S"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -21,18 +21,16 @@
 
     <style>
         /* =========================================================
-           CSL Calculations v2.0 — Christmas & New Year 2027 Edition
+           CSL Calculations v2.1 — Happy New Year 2027 Edition
            Font-Scale Resilient Mobile App Stylesheet
            ========================================================= */
 
         :root {
-            --evergreen-deep: #051d16;
-            --evergreen: #082d22;
-            --evergreen-mid: #0e3f30;
-            --emerald-glow: #18a567;
-            --crimson-deep: #4e0a1a;
-            --crimson: #8f162f;
-            --crimson-bright: #cf2a4a;
+            --midnight-deep: #060b1a;
+            --midnight: #0c1736;
+            --midnight-mid: #142652;
+            --royal-indigo: #23194f;
+            --teal-glow: #0f767f;
             --gold-light: #fae4a6;
             --gold: #dfb14d;
             --gold-deep: #a9791c;
@@ -43,7 +41,7 @@
             --ink-muted: #697872;
             --border-gold: rgba(223, 177, 77, 0.38);
             --border-card: rgba(223, 177, 77, 0.32);
-            --shadow-card: 0 10px 28px rgba(3, 16, 12, 0.30), 0 2px 6px rgba(3, 16, 12, 0.16);
+            --shadow-card: 0 10px 28px rgba(3, 8, 22, 0.36), 0 2px 6px rgba(3, 8, 22, 0.20);
             --radius-lg: 20px;
             --radius-md: 16px;
             --radius-sm: 12px;
@@ -66,7 +64,7 @@
             text-size-adjust: 100% !important;
             overflow-x: clip;
             scroll-behavior: smooth;
-            background-color: var(--evergreen-deep);
+            background-color: var(--midnight-deep);
         }
 
         body {
@@ -82,14 +80,14 @@
             position: relative;
             background:
                 radial-gradient(ellipse 90% 45% at 88% 4%, rgba(223, 177, 77, 0.16) 0%, transparent 60%),
-                radial-gradient(ellipse 75% 40% at 10% 22%, rgba(185, 32, 64, 0.18) 0%, transparent 58%),
-                radial-gradient(ellipse 80% 50% at 50% 95%, rgba(24, 165, 103, 0.16) 0%, transparent 65%),
-                linear-gradient(170deg, #062119 0%, #0a3326 36%, #0b2920 70%, #051812 100%);
+                radial-gradient(ellipse 75% 42% at 10% 22%, rgba(88, 63, 198, 0.22) 0%, transparent 58%),
+                radial-gradient(ellipse 80% 50% at 50% 95%, rgba(14, 118, 138, 0.20) 0%, transparent 65%),
+                linear-gradient(170deg, #060b1a 0%, #0b1636 38%, #101b3f 72%, #050a17 100%);
             background-attachment: fixed;
             -webkit-font-smoothing: antialiased;
         }
 
-        /* Decorative Subtle Ambient Stars Backdrop */
+        /* Subtle Ambient Starfield */
         body::before {
             content: "";
             position: fixed;
@@ -97,26 +95,28 @@
             pointer-events: none;
             z-index: 0;
             background-image:
-                radial-gradient(1.5px 1.5px at 14% 12%, rgba(250, 228, 166, 0.55) 50%, transparent 100%),
-                radial-gradient(1.2px 1.2px at 78% 18%, rgba(255, 255, 255, 0.45) 50%, transparent 100%),
-                radial-gradient(1.8px 1.8px at 32% 38%, rgba(250, 228, 166, 0.35) 50%, transparent 100%),
-                radial-gradient(1.2px 1.2px at 88% 52%, rgba(255, 255, 255, 0.40) 50%, transparent 100%),
-                radial-gradient(1.5px 1.5px at 22% 76%, rgba(250, 228, 166, 0.38) 50%, transparent 100%),
-                radial-gradient(1.2px 1.2px at 66% 84%, rgba(255, 255, 255, 0.32) 50%, transparent 100%);
+                radial-gradient(1.6px 1.6px at 14% 12%, rgba(250, 228, 166, 0.65) 50%, transparent 100%),
+                radial-gradient(1.3px 1.3px at 78% 18%, rgba(255, 255, 255, 0.50) 50%, transparent 100%),
+                radial-gradient(1.8px 1.8px at 32% 38%, rgba(250, 228, 166, 0.40) 50%, transparent 100%),
+                radial-gradient(1.2px 1.2px at 88% 52%, rgba(173, 224, 255, 0.45) 50%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 22% 76%, rgba(250, 228, 166, 0.42) 50%, transparent 100%),
+                radial-gradient(1.2px 1.2px at 66% 84%, rgba(255, 255, 255, 0.36) 50%, transparent 100%),
+                radial-gradient(1.4px 1.4px at 50% 28%, rgba(255, 224, 138, 0.38) 50%, transparent 100%),
+                radial-gradient(1.2px 1.2px at 92% 78%, rgba(255, 255, 255, 0.32) 50%, transparent 100%);
         }
 
-        /* Fullscreen Snowfall Canvas */
-        #snowCanvas {
+        /* Fullscreen Background Fireworks Canvas (Behind cards) */
+        #fireworksCanvas {
             position: fixed;
             inset: 0;
             width: 100%;
             height: 100%;
             pointer-events: none;
-            z-index: 50;
+            z-index: 2;
             transition: opacity 0.45s ease;
         }
 
-        #snowCanvas.snow-off {
+        #fireworksCanvas.fw-off {
             opacity: 0;
         }
 
@@ -126,15 +126,15 @@
         }
 
         /* =========================================================
-           Sticky Top Chrome (Header + News Bar + Fairy Lights)
+           Sticky Top Chrome (Header + News Bar + Golden Lights)
            ========================================================= */
         .top-chrome {
             position: sticky;
             top: 0;
             z-index: 900;
             width: 100%;
-            background: var(--evergreen-deep);
-            box-shadow: 0 6px 24px rgba(2, 12, 9, 0.55);
+            background: var(--midnight-deep);
+            box-shadow: 0 6px 24px rgba(2, 6, 18, 0.62);
         }
 
         header {
@@ -145,7 +145,7 @@
             padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
             min-height: 54px;
             background:
-                linear-gradient(135deg, rgba(11, 51, 38, 0.98) 0%, rgba(6, 30, 23, 0.98) 65%, rgba(62, 12, 24, 0.94) 100%);
+                linear-gradient(135deg, rgba(11, 22, 52, 0.98) 0%, rgba(7, 13, 31, 0.98) 62%, rgba(36, 22, 74, 0.95) 100%);
             border-bottom: 1px solid rgba(223, 177, 77, 0.45);
         }
 
@@ -173,6 +173,17 @@
             border-color: var(--gold);
         }
 
+        .icon-btn.fw-inactive {
+            opacity: 0.50;
+            border-color: rgba(255, 255, 255, 0.18);
+            color: #c5cde0;
+        }
+
+        .icon-btn.fw-hidden {
+            visibility: hidden;
+            pointer-events: none;
+        }
+
         .menu-icon {
             width: 20px;
             height: 14px;
@@ -187,12 +198,6 @@
             height: 2px;
             border-radius: 2px;
             background: linear-gradient(90deg, #fae4a6, #dfb14d);
-        }
-
-        .icon-btn.snow-inactive {
-            opacity: 0.55;
-            border-color: rgba(255, 255, 255, 0.18);
-            color: #c5d1cc;
         }
 
         .header-content {
@@ -233,7 +238,7 @@
             width: 100%;
             min-height: 32px;
             padding: 4px 0;
-            background: linear-gradient(90deg, #5f0e21 0%, #3b0a18 30%, #09271d 100%);
+            background: linear-gradient(90deg, #271a5c 0%, #151b45 38%, #091d36 100%);
             border-bottom: 1px solid rgba(223, 177, 77, 0.30);
             overflow: hidden;
             position: relative;
@@ -247,21 +252,21 @@
             margin-left: 8px;
             padding: 2px 8px;
             border-radius: 999px;
-            background: linear-gradient(135deg, #d8294a, #96142e);
-            border: 1px solid rgba(250, 228, 166, 0.45);
+            background: linear-gradient(135deg, #d89b24, #9c6509);
+            border: 1px solid rgba(250, 228, 166, 0.55);
             color: #fffdf8;
             font-size: 10px;
             font-weight: 800;
             letter-spacing: 0.6px;
             z-index: 2;
-            box-shadow: 0 0 10px rgba(216, 41, 74, 0.45);
+            box-shadow: 0 0 10px rgba(223, 177, 77, 0.42);
         }
 
         .live-dot {
             width: 6px;
             height: 6px;
             border-radius: 50%;
-            background: #ffe08a;
+            background: #fff6d1;
             animation: pulseDot 1.6s ease-in-out infinite;
         }
 
@@ -311,7 +316,7 @@
             to { transform: translateX(-100%); }
         }
 
-        /* Delicate Hanging Fairy Lights Garland */
+        /* Delicate New Year Twinkling Garland (Auto-hides from Jan 7) */
         .fairy-lights {
             position: absolute;
             left: 0;
@@ -353,7 +358,7 @@
             left: 1.5px;
             width: 3px;
             height: 3px;
-            background: #2f3b35;
+            background: #2f3344;
             border-radius: 1px;
         }
 
@@ -362,25 +367,25 @@
             box-shadow: 0 0 8px #ffd15c, 0 0 14px rgba(255, 209, 92, 0.55);
             animation-delay: 0s;
         }
-        .bulb.ruby {
-            background: #ff5873;
-            box-shadow: 0 0 8px #ff3b5c, 0 0 14px rgba(255, 59, 92, 0.5);
-            animation-delay: 0.9s;
+        .bulb.sapphire {
+            background: #6ee2ff;
+            box-shadow: 0 0 8px #38bdf8, 0 0 14px rgba(56, 189, 248, 0.52);
+            animation-delay: 0.8s;
         }
-        .bulb.emerald {
-            background: #4ef2a6;
-            box-shadow: 0 0 8px #18d47b, 0 0 14px rgba(24, 212, 123, 0.45);
-            animation-delay: 1.8s;
+        .bulb.champagne {
+            background: #ffaad4;
+            box-shadow: 0 0 8px #f472b6, 0 0 14px rgba(244, 114, 182, 0.48);
+            animation-delay: 1.6s;
         }
         .bulb.pearl {
             background: #ffffff;
-            box-shadow: 0 0 8px #e9f6ff, 0 0 14px rgba(233, 246, 255, 0.5);
-            animation-delay: 1.3s;
+            box-shadow: 0 0 8px #e9f6ff, 0 0 14px rgba(233, 246, 255, 0.55);
+            animation-delay: 1.2s;
         }
 
         @keyframes twinkleBulb {
             0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.45; transform: scale(0.88); }
+            50% { opacity: 0.42; transform: scale(0.86); }
         }
 
         /* =========================================================
@@ -389,7 +394,7 @@
         .menu-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(2, 14, 10, 0.68);
+            background: rgba(2, 6, 18, 0.72);
             backdrop-filter: blur(4px);
             -webkit-backdrop-filter: blur(4px);
             opacity: 0;
@@ -414,9 +419,9 @@
             flex-direction: column;
             background:
                 radial-gradient(circle at 100% 0%, rgba(223, 177, 77, 0.14), transparent 45%),
-                linear-gradient(180deg, #092c21 0%, #051c15 100%);
+                linear-gradient(180deg, #0e1938 0%, #060b1a 100%);
             border-right: 1px solid rgba(223, 177, 77, 0.35);
-            box-shadow: 10px 0 40px rgba(0, 0, 0, 0.55);
+            box-shadow: 10px 0 40px rgba(0, 0, 0, 0.58);
             transform: translateX(-102%);
             transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
             z-index: 1200;
@@ -434,8 +439,8 @@
             justify-content: space-between;
             gap: 10px;
             padding: calc(14px + env(safe-area-inset-top)) 14px 14px;
-            background: linear-gradient(135deg, rgba(138, 22, 47, 0.90) 0%, rgba(12, 54, 41, 0.96) 100%);
-            border-bottom: 1px solid rgba(223, 177, 77, 0.4);
+            background: linear-gradient(135deg, rgba(39, 26, 88, 0.96) 0%, rgba(12, 26, 60, 0.98) 100%);
+            border-bottom: 1px solid rgba(223, 177, 77, 0.42);
         }
 
         .drawer-brand {
@@ -453,7 +458,7 @@
         .drawer-brand span {
             display: block;
             font-size: 11px;
-            color: rgba(255, 253, 248, 0.85);
+            color: rgba(255, 253, 248, 0.88);
             margin-top: 2px;
         }
 
@@ -463,7 +468,7 @@
             height: 34px;
             border-radius: 50%;
             border: 1px solid rgba(250, 228, 166, 0.4);
-            background: rgba(0, 0, 0, 0.22);
+            background: rgba(0, 0, 0, 0.25);
             color: var(--gold-light);
             font-size: 20px;
             line-height: 1;
@@ -499,7 +504,7 @@
             margin-bottom: 3px;
             border-radius: 12px;
             text-decoration: none;
-            color: #eef5f1;
+            color: #eef3fb;
             font-size: 13.5px;
             font-weight: 500;
             border: 1px solid transparent;
@@ -548,11 +553,11 @@
             font-size: 11px;
             font-weight: 500;
             border-top: 1px solid rgba(223, 177, 77, 0.25);
-            background: rgba(3, 15, 11, 0.65);
+            background: rgba(4, 8, 20, 0.75);
         }
 
         /* =========================================================
-           Main Content Container (Bottom clearance for fixed footer)
+           Main Content Container
            ========================================================= */
         section {
             flex: 1 0 auto;
@@ -572,11 +577,11 @@
             min-height: 38px;
             border-radius: 999px;
             background: rgba(255, 253, 248, 0.10);
-            border: 1px solid rgba(223, 177, 77, 0.40);
+            border: 1px solid rgba(223, 177, 77, 0.42);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
             overflow: hidden;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.26);
         }
 
         .whats-new-label {
@@ -625,7 +630,7 @@
         }
 
         /* =========================================================
-           Hero Christmas & New Year 2027 Card
+           Hero Happy New Year 2027 Card (Translucent so fireworks glow through)
            ========================================================= */
         .festive-hero {
             position: relative;
@@ -635,14 +640,17 @@
             margin-bottom: 20px;
             text-align: center;
             background:
-                radial-gradient(circle at 50% 0%, rgba(250, 228, 166, 0.24) 0%, transparent 55%),
-                radial-gradient(circle at 12% 90%, rgba(24, 165, 103, 0.26) 0%, transparent 55%),
-                linear-gradient(155deg, #7c1129 0%, #520b1c 42%, #0c392b 100%);
-            border: 1.5px solid rgba(250, 228, 166, 0.58);
+                radial-gradient(circle at 50% 0%, rgba(250, 228, 166, 0.24) 0%, transparent 56%),
+                radial-gradient(circle at 12% 88%, rgba(56, 189, 248, 0.20) 0%, transparent 52%),
+                radial-gradient(circle at 90% 85%, rgba(168, 85, 247, 0.22) 0%, transparent 52%),
+                linear-gradient(155deg, rgba(28, 22, 74, 0.78) 0%, rgba(13, 27, 66, 0.80) 52%, rgba(9, 44, 62, 0.78) 100%);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border: 1.5px solid rgba(250, 228, 166, 0.62);
             box-shadow:
-                0 16px 38px rgba(0, 0, 0, 0.42),
-                inset 0 1px 0 rgba(255, 248, 220, 0.45),
-                0 0 28px rgba(223, 177, 77, 0.16);
+                0 16px 38px rgba(0, 0, 0, 0.45),
+                inset 0 1px 0 rgba(255, 248, 220, 0.48),
+                0 0 30px rgba(223, 177, 77, 0.20);
             animation: fadeLift 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
@@ -653,14 +661,14 @@
             left: -60%;
             width: 45%;
             height: 180%;
-            background: linear-gradient(105deg, transparent 0%, rgba(255, 240, 195, 0.13) 50%, transparent 100%);
+            background: linear-gradient(105deg, transparent 0%, rgba(255, 240, 195, 0.14) 50%, transparent 100%);
             transform: rotate(18deg);
             pointer-events: none;
-            animation: heroShimmer 7s ease-in-out infinite;
+            animation: heroShimmer 6.5s ease-in-out infinite;
         }
 
         @keyframes heroShimmer {
-            0%, 60% { transform: translateX(0) rotate(18deg); opacity: 0; }
+            0%, 58% { transform: translateX(0) rotate(18deg); opacity: 0; }
             72% { opacity: 1; }
             100% { transform: translateX(420%) rotate(18deg); opacity: 0; }
         }
@@ -668,59 +676,59 @@
         .hero-inner-frame {
             position: relative;
             z-index: 2;
-            border: 1px solid rgba(250, 228, 166, 0.28);
+            border: 1px solid rgba(250, 228, 166, 0.30);
             border-radius: 16px;
             padding: 20px 14px 16px;
         }
 
-        .baubles-row {
+        .stars-row {
             position: absolute;
             top: 0;
             left: 0;
             right: 0;
             display: flex;
             justify-content: space-between;
-            padding: 0 18px;
+            padding: 0 20px;
             pointer-events: none;
             z-index: 1;
         }
 
-        .bauble {
+        .hanging-star {
             transform-origin: top center;
             animation: gentleSway 4.2s ease-in-out infinite;
         }
-        .bauble.b2 { animation-duration: 5.1s; animation-delay: -1.4s; }
-        .bauble.b3 { animation-duration: 4.6s; animation-delay: -2.2s; }
+        .hanging-star.s2 { animation-duration: 5.0s; animation-delay: -1.3s; }
+        .hanging-star.s3 { animation-duration: 4.6s; animation-delay: -2.1s; }
 
         @keyframes gentleSway {
-            0%, 100% { transform: rotate(-3.5deg); }
-            50% { transform: rotate(3.5deg); }
+            0%, 100% { transform: rotate(-4deg); }
+            50% { transform: rotate(4deg); }
         }
 
-        .pine-corner {
+        .burst-corner {
             position: absolute;
-            bottom: -4px;
-            width: 84px;
-            height: 60px;
+            bottom: -10px;
+            width: 82px;
+            height: 82px;
             opacity: 0.42;
             pointer-events: none;
             z-index: 1;
         }
-        .pine-corner.left { left: -4px; }
-        .pine-corner.right { right: -4px; transform: scaleX(-1); }
+        .burst-corner.left { left: -12px; }
+        .burst-corner.right { right: -12px; transform: scaleX(-1); }
 
         .star-emblem {
-            width: 42px;
-            height: 42px;
+            width: 44px;
+            height: 44px;
             margin: 0 auto 8px;
             display: block;
-            filter: drop-shadow(0 0 10px rgba(250, 228, 166, 0.72));
-            animation: starGlow 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 12px rgba(250, 228, 166, 0.80));
+            animation: starGlow 2.8s ease-in-out infinite;
         }
 
         @keyframes starGlow {
-            0%, 100% { transform: scale(1); opacity: 1; }
-            50% { transform: scale(1.09); opacity: 0.88; }
+            0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+            50% { transform: scale(1.1) rotate(4deg); opacity: 0.88; }
         }
 
         .hero-eyebrow {
@@ -731,10 +739,10 @@
             color: var(--gold-light);
             text-transform: uppercase;
             margin-bottom: 6px;
-            padding: 3px 11px;
+            padding: 3px 12px;
             border-radius: 999px;
-            background: rgba(0, 0, 0, 0.24);
-            border: 1px solid rgba(250, 228, 166, 0.35);
+            background: rgba(0, 0, 0, 0.28);
+            border: 1px solid rgba(250, 228, 166, 0.40);
         }
 
         .hero-title {
@@ -746,19 +754,19 @@
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
-            margin-bottom: 4px;
+            margin-bottom: 2px;
             overflow-wrap: break-word;
         }
 
         .hero-year {
             font-family: var(--font-serif);
-            font-style: italic;
-            font-size: 17px;
-            font-weight: 600;
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: 3px;
             color: #fff6e0;
-            line-height: 1.3;
-            margin-bottom: 10px;
-            overflow-wrap: break-word;
+            text-shadow: 0 0 18px rgba(250, 212, 110, 0.60);
+            line-height: 1.15;
+            margin-bottom: 8px;
         }
 
         .hero-divider {
@@ -766,7 +774,7 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            margin: 8px auto 10px;
+            margin: 6px auto 10px;
             max-width: 190px;
             color: var(--gold-light);
             font-size: 10px;
@@ -777,7 +785,7 @@
             content: "";
             flex: 1;
             height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(250, 228, 166, 0.65), transparent);
+            background: linear-gradient(90deg, transparent, rgba(250, 228, 166, 0.68), transparent);
         }
 
         .hero-msg {
@@ -790,7 +798,7 @@
 
         .hero-ml {
             font-family: 'Noto Sans Malayalam', var(--font-sans);
-            font-size: 12px;
+            font-size: 12.5px;
             font-weight: 600;
             line-height: 1.55;
             color: #fde8ab;
@@ -802,10 +810,10 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 5px 12px;
+            padding: 5px 13px;
             border-radius: 999px;
             background: rgba(255, 253, 248, 0.14);
-            border: 1px solid rgba(250, 228, 166, 0.45);
+            border: 1px solid rgba(250, 228, 166, 0.48);
             color: #fffdf8;
             font-size: 11px;
             font-weight: 600;
@@ -833,7 +841,7 @@
             width: 4px;
             height: 16px;
             border-radius: 4px;
-            background: linear-gradient(180deg, #fae4a6, #cf2a4a);
+            background: linear-gradient(180deg, #fae4a6, #38bdf8);
         }
 
         .quick-links-header::after {
@@ -866,7 +874,7 @@
             text-decoration: none;
             background: linear-gradient(180deg, rgba(255, 253, 248, 0.96) 0%, rgba(247, 241, 228, 0.94) 100%);
             border: 1px solid var(--border-gold);
-            box-shadow: 0 8px 20px rgba(3, 16, 12, 0.28);
+            box-shadow: 0 8px 20px rgba(3, 8, 22, 0.32);
             color: var(--ink);
             min-width: 0;
             transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
@@ -881,7 +889,7 @@
         .quick-link-button:hover {
             transform: translateY(-3px);
             border-color: var(--gold);
-            box-shadow: 0 12px 26px rgba(3, 16, 12, 0.36), 0 0 16px rgba(223, 177, 77, 0.28);
+            box-shadow: 0 12px 26px rgba(3, 8, 22, 0.42), 0 0 16px rgba(223, 177, 77, 0.30);
         }
 
         .quick-link-button:active {
@@ -934,7 +942,7 @@
             padding: 15px 14px;
             margin-bottom: 13px;
             border-radius: var(--radius-lg);
-            background: linear-gradient(165deg, rgba(255, 253, 248, 0.97) 0%, rgba(246, 241, 230, 0.95) 100%);
+            background: linear-gradient(165deg, rgba(255, 253, 248, 0.96) 0%, rgba(246, 241, 230, 0.94) 100%);
             border: 1px solid var(--border-card);
             box-shadow: var(--shadow-card);
             color: var(--ink);
@@ -944,7 +952,7 @@
 
         .tool-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 14px 32px rgba(2, 14, 10, 0.36), 0 0 18px rgba(223, 177, 77, 0.22);
+            box-shadow: 0 14px 32px rgba(2, 8, 22, 0.42), 0 0 18px rgba(223, 177, 77, 0.24);
             border-color: rgba(223, 177, 77, 0.65);
         }
 
@@ -958,7 +966,7 @@
             background: var(--accent, var(--gold));
         }
 
-        .card-flake {
+        .card-sparkle {
             position: absolute;
             right: -12px;
             bottom: -14px;
@@ -1053,14 +1061,14 @@
             --accent: #dfb14d;
             --heading-color: #6b4300;
             --icon-bg: linear-gradient(135deg, #ecc361, #b37d15);
-            --btn-bg: linear-gradient(135deg, #0b5c3a, #063b25);
+            --btn-bg: linear-gradient(135deg, #132c68, #0a1b42);
             --btn-color: #fde9ad;
             --btn-border: rgba(223, 177, 77, 0.55);
             background:
                 radial-gradient(circle at 95% 8%, rgba(223, 177, 77, 0.22), transparent 52%),
                 linear-gradient(155deg, #fffaf0 0%, #f5ebd1 100%);
             border: 1.5px solid rgba(223, 177, 77, 0.72);
-            box-shadow: 0 12px 30px rgba(2, 14, 10, 0.34), 0 0 20px rgba(223, 177, 77, 0.20);
+            box-shadow: 0 12px 30px rgba(2, 8, 22, 0.36), 0 0 20px rgba(223, 177, 77, 0.20);
             animation-delay: 0.10s;
         }
 
@@ -1121,7 +1129,7 @@
         }
 
         /* =========================================================
-           Stats Mini-Dashboard (Updated Analytics)
+           Stats Mini-Dashboard
            ========================================================= */
         .stats-box {
             margin: 18px 0 16px;
@@ -1129,11 +1137,11 @@
             border-radius: var(--radius-lg);
             background:
                 radial-gradient(circle at 50% 0%, rgba(223, 177, 77, 0.14), transparent 60%),
-                rgba(6, 31, 24, 0.80);
+                rgba(10, 19, 44, 0.78);
             border: 1px solid rgba(223, 177, 77, 0.42);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
-            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.30);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
             text-align: center;
         }
 
@@ -1173,7 +1181,7 @@
             display: block;
             font-size: 10.5px;
             font-weight: 500;
-            color: rgba(238, 245, 241, 0.78);
+            color: rgba(238, 243, 251, 0.78);
             margin-top: 2px;
             overflow-wrap: break-word;
         }
@@ -1209,13 +1217,13 @@
             justify-content: center;
             gap: 9px;
             text-align: center;
-            box-shadow: 0 10px 26px rgba(223, 177, 77, 0.32), 0 3px 10px rgba(0, 0, 0, 0.32);
+            box-shadow: 0 10px 26px rgba(223, 177, 77, 0.34), 0 3px 10px rgba(0, 0, 0, 0.34);
             transition: transform 0.18s ease, box-shadow 0.2s ease;
         }
 
         .wa-share-btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 14px 30px rgba(223, 177, 77, 0.42), 0 4px 12px rgba(0, 0, 0, 0.35);
+            box-shadow: 0 14px 30px rgba(223, 177, 77, 0.44), 0 4px 12px rgba(0, 0, 0, 0.38);
         }
 
         .wa-share-btn:active {
@@ -1238,10 +1246,10 @@
             border-radius: var(--radius-lg);
             text-align: center;
             background:
-                radial-gradient(circle at 100% 0%, rgba(207, 42, 74, 0.20), transparent 50%),
-                linear-gradient(155deg, rgba(13, 52, 39, 0.94) 0%, rgba(6, 27, 21, 0.96) 100%);
+                radial-gradient(circle at 100% 0%, rgba(139, 92, 246, 0.22), transparent 50%),
+                linear-gradient(155deg, rgba(16, 29, 64, 0.90) 0%, rgba(7, 13, 30, 0.94) 100%);
             border: 1px solid rgba(223, 177, 77, 0.48);
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.36);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.40);
         }
 
         .vtsoft-section h2 {
@@ -1268,7 +1276,7 @@
         .vtsoft-section p {
             font-size: 12.5px;
             line-height: 1.5;
-            color: rgba(244, 248, 245, 0.88);
+            color: rgba(244, 248, 255, 0.88);
             margin: 4px 0;
             overflow-wrap: break-word;
         }
@@ -1308,7 +1316,7 @@
         }
 
         /* =========================================================
-           Fixed Bottom Footer (Safe for all font scales)
+           Fixed Bottom Footer
            ========================================================= */
         footer {
             position: fixed;
@@ -1323,9 +1331,9 @@
             align-items: center;
             justify-content: center;
             text-align: center;
-            background: linear-gradient(135deg, #062119 0%, #0a2d22 60%, #3d0a17 100%);
+            background: linear-gradient(135deg, #060b1a 0%, #0d1a3d 60%, #24164a 100%);
             border-top: 1px solid rgba(223, 177, 77, 0.45);
-            box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.42);
+            box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.46);
             color: rgba(250, 228, 166, 0.90);
             font-size: 11px;
             font-weight: 500;
@@ -1339,6 +1347,165 @@
             overflow-wrap: break-word;
         }
 
+        /* =========================================================
+           New Year 2027 Greeting Popup Modal (Jan 1 & Jan 2 only)
+           ========================================================= */
+        .ny-modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1350;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            background: rgba(3, 6, 18, 0.72);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+
+        .ny-modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .ny-modal {
+            position: relative;
+            width: 100%;
+            max-width: 390px;
+            padding: 28px 22px 24px;
+            border-radius: 24px;
+            text-align: center;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 50% 0%, rgba(250, 228, 166, 0.25) 0%, transparent 56%),
+                radial-gradient(circle at 12% 95%, rgba(56, 189, 248, 0.20) 0%, transparent 52%),
+                radial-gradient(circle at 88% 90%, rgba(168, 85, 247, 0.22) 0%, transparent 52%),
+                linear-gradient(160deg, #1b1749 0%, #0d1a3d 55%, #0a293a 100%);
+            border: 1.5px solid rgba(250, 228, 166, 0.72);
+            box-shadow:
+                0 24px 55px rgba(0, 0, 0, 0.65),
+                0 0 36px rgba(223, 177, 77, 0.24),
+                inset 0 1px 0 rgba(255, 249, 225, 0.45);
+            transform: scale(0.88) translateY(18px);
+            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .ny-modal-overlay.show .ny-modal {
+            transform: scale(1) translateY(0);
+        }
+
+        .ny-close-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid rgba(250, 228, 166, 0.45);
+            background: rgba(0, 0, 0, 0.28);
+            color: var(--gold-light);
+            font-size: 20px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.16s ease;
+        }
+
+        .ny-close-btn:hover {
+            background: rgba(223, 177, 77, 0.22);
+        }
+
+        .ny-close-btn:active {
+            transform: scale(0.92);
+        }
+
+        .ny-burst-icon {
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 10px;
+            display: block;
+            filter: drop-shadow(0 0 14px rgba(255, 220, 120, 0.72));
+            animation: starGlow 2.4s ease-in-out infinite;
+        }
+
+        .ny-badge {
+            display: inline-block;
+            padding: 3px 14px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            color: #2b1800;
+            background: linear-gradient(135deg, #fbe8b0, #dfb14d);
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(223, 177, 77, 0.35);
+        }
+
+        .ny-modal-title {
+            font-family: var(--font-serif);
+            font-size: 25px;
+            font-weight: 700;
+            line-height: 1.2;
+            background: linear-gradient(180deg, #fff9e6 0%, #f5d37a 60%, #d49f35 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 12px;
+        }
+
+        .ny-modal-ml {
+            font-family: 'Noto Sans Malayalam', var(--font-sans);
+            font-size: 14.5px;
+            font-weight: 600;
+            line-height: 1.7;
+            color: #fff6d9;
+            margin-bottom: 12px;
+            overflow-wrap: break-word;
+        }
+
+        .ny-modal-divider {
+            height: 1px;
+            width: 140px;
+            margin: 10px auto 12px;
+            background: linear-gradient(90deg, transparent, rgba(250, 228, 166, 0.65), transparent);
+        }
+
+        .ny-modal-sub {
+            font-size: 12px;
+            line-height: 1.5;
+            color: rgba(235, 242, 255, 0.85);
+            margin-bottom: 18px;
+        }
+
+        .ny-modal-btn {
+            width: 100%;
+            min-height: 46px;
+            padding: 11px 20px;
+            border-radius: 999px;
+            border: 1px solid #fff0c4;
+            background: linear-gradient(135deg, #fbe49e 0%, #dfb14d 58%, #bc891f 100%);
+            color: #2b1800;
+            font-family: var(--font-sans);
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 8px 22px rgba(223, 177, 77, 0.35);
+            transition: transform 0.16s ease, filter 0.18s ease;
+        }
+
+        .ny-modal-btn:hover {
+            filter: brightness(1.06);
+        }
+
+        .ny-modal-btn:active {
+            transform: scale(0.96);
+        }
+
         @keyframes fadeLift {
             from { opacity: 0; transform: translateY(14px); }
             to { opacity: 1; transform: translateY(0); }
@@ -1347,6 +1514,7 @@
         @media (max-width: 340px) {
             section { padding-left: 10px; padding-right: 10px; }
             .hero-title { font-size: 22px; }
+            .hero-year { font-size: 27px; }
             .quick-links-container { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .tool-card { padding: 13px 12px; gap: 10px; }
             .card-icon { width: 38px; height: 38px; }
@@ -1367,18 +1535,57 @@
 </head>
 <body>
 
-    <!-- Fullscreen Soft Snowfall Layer -->
-    <canvas id="snowCanvas" aria-hidden="true"></canvas>
+    <!-- Fullscreen Background Fireworks Layer (Active Jan 1–6, 2027) -->
+    <canvas id="fireworksCanvas" aria-hidden="true"></canvas>
+
+    <!-- New Year 2027 Greeting Popup (Active Jan 1 & Jan 2, 2027 Only) -->
+    <div class="ny-modal-overlay" id="nyModalOverlay" role="dialog" aria-modal="true" aria-labelledby="nyModalTitle" aria-hidden="true">
+        <div class="ny-modal">
+            <button type="button" class="ny-close-btn" id="nyCloseBtn" aria-label="Close popup">&times;</button>
+
+            <svg class="ny-burst-icon" viewBox="0 0 64 64" aria-hidden="true">
+                <g stroke="#fae4a6" stroke-width="2.2" stroke-linecap="round">
+                    <line x1="32" y1="6" x2="32" y2="16"/>
+                    <line x1="32" y1="48" x2="32" y2="58"/>
+                    <line x1="6" y1="32" x2="16" y2="32"/>
+                    <line x1="48" y1="32" x2="58" y2="32"/>
+                    <line x1="13" y1="13" x2="21" y2="21"/>
+                    <line x1="43" y1="43" x2="51" y2="51"/>
+                    <line x1="51" y1="13" x2="43" y2="21"/>
+                    <line x1="21" y1="43" x2="13" y2="51"/>
+                </g>
+                <path d="M32 14 L35.8 28.2 L50 32 L35.8 35.8 L32 50 L28.2 35.8 L14 32 L28.2 28.2 Z" fill="#ffe08a"/>
+                <circle cx="32" cy="32" r="4.5" fill="#ffffff"/>
+                <circle cx="19" cy="11" r="2" fill="#6ee2ff"/>
+                <circle cx="46" cy="12" r="2" fill="#ff9ad5"/>
+                <circle cx="52" cy="46" r="1.8" fill="#4ef2a6"/>
+                <circle cx="11" cy="45" r="1.8" fill="#ffd966"/>
+            </svg>
+
+            <span class="ny-badge">✦ 2027 ✦</span>
+            <h2 class="ny-modal-title" id="nyModalTitle">Happy New Year 2027!</h2>
+
+            <p class="ny-modal-ml">
+               
+                പ്രിയപ്പെട്ട സഹപ്രവർത്തകർക്കും നല്ലൊരു പുതുവർഷം ആശംസിക്കുന്നു!
+            </p>
+
+            <div class="ny-modal-divider" aria-hidden="true"></div>
+            <p class="ny-modal-sub">Wishing you peace, good health, joy &amp; bright success throughout 2027.</p>
+
+            <button type="button" class="ny-modal-btn" id="nyContinueBtn">നന്ദി • തുടരാം ✨</button>
+        </div>
+    </div>
 
     <!-- Slide-Out Drawer Overlay -->
     <div class="menu-overlay" id="menu-overlay"></div>
 
-    <!-- Navigation Drawer (All 17 Original Links + Arc Length Preserved) -->
+    <!-- Navigation Drawer (All 19 Original Links Preserved) -->
     <nav class="menu-drawer" id="menu-drawer" aria-label="Main Menu">
         <div class="drawer-head">
             <div class="drawer-brand">
                 <strong>CSL Calculations</strong>
-                <span>🎄 Season's Greetings • 2026 – 2027</span>
+                <span id="drawerSubtitle">🎆 Happy New Year • 2027</span>
             </div>
             <button type="button" class="drawer-close" id="menu-close-btn" aria-label="Close menu">&times;</button>
         </div>
@@ -1428,12 +1635,10 @@
                 <span class="drawer-ico amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span>
                 EMI Calculator
             </a>
-
-<a href="arc.html">
+            <a href="arc.html">
                 <span class="drawer-ico violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
-               Arc Lenth Calculator 
+                Arc Length Calculator
             </a>
-
             <a href="pf.html">
                 <span class="drawer-ico violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
                 PF Calculator
@@ -1467,7 +1672,7 @@
         <div class="menu-footer">© 2027 CSL Calculations</div>
     </nav>
 
-    <!-- Sticky Header + News Bar + Twinkling Garland -->
+    <!-- Sticky Header + News Bar + Twinkling New Year Lights -->
     <div class="top-chrome">
         <header>
             <button type="button" class="icon-btn" id="menu-toggle-btn" aria-label="Open menu">
@@ -1483,11 +1688,10 @@
                 <p class="header-subtitle">Efficient tools for financial planning</p>
             </div>
 
-            <button type="button" class="icon-btn" id="snowToggle" aria-label="Toggle snowfall" aria-pressed="true" title="Snowfall On / Off">
+            <button type="button" class="icon-btn" id="fwToggle" aria-label="Toggle fireworks" aria-pressed="true" title="Fireworks On / Off">
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="12" y1="2" x2="12" y2="22"/>
-                    <line x1="2" y1="12" x2="22" y2="12"/>
-                    <path d="m20 16-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"/>
+                    <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                    <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
                 </svg>
             </button>
         </header>
@@ -1500,20 +1704,20 @@
             </div>
         </div>
 
-        <!-- Twinkling Fairy Lights -->
-        <div class="fairy-lights" aria-hidden="true">
+        <!-- Twinkling New Year Lights (Auto-hides from Jan 7, 2027) -->
+        <div class="fairy-lights" id="fairyLights" aria-hidden="true">
             <span class="bulb gold"></span>
-            <span class="bulb ruby"></span>
-            <span class="bulb emerald"></span>
             <span class="bulb pearl"></span>
+            <span class="bulb sapphire"></span>
+            <span class="bulb champagne"></span>
             <span class="bulb gold"></span>
-            <span class="bulb ruby"></span>
-            <span class="bulb emerald"></span>
             <span class="bulb pearl"></span>
+            <span class="bulb sapphire"></span>
+            <span class="bulb champagne"></span>
             <span class="bulb gold"></span>
-            <span class="bulb ruby"></span>
-            <span class="bulb emerald"></span>
             <span class="bulb pearl"></span>
+            <span class="bulb sapphire"></span>
+            <span class="bulb champagne"></span>
         </div>
     </div>
 
@@ -1534,62 +1738,69 @@
             </div>
         </div>
 
-        <!-- Christmas & New Year 2027 Festive Hero Card -->
+        <!-- Happy New Year 2027 Hero Card -->
         <div class="festive-hero" role="banner">
-            <div class="baubles-row" aria-hidden="true">
-                <svg class="bauble b1" width="24" height="58" viewBox="0 0 24 58">
+            <div class="stars-row" aria-hidden="true">
+                <svg class="hanging-star s1" width="24" height="54" viewBox="0 0 24 54">
                     <line x1="12" y1="0" x2="12" y2="32" stroke="#f5d37a" stroke-width="1"/>
-                    <rect x="9" y="31" width="6" height="4" rx="1" fill="#dfb14d"/>
-                    <circle cx="12" cy="44" r="9.5" fill="#d8294a" stroke="#f8db8b" stroke-width="1"/>
-                    <ellipse cx="9" cy="41" rx="2.5" ry="3.5" fill="rgba(255,255,255,0.45)" transform="rotate(-25 9 41)"/>
+                    <path d="M12 28 L14.5 36 L22 38.5 L14.5 41 L12 49 L9.5 41 L2 38.5 L9.5 36 Z" fill="#ffe08a"/>
                 </svg>
-                <svg class="bauble b2" width="20" height="42" viewBox="0 0 20 42">
-                    <line x1="10" y1="0" x2="10" y2="20" stroke="#f5d37a" stroke-width="1"/>
-                    <rect x="7.5" y="19" width="5" height="3.5" rx="1" fill="#fbe6a8"/>
-                    <circle cx="10" cy="30" r="7.5" fill="#e5b64d" stroke="#fff4d1" stroke-width="0.9"/>
-                    <ellipse cx="7.5" cy="27.5" rx="2" ry="2.8" fill="rgba(255,255,255,0.5)" transform="rotate(-25 7.5 27.5)"/>
+                <svg class="hanging-star s2" width="18" height="38" viewBox="0 0 18 38">
+                    <line x1="9" y1="0" x2="9" y2="20" stroke="#f5d37a" stroke-width="0.9"/>
+                    <path d="M9 17 L11 23 L17 25 L11 27 L9 33 L7 27 L1 25 L7 23 Z" fill="#6ee2ff"/>
                 </svg>
-                <svg class="bauble b3" width="24" height="52" viewBox="0 0 24 52">
-                    <line x1="12" y1="0" x2="12" y2="26" stroke="#f5d37a" stroke-width="1"/>
-                    <rect x="9" y="25" width="6" height="4" rx="1" fill="#dfb14d"/>
-                    <circle cx="12" cy="38" r="9.5" fill="#179460" stroke="#f8db8b" stroke-width="1"/>
-                    <ellipse cx="9" cy="35" rx="2.5" ry="3.5" fill="rgba(255,255,255,0.42)" transform="rotate(-25 9 35)"/>
+                <svg class="hanging-star s3" width="22" height="48" viewBox="0 0 22 48">
+                    <line x1="11" y1="0" x2="11" y2="26" stroke="#f5d37a" stroke-width="1"/>
+                    <path d="M11 23 L13.2 30.5 L20.5 32.8 L13.2 35.1 L11 42.5 L8.8 35.1 L1.5 32.8 L8.8 30.5 Z" fill="#fae4a6"/>
                 </svg>
             </div>
 
-            <svg class="pine-corner left" viewBox="0 0 100 70" aria-hidden="true">
-                <path d="M-5 70 C18 45, 42 35, 78 24" stroke="#62d99e" stroke-width="2" fill="none"/>
-                <path d="M8 58 L2 40 M14 54 L26 48 M24 46 L16 28 M30 43 L46 42 M40 38 L34 20 M50 34 L66 36 M60 30 L56 14" stroke="#85e7b5" stroke-width="2" stroke-linecap="round"/>
-                <circle cx="18" cy="52" r="3.5" fill="#ff4769"/>
-                <circle cx="24" cy="56" r="3" fill="#ff6681"/>
-                <circle cx="14" cy="59" r="2.8" fill="#d8294a"/>
+            <!-- Golden Firework Burst Corner Decorations -->
+            <svg class="burst-corner left" viewBox="0 0 80 80" aria-hidden="true">
+                <g stroke="#ffe08a" stroke-width="1.6" stroke-linecap="round">
+                    <line x1="16" y1="64" x2="16" y2="22"/>
+                    <line x1="16" y1="64" x2="46" y2="34"/>
+                    <line x1="16" y1="64" x2="58" y2="56"/>
+                    <line x1="16" y1="64" x2="32" y2="24" stroke="#6ee2ff"/>
+                    <line x1="16" y1="64" x2="56" y2="44" stroke="#ffaad4"/>
+                </g>
+                <circle cx="16" cy="20" r="2.2" fill="#ffe08a"/>
+                <circle cx="48" cy="32" r="2.2" fill="#ffe08a"/>
+                <circle cx="33" cy="22" r="1.8" fill="#6ee2ff"/>
+                <circle cx="58" cy="43" r="1.8" fill="#ffaad4"/>
             </svg>
-            <svg class="pine-corner right" viewBox="0 0 100 70" aria-hidden="true">
-                <path d="M-5 70 C18 45, 42 35, 78 24" stroke="#62d99e" stroke-width="2" fill="none"/>
-                <path d="M8 58 L2 40 M14 54 L26 48 M24 46 L16 28 M30 43 L46 42 M40 38 L34 20 M50 34 L66 36 M60 30 L56 14" stroke="#85e7b5" stroke-width="2" stroke-linecap="round"/>
-                <circle cx="18" cy="52" r="3.5" fill="#ff4769"/>
-                <circle cx="24" cy="56" r="3" fill="#ff6681"/>
-                <circle cx="14" cy="59" r="2.8" fill="#d8294a"/>
+            <svg class="burst-corner right" viewBox="0 0 80 80" aria-hidden="true">
+                <g stroke="#ffe08a" stroke-width="1.6" stroke-linecap="round">
+                    <line x1="16" y1="64" x2="16" y2="22"/>
+                    <line x1="16" y1="64" x2="46" y2="34"/>
+                    <line x1="16" y1="64" x2="58" y2="56"/>
+                    <line x1="16" y1="64" x2="32" y2="24" stroke="#6ee2ff"/>
+                    <line x1="16" y1="64" x2="56" y2="44" stroke="#ffaad4"/>
+                </g>
+                <circle cx="16" cy="20" r="2.2" fill="#ffe08a"/>
+                <circle cx="48" cy="32" r="2.2" fill="#ffe08a"/>
+                <circle cx="33" cy="22" r="1.8" fill="#6ee2ff"/>
+                <circle cx="58" cy="43" r="1.8" fill="#ffaad4"/>
             </svg>
 
             <div class="hero-inner-frame">
                 <svg class="star-emblem" viewBox="0 0 48 48" aria-hidden="true">
                     <path d="M24 2 L28.2 17.8 L44 24 L28.2 30.2 L24 46 L19.8 30.2 L4 24 L19.8 17.8 Z" fill="#fae4a6"/>
                     <path d="M24 10 L26.5 20.5 L37 24 L26.5 27.5 L24 38 L21.5 27.5 L11 24 L21.5 20.5 Z" fill="#ffffff"/>
-                    <circle cx="38" cy="11" r="2" fill="#ffe08a"/>
-                    <circle cx="10" cy="37" r="1.6" fill="#ffe08a"/>
+                    <circle cx="38" cy="11" r="2" fill="#6ee2ff"/>
+                    <circle cx="10" cy="37" r="1.8" fill="#ffaad4"/>
                 </svg>
 
-                <span class="hero-eyebrow">✦ Season's Greetings ✦</span>
-                <h2 class="hero-title">Merry Christmas</h2>
-                <div class="hero-year">&amp; Happy New Year 2027</div>
+                <span class="hero-eyebrow">✦ Welcome 2027 ✦</span>
+                <h2 class="hero-title">Happy New Year</h2>
+                <div class="hero-year">2027</div>
 
                 <div class="hero-divider" aria-hidden="true">✦</div>
 
-                <p class="hero-msg">Wishing you and your family joy, peace, prosperity &amp; bright beginnings in the year ahead!</p>
-                <p class="hero-ml">ഏവർക്കും ഹൃദയം നിറഞ്ഞ ക്രിസ്മസ്, പുതുവത്സരാശംസകൾ!</p>
+                <p class="hero-msg">Wishing you and your family joy, good health, peace &amp; prosperity in the year ahead!</p>
+                <p class="hero-ml">ഏവർക്കും ഹൃദയം നിറഞ്ഞ പുതുവത്സരാശംസകൾ!</p>
 
-                <span class="festive-pill" id="festiveStatus">✨ Celebrating 2026 – 2027</span>
+                <span class="festive-pill" id="festiveStatus">🎆 Happy New Year 2027!</span>
             </div>
         </div>
 
@@ -1622,7 +1833,7 @@
             </a>
         </div>
 
-        <!-- Feature Cards (Arc Length Added + All 7 Original Cards Preserved) -->
+        <!-- Feature Cards (All 9 Original Cards Preserved) -->
         <div class="tool-card trip-box">
             <div class="card-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -1632,7 +1843,7 @@
                 <p>Easily calculate and split expenses for trips, events, and group functions. Track member advances, download or print PDF balance sheets, and share instant summaries via WhatsApp.</p>
                 <a href="trip.html">Open Manager →</a>
             </div>
-            <svg class="card-flake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><path d="m20 16-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"/></svg>
+            <svg class="card-sparkle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2z"/></svg>
         </div>
 
         <div class="tool-card arc-box">
@@ -1644,7 +1855,7 @@
                 <p>Calculate neutral, inside &amp; outside arc lengths, chord, rise, and bending values for profiles.</p>
                 <a href="arc.html">Calculate Arc →</a>
             </div>
-            <svg class="card-flake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><path d="m20 16-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"/></svg>
+            <svg class="card-sparkle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2z"/></svg>
         </div>
 
         <div class="tool-card bonus-box">
@@ -1656,7 +1867,7 @@
                 <p>Calculate your estimated performance pay bonus for the 2025-26 financial year with the new DA 54.1 and updated additional pay.</p>
                 <a href="bonus.html">Calculate Now →</a>
             </div>
-            <svg class="card-flake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><path d="m20 16-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"/></svg>
+            <svg class="card-sparkle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2z"/></svg>
         </div>
 
         <div class="tool-card blood-box">
@@ -1668,7 +1879,7 @@
                 <p>For urgent situations, a blood group wise list is available. Save your details to help others.</p>
                 <a href="blood.html">View Donors →</a>
             </div>
-            <svg class="card-flake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><path d="m20 16-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"/></svg>
+            <svg class="card-sparkle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2z"/></svg>
         </div>
 
         <div class="tool-card solar-box">
@@ -1680,7 +1891,7 @@
                 <p>Enter KSEB meter values daily to measure solar plant performance. Track production &amp; savings.</p>
                 <a href="solar.html">Open Solar →</a>
             </div>
-            <svg class="card-flake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><path d="m20 16-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"/></svg>
+            <svg class="card-sparkle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2z"/></svg>
         </div>
 
         <div class="tool-card tax-box">
@@ -1692,7 +1903,7 @@
                 <p>Calculate approximate tax from salary slip. Understand tax on income &amp; deductions.</p>
                 <a href="tax.html">Calculate Tax →</a>
             </div>
-            <svg class="card-flake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><path d="m20 16-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"/></svg>
+            <svg class="card-sparkle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2z"/></svg>
         </div>
 
         <div class="tool-card attendance-box">
@@ -1704,7 +1915,7 @@
                 <p>Record leaves, save punching times. Calculate OT and manage Leave.</p>
                 <a href="atn.html">Open Register →</a>
             </div>
-            <svg class="card-flake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><path d="m20 16-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"/></svg>
+            <svg class="card-sparkle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2z"/></svg>
         </div>
 
         <div class="tool-card pf-box">
@@ -1716,7 +1927,7 @@
                 <p>Calculate PF withdrawal, higher pension option, or estimated pension amount.</p>
                 <a href="pf.html">Calculate PF</a>
             </div>
-            <svg class="card-flake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><path d="m20 16-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"/></svg>
+            <svg class="card-sparkle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2z"/></svg>
         </div>
 
         <div class="tool-card expense-box">
@@ -1728,10 +1939,10 @@
                 <p>Track income and expenses for better financial planning.</p>
                 <a href="exp.html">Open Diary →</a>
             </div>
-            <svg class="card-flake" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><path d="m20 16-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"/></svg>
+            <svg class="card-sparkle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2z"/></svg>
         </div>
 
-        <!-- App Statistics (Updated from GA4 Screenshot) -->
+        <!-- App Statistics -->
         <div class="stats-box">
             <h2>📊 App Statistics</h2>
             <div class="stats-grid">
@@ -1779,27 +1990,74 @@
     </footer>
 
     <script>
-        /* ---------------- 1. Dynamic Festive Greeting Status ---------------- */
-        (function updateFestiveStatus() {
-            const el = document.getElementById('festiveStatus');
-            if (!el) return;
-            const now = new Date();
-            const m = now.getMonth();
-            const d = now.getDate();
+        /* ---------------- 1. Date Schedule Controller (2027) ---------------- */
+        const nowDate = new Date();
+        const currentYear = nowDate.getFullYear();
+        const currentMonth = nowDate.getMonth(); // 0 = January
+        const currentDay = nowDate.getDate();
 
-            if (m === 11 && d === 25) {
-                el.textContent = '🎄 Merry Christmas 2026 • Welcome 2027!';
-            } else if (m === 11 && d > 25 && d <= 31) {
-                const daysLeft = 32 - d;
-                el.textContent = `⏳ ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} to Happy New Year 2027!`;
-            } else if (m === 0 && d <= 15) {
-                el.textContent = '🎆 Welcome to a Bright New Year 2027!';
+        // Popup: ONLY January 1 & January 2, 2027
+        const isPopupActive = (currentYear === 2027 && currentMonth === 0 && (currentDay === 1 || currentDay === 2));
+
+        // Fireworks & Garland Lights: January 1 to January 6, 2027 (Auto-hidden starting January 7, 2027)
+        const isFireworksSeason = (currentYear === 2027 && currentMonth === 0 && currentDay >= 1 && currentDay <= 6);
+
+        (function updateFestiveLabels() {
+            const pill = document.getElementById('festiveStatus');
+            const drawerSub = document.getElementById('drawerSubtitle');
+
+            if (isPopupActive) {
+                if (pill) pill.textContent = '🎆 Happy New Year 2027! • Best Wishes';
+                if (drawerSub) drawerSub.textContent = '🎆 Happy New Year • 2027';
+            } else if (isFireworksSeason) {
+                if (pill) pill.textContent = '✨ Celebrating New Year 2027';
+                if (drawerSub) drawerSub.textContent = '✨ Welcome 2027 • CSL Tools';
             } else {
-                el.textContent = '✨ Celebrating 2026 – 2027';
+                if (pill) pill.textContent = '✨ Modern Financial Tools • 2027';
+                if (drawerSub) drawerSub.textContent = '✨ Financial Tools • 2027';
             }
         })();
 
-        /* ---------------- 2. Fixed Footer Clearance Sync ---------------- */
+        /* ---------------- 2. New Year 2027 Greeting Popup (Jan 1 & 2 Only) ---------------- */
+        (function initNewYearPopup() {
+            if (!isPopupActive) return;
+
+            // Optional: Uncomment the lines below if you want the popup to appear only once per day per user
+            // const todayKey = `csl_ny2027_seen_${currentYear}_${currentMonth + 1}_${currentDay}`;
+            // try { if (localStorage.getItem(todayKey) === '1') return; } catch (_) {}
+
+            const overlay = document.getElementById('nyModalOverlay');
+            const closeBtn = document.getElementById('nyCloseBtn');
+            const continueBtn = document.getElementById('nyContinueBtn');
+            if (!overlay) return;
+
+            function openPopup() {
+                overlay.classList.add('show');
+                overlay.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closePopup() {
+                overlay.classList.remove('show');
+                overlay.setAttribute('aria-hidden', 'true');
+                document.body.style.overflow = '';
+                // try { localStorage.setItem(todayKey, '1'); } catch (_) {}
+            }
+
+            if (closeBtn) closeBtn.addEventListener('click', closePopup);
+            if (continueBtn) continueBtn.addEventListener('click', closePopup);
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) closePopup();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && overlay.classList.contains('show')) closePopup();
+            });
+
+            // Small delay so page renders smoothly before popping up
+            setTimeout(openPopup, 380);
+        })();
+
+        /* ---------------- 3. Fixed Footer Clearance Sync ---------------- */
         (function syncFooterSpacing() {
             const footer = document.getElementById('appFooter');
             const main = document.getElementById('mainContent');
@@ -1817,7 +2075,7 @@
             window.addEventListener('load', applyPadding, { once: true });
         })();
 
-        /* ---------------- 3. Live Malayalam News RSS Ticker ---------------- */
+        /* ---------------- 4. Live Malayalam News RSS Ticker ---------------- */
         async function loadNews() {
             const scrollEl = document.getElementById("newsScroll");
             try {
@@ -1850,7 +2108,7 @@
         }
         loadNews();
 
-        /* ---------------- 4. Slide-Out Navigation Drawer ---------------- */
+        /* ---------------- 5. Slide-Out Navigation Drawer ---------------- */
         const menuBtn = document.getElementById('menu-toggle-btn');
         const menuCloseBtn = document.getElementById('menu-close-btn');
         const menuDrawer = document.getElementById('menu-drawer');
@@ -1877,7 +2135,7 @@
             link.addEventListener('click', closeMenu);
         });
 
-        /* ---------------- 5. Share & WhatsApp ---------------- */
+        /* ---------------- 6. Share & WhatsApp ---------------- */
         const shareMessage = `CSL Calculations App - Financial Tools\n\nInstall: https://cslcalculations.netlify.app/install.html`;
 
         document.getElementById("waShareBtn").addEventListener("click", function() {
@@ -1897,39 +2155,41 @@
             window.open("https://wa.me/919037383927", "_blank", "noopener");
         }
 
-        /* ---------------- 6. Lightweight Multi-Layer Snowfall ---------------- */
-        (function initSnow() {
-            const canvas = document.getElementById('snowCanvas');
-            const toggleBtn = document.getElementById('snowToggle');
+        /* ---------------- 7. Ascending Rocket Fireworks (Jan 1–6, 2027 Only) ---------------- */
+        (function initFireworks() {
+            const canvas = document.getElementById('fireworksCanvas');
+            const toggleBtn = document.getElementById('fwToggle');
+            const lights = document.getElementById('fairyLights');
+
+            // Hide fireworks, toggle button & garland automatically from January 7, 2027 onwards
+            if (!isFireworksSeason) {
+                if (canvas) canvas.style.display = 'none';
+                if (toggleBtn) toggleBtn.classList.add('fw-hidden');
+                if (lights) lights.style.display = 'none';
+                return;
+            }
+
             if (!canvas || !canvas.getContext) return;
             const ctx = canvas.getContext('2d');
 
             const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             let savedPref = null;
-            try { savedPref = localStorage.getItem('csl_snow_enabled'); } catch (_) {}
-            let snowEnabled = savedPref === null ? !reduceMotion : savedPref === '1';
+            try { savedPref = localStorage.getItem('csl_fw_enabled'); } catch (_) {}
+            let fwEnabled = savedPref === null ? !reduceMotion : savedPref === '1';
 
             let width = 0, height = 0, rafId = null;
-            let flakes = [];
+            let rockets = [];
+            let particles = [];
+            let lastLaunchTime = 0;
+            let nextDelay = 650;
 
-            function createFlake(randomY) {
-                const isCrystal = Math.random() < 0.22;
-                const radius = isCrystal ? (3.5 + Math.random() * 3.5) : (1.1 + Math.random() * 2.8);
-                return {
-                    x: Math.random() * width,
-                    y: randomY ? Math.random() * height : -12,
-                    r: radius,
-                    speedY: 0.45 + Math.random() * 1.15,
-                    speedX: (Math.random() - 0.5) * 0.35,
-                    swayAmp: 0.35 + Math.random() * 0.75,
-                    swayFreq: 0.008 + Math.random() * 0.015,
-                    phase: Math.random() * Math.PI * 2,
-                    opacity: isCrystal ? (0.38 + Math.random() * 0.35) : (0.30 + Math.random() * 0.55),
-                    isCrystal: isCrystal,
-                    angle: Math.random() * Math.PI * 2,
-                    spin: (Math.random() - 0.5) * 0.014
-                };
-            }
+            const palettes = [
+                ['#ffe08a', '#ffd15c', '#fff6d6'],          // Champagne Gold
+                ['#ff5a76', '#ff9ad5', '#ffe4ee'],          // Rose Ruby
+                ['#5ce1e6', '#38bdf8', '#e0f7ff'],          // Sapphire Cyan
+                ['#4ef2a6', '#ffe08a', '#d8ffea'],          // Emerald & Gold
+                ['#c4b5fd', '#ffaad4', '#fff5c2']           // Royal Lavender
+            ];
 
             function resize() {
                 const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1938,92 +2198,215 @@
                 canvas.width = width * dpr;
                 canvas.height = height * dpr;
                 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
 
-                const targetCount = width < 480 ? 44 : 68;
-                if (flakes.length === 0) {
-                    for (let i = 0; i < targetCount; i++) flakes.push(createFlake(true));
-                } else if (flakes.length > targetCount) {
-                    flakes.length = targetCount;
+            function launchRocket() {
+                const startX = width * (0.08 + Math.random() * 0.84);
+                const targetY = height * (0.12 + Math.random() * 0.34);
+                const speed = Math.sqrt(2 * 0.085 * (height - targetY)) * (0.94 + Math.random() * 0.14);
+                const colors = palettes[Math.floor(Math.random() * palettes.length)];
+
+                rockets.push({
+                    x: startX,
+                    y: height + 10,
+                    vx: (Math.random() - 0.5) * 1.4,
+                    vy: -Math.max(6.8, Math.min(11.8, speed)),
+                    targetY: targetY,
+                    color: colors[0],
+                    palette: colors,
+                    trail: []
+                });
+            }
+
+            function explode(x, y, palette) {
+                const style = Math.random();
+                const isMobile = width < 480;
+                const baseCount = isMobile ? 28 : 42;
+
+                if (style < 0.32) {
+                    // Double Ring Burst
+                    for (let i = 0; i < baseCount; i++) {
+                        const angle = (Math.PI * 2 / baseCount) * i + (Math.random() - 0.5) * 0.08;
+                        const sp = 2.6 + Math.random() * 1.8;
+                        particles.push(makeParticle(x, y, angle, sp, palette[0], 0.045, 0.972, 2.2));
+                    }
+                    const innerCount = Math.floor(baseCount * 0.55);
+                    for (let i = 0; i < innerCount; i++) {
+                        const angle = (Math.PI * 2 / innerCount) * i;
+                        const sp = 1.2 + Math.random() * 0.8;
+                        particles.push(makeParticle(x, y, angle, sp, '#fff9e6', 0.04, 0.968, 1.8));
+                    }
+                } else if (style < 0.65) {
+                    // Classic Multicolor Chrysanthemum
+                    for (let i = 0; i < baseCount; i++) {
+                        const angle = Math.random() * Math.PI * 2;
+                        const sp = 1.0 + Math.random() * 3.8;
+                        const col = palette[i % palette.length];
+                        particles.push(makeParticle(x, y, angle, sp, col, 0.055, 0.965, 1.6 + Math.random() * 1.4));
+                    }
                 } else {
-                    while (flakes.length < targetCount) flakes.push(createFlake(true));
+                    // Golden Willow Cascade
+                    const count = Math.floor(baseCount * 0.9);
+                    for (let i = 0; i < count; i++) {
+                        const angle = Math.random() * Math.PI * 2;
+                        const sp = 1.2 + Math.random() * 2.8;
+                        const col = i % 3 === 0 ? '#fff5d1' : '#ffd15c';
+                        particles.push(makeParticle(x, y, angle, sp, col, 0.072, 0.962, 1.7 + Math.random() * 1.0, 0.011));
+                    }
                 }
             }
 
-            function drawCrystal(x, y, r, angle, alpha) {
-                ctx.save();
-                ctx.translate(x, y);
-                ctx.rotate(angle);
-                ctx.strokeStyle = `rgba(255, 252, 244, ${alpha})`;
-                ctx.lineWidth = 1;
-                for (let i = 0; i < 3; i++) {
-                    ctx.beginPath();
-                    ctx.moveTo(0, -r);
-                    ctx.lineTo(0, r);
-                    ctx.stroke();
-                    ctx.rotate(Math.PI / 3);
-                }
-                ctx.restore();
+            function makeParticle(x, y, angle, speed, color, gravity, drag, size, decay) {
+                return {
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    color: color,
+                    alpha: 1,
+                    decay: decay || (0.012 + Math.random() * 0.012),
+                    gravity: gravity,
+                    drag: drag,
+                    size: size,
+                    trail: []
+                };
             }
 
-            function render() {
-                if (!snowEnabled || document.hidden) {
+            function render(ts) {
+                if (!fwEnabled || document.hidden) {
                     rafId = null;
                     return;
                 }
+
+                // Clear transparently so the midnight gradient background & stars remain sharp
                 ctx.clearRect(0, 0, width, height);
 
-                for (let i = 0; i < flakes.length; i++) {
-                    const f = flakes[i];
-                    f.phase += f.swayFreq;
-                    f.x += f.speedX + Math.sin(f.phase) * f.swayAmp;
-                    f.y += f.speedY;
-                    f.angle += f.spin;
-
-                    if (f.y > height + 14) {
-                        flakes[i] = createFlake(false);
-                        continue;
+                if (ts - lastLaunchTime > nextDelay && rockets.length < 3) {
+                    launchRocket();
+                    if (Math.random() < 0.35 && rockets.length < 2) {
+                        setTimeout(() => { if (fwEnabled && !document.hidden) launchRocket(); }, 220);
                     }
-                    if (f.x > width + 12) f.x = -10;
-                    if (f.x < -12) f.x = width + 10;
+                    lastLaunchTime = ts;
+                    nextDelay = 1050 + Math.random() * 1350;
+                }
 
-                    if (f.isCrystal) {
-                        drawCrystal(f.x, f.y, f.r, f.angle, f.opacity);
-                    } else {
-                        ctx.beginPath();
-                        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                        ctx.fillStyle = `rgba(255, 253, 248, ${f.opacity})`;
-                        ctx.fill();
+                // Update & draw ascending rockets
+                for (let i = rockets.length - 1; i >= 0; i--) {
+                    const r = rockets[i];
+                    r.trail.push({ x: r.x, y: r.y });
+                    if (r.trail.length > 9) r.trail.shift();
+
+                    r.x += r.vx;
+                    r.y += r.vy;
+                    r.vy += 0.085;
+
+                    // Draw rocket tail
+                    if (r.trail.length > 1) {
+                        for (let t = 1; t < r.trail.length; t++) {
+                            const ratio = t / r.trail.length;
+                            ctx.beginPath();
+                            ctx.moveTo(r.trail[t - 1].x, r.trail[t - 1].y);
+                            ctx.lineTo(r.trail[t].x, r.trail[t].y);
+                            ctx.strokeStyle = `rgba(255, 224, 138, ${ratio * 0.72})`;
+                            ctx.lineWidth = ratio * 2.4;
+                            ctx.stroke();
+                        }
+                    }
+
+                    // Glowing rocket head
+                    ctx.beginPath();
+                    ctx.arc(r.x, r.y, 2.5, 0, Math.PI * 2);
+                    ctx.fillStyle = '#fff9e6';
+                    ctx.fill();
+
+                    if (r.vy >= -0.8 || r.y <= r.targetY) {
+                        explode(r.x, r.y, r.palette);
+                        rockets.splice(i, 1);
                     }
                 }
+
+                // Update & draw burst sparks
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.trail.push({ x: p.x, y: p.y });
+                    if (p.trail.length > 5) p.trail.shift();
+
+                    p.vx *= p.drag;
+                    p.vy *= p.drag;
+                    p.vy += p.gravity;
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.alpha -= p.decay;
+
+                    if (p.alpha <= 0.02 || p.y > height + 20) {
+                        particles.splice(i, 1);
+                        continue;
+                    }
+
+                    ctx.save();
+                    ctx.globalAlpha = p.alpha;
+
+                    // Short spark streak
+                    if (p.trail.length > 1) {
+                        ctx.beginPath();
+                        ctx.moveTo(p.trail[0].x, p.trail[0].y);
+                        for (let t = 1; t < p.trail.length; t++) {
+                            ctx.lineTo(p.trail[t].x, p.trail[t].y);
+                        }
+                        ctx.strokeStyle = p.color;
+                        ctx.lineWidth = Math.max(0.8, p.size * 0.75);
+                        ctx.stroke();
+                    }
+
+                    // Spark head with slight twinkle near fade-out
+                    const flicker = p.alpha < 0.35 ? (Math.random() > 0.35 ? 1 : 0.4) : 1;
+                    ctx.globalAlpha = p.alpha * flicker;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.fill();
+                    ctx.restore();
+                }
+
                 rafId = requestAnimationFrame(render);
             }
 
             function syncUI() {
-                canvas.classList.toggle('snow-off', !snowEnabled);
+                canvas.classList.toggle('fw-off', !fwEnabled);
                 if (toggleBtn) {
-                    toggleBtn.setAttribute('aria-pressed', String(snowEnabled));
-                    toggleBtn.classList.toggle('snow-inactive', !snowEnabled);
+                    toggleBtn.setAttribute('aria-pressed', String(fwEnabled));
+                    toggleBtn.classList.toggle('fw-inactive', !fwEnabled);
                 }
-                if (snowEnabled) {
-                    if (!rafId && !document.hidden) rafId = requestAnimationFrame(render);
-                } else if (rafId) {
-                    cancelAnimationFrame(rafId);
-                    rafId = null;
+                if (fwEnabled) {
+                    if (!rafId && !document.hidden) {
+                        // Launch an immediate celebratory rocket on start
+                        launchRocket();
+                        lastLaunchTime = performance.now();
+                        rafId = requestAnimationFrame(render);
+                    }
+                } else {
+                    if (rafId) {
+                        cancelAnimationFrame(rafId);
+                        rafId = null;
+                    }
+                    rockets = [];
+                    particles = [];
                     ctx.clearRect(0, 0, width, height);
                 }
             }
 
             if (toggleBtn) {
                 toggleBtn.addEventListener('click', () => {
-                    snowEnabled = !snowEnabled;
-                    try { localStorage.setItem('csl_snow_enabled', snowEnabled ? '1' : '0'); } catch (_) {}
+                    fwEnabled = !fwEnabled;
+                    try { localStorage.setItem('csl_fw_enabled', fwEnabled ? '1' : '0'); } catch (_) {}
                     syncUI();
                 });
             }
 
             window.addEventListener('resize', resize, { passive: true });
             document.addEventListener('visibilitychange', () => {
-                if (!document.hidden && snowEnabled && !rafId) {
+                if (!document.hidden && fwEnabled && !rafId) {
+                    lastLaunchTime = performance.now();
                     rafId = requestAnimationFrame(render);
                 }
             });
